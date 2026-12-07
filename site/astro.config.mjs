@@ -43,6 +43,7 @@ export default defineConfig({
           items: [
             { label: 'Agent yield operations', slug: 'use-cases/agent-yield-operations' },
             { label: 'SEP-41 subscription', slug: 'use-cases/sep-41-subscription' },
+            { label: 'Blend yield claim', slug: 'use-cases/blend-yield-claim' },
             {
               label: 'Bounded Soroswap delegation',
               slug: 'use-cases/bounded-soroswap-delegation',

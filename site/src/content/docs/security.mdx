@@ -62,8 +62,10 @@ These open risks apply to a rule installed as emitted:
 
 | Risk | Severity | What to do today |
 | --- | --- | --- |
-| A rule on a protocol contract (Blend pool, Soroswap router) admits **every** function on that contract; only the frequency limit applies | High | Review the target contract's full interface before delegating |
-| Recipient arguments are unconstrained. `harvest(to)` / `claim(…, to)` can redirect rewards with no spending cap involved | High | Do not delegate reward-claiming functions to an untrusted key |
+| A rule on a lending pool admits every pool function. A delegate with a Blend `claim` rule withdrew the account's collateral to itself, shown on-chain ([Blend yield claim](../use-cases/blend-yield-claim/)) | Critical | Do not install a rule on a lending pool for a key you do not trust |
+| A rule on any other protocol contract (for example the Soroswap router) admits every function on it; only the frequency limit applies | High | Review the contract's full interface before delegating |
+| Recipient arguments are unconstrained. Rewards (`claim(…, to)`) and token payments (`transfer(…, to, …)`) can go to any address, shown on-chain | High | Do not delegate reward-claiming functions to an untrusted key; on token rules, the cap bounds the loss per window |
+| Swap route and minimum output are not enforced on-chain (the route check is dry-run only) | Medium | Keep the input-token cap small; the cap bounds the loss per window |
 | The installed `context-rule.json` is not bound to the reviewed simulation | Medium | Run `verify` after install against the file you reviewed |
 | `install` does not check that the delegate key is absent from broader rules, such as the account's `Default` rule | Medium | Never add a delegate key to the `Default` rule |
 | The generated FrequencyLimitPolicy is not independently reviewed | Medium | Testnet only; part of the OpenZeppelin review package |

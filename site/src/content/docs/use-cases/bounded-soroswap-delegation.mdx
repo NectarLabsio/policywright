@@ -1,29 +1,56 @@
 ---
-title: Bounded Soroswap delegation (concept)
-description: Swap-path argument scope shipped; full delegation walkthrough Planned.
+title: Bounded Soroswap delegation
+description: Executed on testnet — a delegate swaps within an XLM cap; cap and frequency enforced on-chain, route and minimum output not.
 ---
 
 import StatusBadge from '../../../components/StatusBadge.astro';
 
 <StatusBadge
-  status="in-development"
-  proofHref="https://github.com/kunal-drall/policywright/blob/main/docs/argument-scope.md"
-  proofLabel="argument-scope.md"
+  status="shipped-testnet"
+  proofHref="https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/soroswap-bounded-delegation.md"
+  proofLabel="walkthrough + captures"
 />
 
-**Capability: Shipped** — config-gated argument-level scope constrains the
-token **set** on a Soroswap `path` (flag by default; deny with
-`--constrain-arguments`). Dual live reports prove BLND→XLM flag vs deny on
-the real claim→swap sequence —
-[Dry-run & argument scope](/guides/argument-scope/).
+Executed on testnet on 2026-12-07 (UTC). A delegate key gets the rules
+synthesized from one Soroswap swap, and may then swap on the smart account's
+behalf.
 
-**Walkthrough: Planned (T3)** — a packaged “bounded Soroswap delegation”
-narrative beyond the existing yield-ops install is **not** claimed. See
-[Roadmap](/roadmap/) T3 Planned walkthroughs.
+## Flow
 
-What you can do today: synthesize from
-[`examples/live/recorded-claim-swap.json`](https://github.com/kunal-drall/policywright/blob/main/examples/live/recorded-claim-swap.json),
-dry-run both argument modes, and (testnet) install the composed + generated
-rules on
-[`CAXBVHXP…`](https://stellar.expert/explorer/testnet/contract/CAXBVHXP4QCWFNWW223JC6DAZHRXDUS5NDRSZMFSEYKCX4C3C5U4ERXT)
-per [Agent yield operations](/use-cases/agent-yield-operations/).
+1. The owner swapped 2 XLM for USDC from the smart account through the
+   Soroswap router:
+   [`7195befd…`](https://stellar.expert/explorer/testnet/tx/7195befd3d786904f680f6514cf615973d44439cfd7765891ee087255ea3982d).
+2. `record`, then `synth --frequency-max 2 --frequency-window 3600`. This gave
+   two rules: `pw:swap` on the router (FrequencyLimitPolicy ≤ 2 / hour) and
+   `pw:xfer:native` on XLM (stock `spending_limit`, 2.2 XLM per 17280
+   ledgers). A swap has two auth contexts, so a call cites both rule ids.
+3. Install both, with the delegate as signer:
+   [`7b5c00de…`](https://stellar.expert/explorer/testnet/tx/7b5c00de9707a1b7ba671e20e49fcbe6c25c9a7a88c05cf0678e82a04024d799),
+   [`dd04de40…`](https://stellar.expert/explorer/testnet/tx/dd04de408fb09ceecaab4743c2c56eb0dd09de17fb29ddd8ac5635bf71c13a31).
+4. The delegate signed each swap below with `npm run cli -- prove`, with
+   `amount_out_min = 0`.
+
+## Results
+
+| Case | Outcome | Transaction |
+| --- | --- | --- |
+| 1 XLM → USDC, paid to the account | **SUCCESS** | [`c44665d8…`](https://stellar.expert/explorer/testnet/tx/c44665d8c29cc965011d679879019a8f5ed60478cb2574008a06115dad68537a) |
+| 3 XLM → USDC (over the 2.2 XLM cap) | **FAILED**, `spending_limit` #3221 | [`49974aab…`](https://stellar.expert/explorer/testnet/tx/49974aabebadc0e8d2b249fa39ab2f9b7f023308061b5b8bb4f25889ddb6a33c) |
+| 0.5 XLM → USDC → BLND (a token the owner never traded) | **SUCCESS** | [`9d0fe195…`](https://stellar.expert/explorer/testnet/tx/9d0fe195a9e8542244eab54029ffdb1e65c2735a9b7299e9c2153e4fe8f86214) |
+| Third swap within the hour | **FAILED**, FrequencyLimitPolicy #3231 | [`ff88f5cd…`](https://stellar.expert/explorer/testnet/tx/ff88f5cd1455cbe67d1744a44b3bf3b6ec4a61fa248c837e243b5c8aad63e13c) |
+
+## What this means
+
+- **Enforced on-chain:** the XLM spent per window, and the number of swaps.
+- **Output cannot be redirected.** Every Soroswap router function that moves
+  tokens charges and pays the same address, `to`, and asks `to` to
+  authorize. A delegate that sets `to` to itself spends its own tokens.
+- **Not enforced:** the route and the minimum output. The path check
+  (`--constrain-arguments`) runs in the [dry run](../../guides/argument-scope/)
+  only. A bad route or price can lose value up to the XLM cap per window.
+
+Full write-up with commands and the router source references:
+[docs/walkthroughs/soroswap-bounded-delegation.md](https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/soroswap-bounded-delegation.md).
+Threat entries: [Security](../../security/) (TM-2, TM-3).
+
+Recording: [BLOCKER: screen recording of this walkthrough (human).]

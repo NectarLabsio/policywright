@@ -1,28 +1,54 @@
 ---
-title: SEP-41 subscription (concept)
-description: Capability shipped for SEP-41 recording; full subscription walkthrough Planned.
+title: SEP-41 subscription
+description: Executed on testnet — a merchant key pulls a token at a fixed rate; period, cap and token enforced on-chain, payee not.
 ---
 
 import StatusBadge from '../../../components/StatusBadge.astro';
 
 <StatusBadge
-  status="in-development"
-  proofHref="https://github.com/kunal-drall/policywright/blob/main/src/sources/decode.ts"
-  proofLabel="SEP-41 decode"
+  status="shipped-testnet"
+  proofHref="https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/sep41-subscription.md"
+  proofLabel="walkthrough + captures"
 />
 
-**Capability: Shipped** — the recorder decodes CAP-67 / SEP-41 token events
-(`transfer`, SAC `mint`/`burn`/`clawback`) into `AssetFlow`s and can bind
-scope to the observed `(contract, fn)` pairs
-([`src/sources/`](https://github.com/kunal-drall/policywright/tree/main/src/sources),
-[FACTS.md §3](https://github.com/kunal-drall/policywright/blob/main/docs/FACTS.md)).
+Executed on testnet on 2026-12-07 (UTC). A merchant key gets a rule,
+synthesized from one recorded payment, that lets it pull a token from a smart
+account at a fixed rate.
 
-**Walkthrough: Planned (T3)** — a documented end-to-end “subscription-style”
-recurring SEP-41 transfer narrative (packaged demo + human session) is **not**
-claimed here. Tranche 3 lists three production walkthroughs as Planned only
-([Roadmap](/roadmap/)).
+## Flow
 
-Until that walkthrough lands, treat this page as a **concept brief**: use the
-same record → synthesize → simulate → human-signed install path proven on the
-[agent yield](/use-cases/agent-yield-operations/) example, scoped to whatever
-SEP-41 transfers your recording actually contains — nothing broader.
+1. The owner paid the merchant 1 PWT (a test asset's SAC) from the smart
+   account:
+   [`9700f420…`](https://stellar.expert/explorer/testnet/tx/9700f4208e152f18b772d3c6307e20f3aa16a544d875df3e0840686163d4edb0).
+2. `record`, then `synth --frequency-max 1 --frequency-window 600`. This gave
+   one rule on the PWT contract with two policies: FrequencyLimitPolicy (≤ 1
+   pull per 600 s, the billing period) and stock `spending_limit` (1.1 PWT
+   per 17280 ledgers).
+3. Install as rule 2, with the merchant as its only signer:
+   [`8f7938b7…`](https://stellar.expert/explorer/testnet/tx/8f7938b73c3dcb93c6ae73057c0b8b0091f4d6c3f68651ebb92b60d5c6a1201b).
+4. The merchant signed each call below with `npm run cli -- prove`.
+
+## Results
+
+| Case | Outcome | Transaction |
+| --- | --- | --- |
+| First pull of the period, 1 PWT | **SUCCESS** | [`009280c8…`](https://stellar.expert/explorer/testnet/tx/009280c8aea02577e77aab2fdbe35041c69882a3f415e27605232df6ce5c9789) |
+| Second pull in the same period | **FAILED**, FrequencyLimitPolicy #3231 | [`32479382…`](https://stellar.expert/explorer/testnet/tx/32479382d8df87a31b85a60c773798ff919e9a7abf9bd438e5a80f99eee9c5b1) |
+| Pull of a different token (XLM) | **FAILED**, smart account #3002 | [`5227b259…`](https://stellar.expert/explorer/testnet/tx/5227b2599f401d11cf1bd47f7c9fd7275a668d1dc7cdce1a821c4395e4c96e1d) |
+| Next period, over the cap | **FAILED**, `spending_limit` #3221 | [`d330a0ac…`](https://stellar.expert/explorer/testnet/tx/d330a0ac67c96e9ca1cad0f932b71e8d8f0e5298d9c2b8c46d11666fadb2774f) |
+| Next period, paid to an address other than the merchant | **SUCCESS** | [`946f5c67…`](https://stellar.expert/explorer/testnet/tx/946f5c6751612db8080c2357c8bdc88954aee4e995aa5c5d2db90808b41f2fee) |
+
+## What this means
+
+- **Enforced on-chain:** one pull per period, a capped amount per spend
+  window, and the subscribed token only.
+- **Not enforced:** the payee. `spending_limit` meters the amount and ignores
+  the `to` argument. A leaked merchant key can send each period's allowance
+  anywhere, up to the cap.
+
+The full write-up has exact commands, ordering notes, and the captures that
+`test/walkthroughs.test.ts` re-decodes:
+[docs/walkthroughs/sep41-subscription.md](https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/sep41-subscription.md).
+Threat entry: [Security](../../security/) (TM-3).
+
+Recording: [BLOCKER: screen recording of this walkthrough (human).]

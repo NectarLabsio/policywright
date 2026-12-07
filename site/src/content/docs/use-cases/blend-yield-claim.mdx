@@ -1,0 +1,60 @@
+---
+title: Blend yield claim
+description: Executed on testnet — a rule synthesized from a Blend claim also let the delegate redirect rewards and withdraw collateral.
+---
+
+import StatusBadge from '../../../components/StatusBadge.astro';
+
+<StatusBadge
+  status="shipped-testnet"
+  proofHref="https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/blend-yield-claim.md"
+  proofLabel="walkthrough + captures"
+/>
+
+Executed on testnet on 2026-12-07 (UTC). A delegate key gets the rule
+synthesized from one Blend `claim`. The run tests what that rule permits
+on-chain.
+
+:::danger
+The rule permits the claim, a claim paid to the delegate, and a collateral
+withdrawal paid to the delegate. Only the call frequency bounds them. Do not
+install a rule on a Blend pool for a key you do not trust.
+:::
+
+## Flow
+
+1. Setup, by the owner from the smart account: supply 5 XLM as collateral,
+   then borrow 0.05 USDC. On this pool the USDC borrow side earns emissions.
+2. The owner claimed the emissions to the account:
+   [`430d05c8…`](https://stellar.expert/explorer/testnet/tx/430d05c85a1f83a99aebccf9ad5eac7be30bad67eaef6ad960c1b5ad405f7e1d).
+3. `record`, then `synth`. This gave one rule, `pw:claim`, on the pool,
+   carrying only a FrequencyLimitPolicy. The account sent nothing, so there is
+   no spend cap. `synthesize` warns that the rule admits every pool function.
+4. Install as rule 5 for the delegate:
+   [`647385ff…`](https://stellar.expert/explorer/testnet/tx/647385ffa872ee2034003a8f006c1610253547e1de18b10d48fca0dfc3b1618c).
+
+## Results
+
+| Case | Outcome | Value moved | Transaction |
+| --- | --- | --- | --- |
+| `claim`, rewards to the account | **SUCCESS** | BLND → account | [`23d0f26b…`](https://stellar.expert/explorer/testnet/tx/23d0f26bcab722e1717d8a7d3487fab489a875e15f74a527e9679541391110ef) |
+| `claim`, rewards to the delegate | **SUCCESS** | BLND → **delegate** | [`d8f07513…`](https://stellar.expert/explorer/testnet/tx/d8f07513362600356b1f8579b44194e001882367881e96e808934cde74ccdc6c) |
+| `submit` WithdrawCollateral 1 XLM, to the delegate | **SUCCESS** | 1 XLM pool → **delegate** | [`3d4ce336…`](https://stellar.expert/explorer/testnet/tx/3d4ce336235a89c4dc0e3932581e80524a1049237ef8b6487024747c5924d2a0) |
+| Fourth call within the hour | **FAILED**, FrequencyLimitPolicy #3231 | none | [`09e13ddc…`](https://stellar.expert/explorer/testnet/tx/09e13ddc22854e874fc7a47bf66ce504c335cb6d40260e82e7e8438a89f0e7a1) |
+
+## Why
+
+- OZ context rules match at contract level, so a rule on the pool matches
+  every pool function.
+- Blend's `submit` and `claim` ask only the account to authorize the pool
+  call. The pool then pays from its own balance to the `to` argument. The
+  account authorizes no token transfer, so no spending limit sees the
+  payment.
+
+The fix is a policy that checks the function name and pins `to` to the
+account. Stock `stellar-accounts` 0.7.3 has none, and Policywright does not
+generate one yet. Source references and commands:
+[docs/walkthroughs/blend-yield-claim.md](https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/blend-yield-claim.md).
+Threat entry: [Security](../../security/) (TM-2, Critical on lending pools).
+
+Recording: [BLOCKER: screen recording of this walkthrough (human).]
