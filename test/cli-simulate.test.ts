@@ -24,7 +24,9 @@ describe('dry-run deviations are surfaced, never dropped', () => {
       recordedTx: JSON.parse(recordedTxToJson(recording)) as unknown,
     });
     expect(ok).toBe(false);
-    expect(failures.join('\n')).toMatch(/call to an unseen function.*expected deny\/scope/);
+    // The pool rule has no function-narrowing policy, so the harness expects a
+    // flag; the recording scoped set_admin, so the call is permitted instead.
+    expect(failures.join('\n')).toMatch(/call to an unseen function.*expected flag\/scope/);
   });
 
   it('the CLI prints the deviation and exits 2', () => {

@@ -46,6 +46,25 @@ function isScoped(spec: SmartAccountSpec, contract: string, fnName: string): boo
   return spec.contextRule.scopedCalls.some((s) => s.contract === contract && s.fnName === fnName);
 }
 
+/**
+ * What the installed rules do with a function the recording did not show on
+ * `contract`. OZ matches rules at contract level (storage.rs:289-304), so the
+ * only narrowing is the stock spending_limit, which rejects every function but
+ * `transfer` (spending_limit.rs:240-292; on-chain proof FACTS §7.10 case e).
+ */
+function unrecordedFunctionScope(
+  spec: SmartAccountSpec,
+  contract: string,
+): 'no-rule' | 'denied-by-spending-limit' | 'permitted-on-chain' {
+  const rule = spec.ozContextRules.find((r) => r.contextType.contract === contract);
+  if (rule === undefined) {
+    return 'no-rule';
+  }
+  return rule.policies.some((p) => p.policy === 'stock:spending_limit')
+    ? 'denied-by-spending-limit'
+    : 'permitted-on-chain';
+}
+
 function spendPolicyFor(
   spec: SmartAccountSpec,
   contractId: string,
@@ -83,13 +102,28 @@ function callsInWindow(candidate: CandidateCall, windowSecs: number): number {
 
 /** Evaluate one candidate call against the spec. */
 export function simulateCall(spec: SmartAccountSpec, candidate: CandidateCall): SimulationResult {
-  // 1. Scope.
+  // 1. Scope, as the installed OZ rules enforce it.
   if (!isScoped(spec, candidate.contract, candidate.fnName)) {
+    const scope = unrecordedFunctionScope(spec, candidate.contract);
+    const where = `${candidate.fnName} @ ${candidate.contract}`;
+    if (scope === 'permitted-on-chain') {
+      return {
+        label: candidate.label,
+        decision: 'flag',
+        reasonCode: 'scope',
+        reason:
+          `${where} was not in the recording, but OZ context rules match at contract level and ` +
+          'no policy on this rule narrows functions, so the installed rule PERMITS it on-chain',
+      };
+    }
     return {
       label: candidate.label,
       decision: 'deny',
       reasonCode: 'scope',
-      reason: `${candidate.fnName} @ ${candidate.contract} is outside the context rule's scope`,
+      reason:
+        scope === 'denied-by-spending-limit'
+          ? `${where} is outside the recorded scope; on-chain, the stock spending_limit on this rule rejects every function but transfer`
+          : `${where} is outside the context rule's scope; no rule covers this contract`,
     };
   }
 
@@ -251,7 +285,9 @@ export function buildScenarios(spec: SmartAccountSpec, tx: RecordedTx): Scenario
     });
   }
 
-  // deny unseen fn: an unscoped function on a scoped contract.
+  // unseen fn: an unrecorded function on a scoped contract. Denied on-chain
+  // only where a stock spending_limit narrows the rule; otherwise the rule
+  // permits it and the honest result is a flag.
   scenarios.push({
     candidate: {
       label: 'call to an unseen function',
@@ -262,7 +298,8 @@ export function buildScenarios(spec: SmartAccountSpec, tx: RecordedTx): Scenario
       timestamp: base + 60,
       priorCallTimestamps: [],
     },
-    expectedDecision: 'deny',
+    expectedDecision:
+      unrecordedFunctionScope(spec, spendCall.contract) === 'permitted-on-chain' ? 'flag' : 'deny',
     expectedReasonCode: 'scope',
   });
 

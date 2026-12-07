@@ -57,10 +57,29 @@ describe('simulateCall', () => {
     expect(result.reasonCode).toBe('spending-limit');
   });
 
-  it('denies a call to an unscoped function', () => {
+  it('flags an unrecorded function on a rule no policy narrows: OZ permits it on-chain', () => {
+    // The router rule carries only the frequency policy; OZ rules match at
+    // contract level, so the installed rule admits set_admin (THREAT-MODEL TM-2).
     const result = simulateCall(spec, candidate({ fnName: 'set_admin' }));
+    expect(result.decision).toBe('flag');
+    expect(result.reasonCode).toBe('scope');
+    expect(result.reason).toMatch(/PERMITS it on-chain/);
+  });
+
+  it('denies an unrecorded function where stock spending_limit narrows the rule', () => {
+    // The 2026-12-08 testnet recording: one XLM transfer out of the account.
+    // On-chain, approve on this rule failed with spending_limit #3223 (FACTS §7.10 case e).
+    const tx = loadRecordedTx('examples/live/2026-12-08/prove/recorded.json');
+    const xferSpec = synthesize(tx, DEFAULT_SYNTH_CONFIG, NOW);
+    const result = simulateCall(
+      xferSpec,
+      candidate({ contract: FACTS_XLM_NATIVE, fnName: 'approve' }),
+    );
     expect(result.decision).toBe('deny');
     expect(result.reasonCode).toBe('scope');
+    expect(result.reason).toMatch(
+      /spending_limit on this rule rejects every function but transfer/,
+    );
   });
 
   it('denies a call to an unscoped contract', () => {
