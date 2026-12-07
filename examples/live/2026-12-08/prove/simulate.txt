@@ -1,0 +1,13 @@
+# policywright dry-run report
+
+Source: `examples/live/2026-12-08/prove/recorded.json`
+constrainArguments: **off** (default — unobserved routes FLAG / advisory only)
+
+| Scenario | Decision | Reason |
+| --- | --- | --- |
+| replay recorded flow | ✅ permit (permit) | within scope, lifetime, spend cap, and frequency limits |
+| over the spend cap | ⛔ deny (spending-limit) | outflow of 2.2000001 native exceeds the 2.2 cap per 86400s |
+| call to an unseen function | ⛔ deny (scope) | set_admin @ CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC is outside the context rule's scope |
+| call after rule expiry | ⛔ deny (lifetime) | call at 1799264780 is after the rule expires at 1799264779 |
+| over the frequency limit | ⛔ deny (frequency-limit) | this would be call 3 within 3600s, over the cap of 2 |
+

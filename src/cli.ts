@@ -23,11 +23,13 @@ import { dirname, resolve } from 'node:path';
 import { createSmartAccount } from './account/create.js';
 import {
   DEFAULT_FREQUENCY_POLICY,
+  loadDotEnv,
   requireTestnetIdentity,
   TESTNET_EXPLORER_CONTRACT,
 } from './cli-env.js';
 import { runDemo } from './demo.js';
 import { prepareInstall } from './install/prepare.js';
+import { prove, type ProveExpectation } from './install/prove.js';
 import { LOCAL_SIGNER_REASON, submitInstall } from './install/submit.js';
 import {
   pipelineRecord,
@@ -64,6 +66,12 @@ Usage:
                  [--frequency-policy <C…>] [--spending-limit-policy <C…>]
                  [--signer <G…>] [--dry-run] [--network testnet] [--only <name>]
                                           simulate then submit add_context_rule
+  npm run cli -- prove --smart-account <C…> --rule-ids <n[,n…]> --id <C…>
+                 --expect success|reject [--signer-key-env <VAR>]
+                 [--footprint-from <capture.json>] [--out <file>]
+                 -- <fn> [--arg value …]
+                                          run one call as a Delegated(G) signer
+                                          and capture the on-chain outcome
 
 Record flags:
   --network <n>            testnet|mainnet|futurenet (testnet)
@@ -98,7 +106,7 @@ Verify flags:
   --spending-limit-policy <C…> classify spending_limit wrapper on live fetch
   --network <n>              testnet|mainnet|futurenet (testnet)
 
-Install / prepare-install / account:create are TESTNET ONLY. MCP: npm run mcp
+Install / prepare-install / account:create / prove are TESTNET ONLY. MCP: npm run mcp
 (stdio; exactly four tools — record / synthesize / simulate / verify; never install).`;
 
 /** Minimal `--key value` / `--key=value` flag parser. */
@@ -493,6 +501,88 @@ async function cmdInstall(rest: readonly string[]): Promise<void> {
   }
 }
 
+/**
+ * `prove`: one call through the smart account, signed locally by the
+ * Delegated(G) key named by --signer-key-env (a .env variable; the value is
+ * never printed). Exit 0 only when the outcome matches --expect.
+ */
+async function cmdProve(rest: readonly string[]): Promise<void> {
+  const split = rest.indexOf('--');
+  const flags = parseFlags(split === -1 ? rest : rest.slice(0, split));
+  const fnArgs = split === -1 ? [] : rest.slice(split + 1);
+  if (parseNetwork(flags.get('network')) !== 'testnet') {
+    throw badInput('prove is TESTNET ONLY');
+  }
+  const smartAccount = flags.get('smart-account');
+  const contract = flags.get('id');
+  const ruleIds = flags.get('rule-ids');
+  const expect = flags.get('expect');
+  if (smartAccount === undefined || contract === undefined || ruleIds === undefined) {
+    throw badInput('prove requires --smart-account <C…>, --id <C…> and --rule-ids <n[,n…]>');
+  }
+  if (expect !== 'success' && expect !== 'reject') {
+    throw badInput('prove requires --expect success|reject');
+  }
+  const contextRuleIds = ruleIds.split(',').map((raw) => {
+    const id = Number(raw.trim());
+    if (!Number.isInteger(id) || id < 0) {
+      throw badInput(`--rule-ids: "${raw}" is not a context rule id`);
+    }
+    return id;
+  });
+  const keyVar = flags.get('signer-key-env') ?? 'STELLAR_SECRET_KEY';
+  const signerSecret = loadDotEnv()[keyVar];
+  if (signerSecret === undefined || signerSecret.length === 0) {
+    throw badInput(`${keyVar} missing from .env`);
+  }
+  const templatePath = flags.get('footprint-from');
+  let footprintTemplate: string | undefined;
+  if (templatePath !== undefined) {
+    const template = JSON.parse(readFileSync(templatePath, 'utf8')) as {
+      transactionData?: unknown;
+    };
+    if (typeof template.transactionData !== 'string') {
+      throw badInput(`${templatePath} has no transactionData (use a passing prove capture)`);
+    }
+    footprintTemplate = template.transactionData;
+  }
+
+  const capture = await prove({
+    smartAccount,
+    signerSecret,
+    contextRuleIds,
+    contract,
+    fnArgs,
+    expect: expect satisfies ProveExpectation,
+    ...(footprintTemplate !== undefined ? { footprintTemplate } : {}),
+  });
+  const json = `${JSON.stringify(capture, null, 2)}\n`;
+  const outPath = flags.get('out');
+  if (outPath !== undefined) {
+    mkdirSync(dirname(outPath), { recursive: true });
+    writeFileSync(outPath, json);
+  }
+  process.stdout.write(
+    [
+      `status: ${capture.status}`,
+      `expected: ${capture.expect} → ${capture.asExpected ? 'as expected' : 'NOT as expected'}`,
+      `tx: ${capture.explorerUrl ?? 'none (not submitted)'}`,
+      ...(capture.rejection !== null
+        ? [
+            `rejected ${capture.status === 'FAILED' ? 'on-chain' : 'in simulation'} by: ${capture.rejection.contract} contract error #${capture.rejection.code}`,
+          ]
+        : []),
+      ...(capture.simulationError !== null
+        ? [`simulation: ${capture.simulationError.split('\n')[0] ?? ''}`]
+        : []),
+      ...(outPath !== undefined ? [`wrote: ${outPath}`] : []),
+    ].join('\n') + '\n',
+  );
+  if (!capture.asExpected) {
+    process.exitCode = 2;
+  }
+}
+
 async function main(): Promise<void> {
   const [command, ...rest] = process.argv.slice(2);
   switch (command) {
@@ -523,6 +613,9 @@ async function main(): Promise<void> {
       return;
     case 'install':
       await cmdInstall(rest);
+      return;
+    case 'prove':
+      await cmdProve(rest);
       return;
     case undefined:
     case 'help':
