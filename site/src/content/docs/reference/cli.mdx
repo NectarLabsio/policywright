@@ -18,7 +18,11 @@ defaults in
 (`DEFAULT_SYNTH_CONFIG`).
 
 :::caution
-`account:create` and `install` are **TESTNET ONLY**. MCP never exposes install.
+`account:create` and `prove` are **testnet only**. `install` defaults to
+testnet. A mainnet install needs an explicit `--network mainnet`, its own
+`POLICYWRIGHT_MAINNET_*` keys, and a typed confirmation after the fee is shown
+([D3.4 status](https://github.com/NectarLabsio/policywright/blob/main/docs/mainnet-demo.md)).
+Nothing has been installed on mainnet. MCP never exposes install.
 :::
 
 ## Commands
@@ -49,6 +53,7 @@ Install details: [Smart-account install](/policywright/guides/smart-account-inst
 | `--frequency-window <secs>` | `86400` | Frequency window |
 | `--frequency-max <count>` | `5` | Max calls in window |
 | `--constrain-arguments` | off | Enforce swap-path token set (deny vs flag) |
+| `--compose-only` | off | Stock OZ policies only: no generated FrequencyLimitPolicy (for mainnet). A rule with no stock policy is signer-only |
 
 ## `record` flags
 
@@ -65,5 +70,6 @@ Install details: [Smart-account install](/policywright/guides/smart-account-inst
 - `verify`: `--context-rule` + (`--on-chain-snapshot` **or** `--smart-account`),
   optional `--frequency-policy` / `--spending-limit-policy` / `--network`.
 - `install`: `--smart-account`, `--context-rule`, `--frequency-policy`,
-  `--spending-limit-policy`, `--signer`, `--network testnet`, optional
-  `--dry-run` / `--only`.
+  `--spending-limit-policy`, `--signer`, `--network testnet|mainnet`, optional
+  `--dry-run` / `--only`. On mainnet `--frequency-policy` is refused; use a
+  `--compose-only` artifact.

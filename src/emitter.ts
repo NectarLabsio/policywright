@@ -256,21 +256,23 @@ export interface EmittedArtifacts {
   readonly specJson: string;
   readonly contextRuleJson: string;
   readonly summary: string;
-  readonly rustPolicy: string;
+  /** The generated FrequencyLimitPolicy source; null in compose-only mode. */
+  readonly rustPolicy: string | null;
 }
 
 /** Render every artefact for a recording + spec in one call. */
 export function emit(tx: RecordedTx, spec: SmartAccountSpec): EmittedArtifacts {
   const frequency = spec.policies.find((p) => p.kind === 'frequency-limit');
-  if (frequency === undefined) {
-    // The synthesizer always emits a frequency policy; guard defensively so a
-    // future change can't silently drop the Rust artefact.
+  const composeOnly = spec.config.composeOnly === true;
+  if (frequency === undefined && !composeOnly) {
+    // Outside compose-only the synthesizer always emits a frequency policy;
+    // guard so a future change can't silently drop the Rust artefact.
     throw new Error('spec has no frequency-limit policy to render as Rust');
   }
   return {
     specJson: specToJson(spec),
     contextRuleJson: contextRuleJson(tx, spec),
     summary: renderSummary(tx, spec),
-    rustPolicy: renderFrequencyLimitPolicy(frequency),
+    rustPolicy: frequency === undefined ? null : renderFrequencyLimitPolicy(frequency),
   };
 }

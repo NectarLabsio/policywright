@@ -25,6 +25,11 @@ const synthConfigProperties = {
     description:
       'When true, unobserved swap-path tokens DENY; when false (default), they FLAG only.',
   },
+  composeOnly: {
+    type: 'boolean',
+    description:
+      'When true, emit only stock OpenZeppelin policies (no generated FrequencyLimitPolicy); a rule with no stock policy is signer-only. For mainnet.',
+  },
 } as const;
 
 /** Tool input schemas (JSON Schema objects for MCP list_tools). */

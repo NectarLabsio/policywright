@@ -73,6 +73,7 @@ self-check (`npm run demo`). Map:
 | `capMultiplier` | Cap = gross outflow × this |
 | `frequencyWindowSecs` / `frequencyMaxCalls` | Frequency limit |
 | `constrainArguments` | `true` → unobserved swap paths **deny**; default `false` → **flag** |
+| `composeOnly` | `true` → stock OZ policies only, no generated FrequencyLimitPolicy (for mainnet); a rule with no stock policy is signer-only, and `rustPolicy` is `null` |
 
 ### `record` input
 

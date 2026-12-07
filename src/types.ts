@@ -168,6 +168,13 @@ export interface SynthConfig {
    * routes are flagged rather than denied (preserves the v0 behaviour).
    */
   readonly constrainArguments: boolean;
+  /**
+   * When `true`, emit only stock OpenZeppelin policies: the generated
+   * FrequencyLimitPolicy is left off every rule and out of the dry run. A rule
+   * with no stock policy is then signer-only. Used for mainnet, where no
+   * Policywright-built contract is deployed. Absent means `false`.
+   */
+  readonly composeOnly?: boolean;
 }
 
 /** OpenZeppelin smart accounts cap a context rule at this many policies. */

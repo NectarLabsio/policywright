@@ -103,6 +103,8 @@ Synthesis flags (defaults in parentheses; also apply to simulate):
   --frequency-window <secs>  frequency rolling window (${D.frequencyWindowSecs})
   --frequency-max <count>    max calls per frequency window (${D.frequencyMaxCalls})
   --constrain-arguments      enforce swap-path token set (default off: flag only)
+  --compose-only             stock OZ policies only: no generated FrequencyLimitPolicy
+                             (for mainnet; a rule with no stock policy is signer-only)
 
 Verify flags:
   --context-rule <file>      emitted context-rule.json (required)
@@ -174,6 +176,7 @@ function parseSynthConfig(flags: Map<string, string>): SynthConfig {
     frequencyWindowSecs: numberFlag(flags, 'frequency-window', D.frequencyWindowSecs),
     frequencyMaxCalls: numberFlag(flags, 'frequency-max', D.frequencyMaxCalls),
     constrainArguments: boolFlag(flags, 'constrain-arguments', D.constrainArguments),
+    ...(boolFlag(flags, 'compose-only', false) ? { composeOnly: true } : {}),
   };
 }
 

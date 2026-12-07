@@ -13,7 +13,9 @@ const r = pipelineSynthesize({ inputPath });
 writeFileSync(`${outDir}/summary.txt`, r.artifacts.summary);
 writeFileSync(`${outDir}/spec.json`, `${r.artifacts.specJson}\n`);
 writeFileSync(`${outDir}/context-rule.json`, `${r.artifacts.contextRuleJson}\n`);
-writeFileSync(`${outDir}/FrequencyLimitPolicy.rs`, r.artifacts.rustPolicy);
+if (r.artifacts.rustPolicy !== null) {
+  writeFileSync(`${outDir}/FrequencyLimitPolicy.rs`, r.artifacts.rustPolicy);
+}
 
 const off = pipelineSimulate({ inputPath });
 writeFileSync(`${outDir}/simulation-report.md`, `${off.report}\n`);

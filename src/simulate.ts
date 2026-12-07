@@ -212,8 +212,15 @@ export function simulateCall(spec: SmartAccountSpec, candidate: CandidateCall): 
   if (hasSpendCap) {
     checks.push('spend cap');
   }
-  checks.push('frequency');
-  const caveat = hasSpendCap ? '' : ' (no spend cap was derived — value is not limited)';
+  const hasFrequency = spec.policies.some((p) => p.kind === 'frequency-limit');
+  if (hasFrequency) {
+    checks.push('frequency');
+  }
+  const caveats = [
+    ...(hasSpendCap ? [] : ['no spend cap was derived — value is not limited']),
+    ...(hasFrequency ? [] : ['compose-only: no frequency limit']),
+  ];
+  const caveat = caveats.length > 0 ? ` (${caveats.join('; ')})` : '';
   return {
     label: candidate.label,
     decision: 'permit',

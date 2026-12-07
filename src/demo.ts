@@ -22,7 +22,7 @@ function writeArtifacts(
   summary: string,
   specJson: string,
   contextRuleJson: string,
-  rustPolicy: string,
+  rustPolicy: string | null,
   report: string,
 ): string {
   const dir = join(process.cwd(), OUT_DIR);
@@ -30,7 +30,9 @@ function writeArtifacts(
   writeFileSync(join(dir, 'summary.txt'), summary);
   writeFileSync(join(dir, 'spec.json'), `${specJson}\n`);
   writeFileSync(join(dir, 'context-rule.json'), `${contextRuleJson}\n`);
-  writeFileSync(join(dir, 'FrequencyLimitPolicy.rs'), rustPolicy);
+  if (rustPolicy !== null) {
+    writeFileSync(join(dir, 'FrequencyLimitPolicy.rs'), rustPolicy);
+  }
   writeFileSync(join(dir, 'simulation-report.md'), report);
   return dir;
 }

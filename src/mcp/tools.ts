@@ -84,6 +84,7 @@ function synthConfigFromArgs(args: Record<string, unknown>): Partial<SynthConfig
     ...(args['constrainArguments'] === undefined
       ? {}
       : { constrainArguments: asBool(args['constrainArguments'], false) }),
+    ...(asBool(args['composeOnly'], false) ? { composeOnly: true } : {}),
   };
 }
 
@@ -142,7 +143,9 @@ export function toolSynthesize(args: Record<string, unknown>): unknown {
     writeFileSync(`${abs}/summary.txt`, result.artifacts.summary);
     writeFileSync(`${abs}/spec.json`, `${result.artifacts.specJson}\n`);
     writeFileSync(`${abs}/context-rule.json`, `${result.artifacts.contextRuleJson}\n`);
-    writeFileSync(`${abs}/FrequencyLimitPolicy.rs`, result.artifacts.rustPolicy);
+    if (result.artifacts.rustPolicy !== null) {
+      writeFileSync(`${abs}/FrequencyLimitPolicy.rs`, result.artifacts.rustPolicy);
+    }
   }
   return {
     schemaVersion: MCP_SCHEMA_VERSION,

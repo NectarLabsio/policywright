@@ -300,12 +300,15 @@ function deriveOzContextRules(
   };
 
   // One rule draft per contract, in first-seen order. Called contracts get the
-  // frequency policy; token-transfer contracts get the spending limit below.
+  // frequency policy (unless compose-only); token-transfer contracts get the
+  // spending limit below.
+  const composeOnly = config.composeOnly === true;
+  const baseline = (): OzPolicyBinding[] => (composeOnly ? [] : [frequencyBinding]);
   const drafts = new Map<string, { fns: string[]; policies: OzPolicyBinding[] }>();
   for (const call of tx.calls) {
     let draft = drafts.get(call.contract);
     if (draft === undefined) {
-      draft = { fns: [], policies: [frequencyBinding] };
+      draft = { fns: [], policies: baseline() };
       drafts.set(call.contract, draft);
     }
     if (!draft.fns.includes(call.fnName)) {
@@ -365,9 +368,11 @@ function deriveOzContextRules(
     if (drafts.has(tokenContract)) {
       continue;
     }
-    drafts.set(tokenContract, { fns: ['transfer'], policies: [frequencyBinding] });
+    drafts.set(tokenContract, { fns: ['transfer'], policies: baseline() });
     notes.push(
-      `the subject authorized a direct transfer on ${tokenContract} but no outflow of it was observed; its CallContract rule is still required (each require_auth is its own context at __check_auth — FACTS §2.5) and carries the frequency policy so the rule is not empty.`,
+      composeOnly
+        ? `the subject authorized a direct transfer on ${tokenContract} but no outflow of it was observed; its CallContract rule is still required (each require_auth is its own context at __check_auth — FACTS §2.5) and, in compose-only mode, carries no policy: it is signer-only.`
+        : `the subject authorized a direct transfer on ${tokenContract} but no outflow of it was observed; its CallContract rule is still required (each require_auth is its own context at __check_auth — FACTS §2.5) and carries the frequency policy so the rule is not empty.`,
     );
   }
 
@@ -436,14 +441,20 @@ export function synthesize(tx: RecordedTx, config: SynthConfig, now: number): Sm
 
   const argumentScopes = deriveArgumentScopes(tx);
   const spendingPolicies = deriveSpendingPolicies(tx, config);
+  const composeOnly = config.composeOnly === true;
   const policies: PolicySpec[] = [
     ...spendingPolicies,
-    deriveFrequencyPolicy(config),
+    ...(composeOnly ? [] : [deriveFrequencyPolicy(config)]),
     // Argument constraints are enforced (count as policies) only when enabled.
     ...(config.constrainArguments ? argumentScopes : []),
   ];
 
   const { rules: ozContextRules, notes } = deriveOzContextRules(tx, config, spendingPolicies);
+  if (composeOnly) {
+    notes.push(
+      'DELTA: compose-only — the generated FrequencyLimitPolicy is omitted from every rule and from the dry run, so NO call-frequency bound applies. Only stock OpenZeppelin policies are emitted.',
+    );
+  }
   if (argumentScopes.length > 0) {
     notes.push(
       `DELTA: no stock policy can express the observed argument constraints (swap path token set); they are ${config.constrainArguments ? 'enforced' : 'advisory'} in the offline dry run only. Argument-level policy codegen is Tranche 2 (docs/T2-NOTES.md).`,
@@ -463,14 +474,16 @@ export function synthesize(tx: RecordedTx, config: SynthConfig, now: number): Sm
   const uncapped = spendingPolicies.length === 0;
   if (uncapped) {
     notes.push(
-      'DELTA: no asset outflow was observed for the subject, so NO spending limit was derived — this authorization caps call frequency and scope, not value. Any amount the scoped calls can move is permitted. If the subject did move value, the recording was attributed to the wrong account: re-record with --account set to the economic actor (a smart-account flow usually acts through a C… address, not the transaction source).',
+      `DELTA: no asset outflow was observed for the subject, so NO spending limit was derived — this authorization ${composeOnly ? 'bounds scope only (compose-only: no frequency limit either), not value' : 'caps call frequency and scope, not value'}. Any amount the scoped calls can move is permitted. If the subject did move value, the recording was attributed to the wrong account: re-record with --account set to the economic actor (a smart-account flow usually acts through a C… address, not the transaction source).`,
     );
   }
 
   const warnings: string[] = [];
   if (uncapped) {
     warnings.push(
-      'no spend cap was derived (no outflow observed for the subject): the synthesized authorization limits call frequency and scope only, not value',
+      composeOnly
+        ? 'no spend cap was derived (no outflow observed for the subject): the synthesized authorization limits scope only, not value or call frequency'
+        : 'no spend cap was derived (no outflow observed for the subject): the synthesized authorization limits call frequency and scope only, not value',
     );
   }
   // OZ rules match at contract level (storage.rs:289-304). Only the stock
@@ -478,7 +491,11 @@ export function synthesize(tx: RecordedTx, config: SynthConfig, now: number): Sm
   // function of its contract, including ones that move the account's assets
   // without a token transfer the account authorizes (THREAT-MODEL TM-2/TM-3).
   for (const rule of ozContextRules) {
-    if (!rule.policies.some((p) => p.policy === 'stock:spending_limit')) {
+    if (rule.policies.length === 0) {
+      warnings.push(
+        `rule ${rule.name} carries no policy (compose-only): it is signer-only, so its signer can call EVERY function of ${rule.contextType.contract}, with no amount or frequency bound. Install it only for a key you would trust with that contract directly.`,
+      );
+    } else if (!rule.policies.some((p) => p.policy === 'stock:spending_limit')) {
       warnings.push(
         `rule ${rule.name} admits EVERY function of ${rule.contextType.contract}, not only ${rule.observedFns.join(', ')}: OZ context rules match at contract level and no policy on this rule narrows functions. Functions that send the account's assets to a recipient argument (a withdraw, a claim with \`to\`) are limited only by call frequency. Review that contract's full interface before installing.`,
       );
