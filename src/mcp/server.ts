@@ -41,7 +41,7 @@ const TOOL_DESCRIPTIONS = {
     'on-chain smart-account snapshot (fixture path or live smartAccount fetch). ' +
     'This is the on-chain/spec reconciliation — NOT the offline dry-run self-check. ' +
     'Pass onChainSnapshotPath pointing at fixtures/verify/*.json for network-free verification. ' +
-    'Optional smartAccount triggers a live get_context_rule* fetch (requires network + .env).',
+    'Optional smartAccount triggers a live get_context_rule* fetch (read-only simulation; needs network, no key).',
 } as const;
 
 const TOOL_NAMES = ['record', 'synthesize', 'simulate', 'verify'] as const;

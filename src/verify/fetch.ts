@@ -1,16 +1,16 @@
 /**
  * Live on-chain snapshot fetch: `get_context_rules_count` + `get_context_rule`
- * via stellar-cli simulate/invoke, then optional policy param enrichment.
+ * via stellar-cli read-only simulation, then optional policy param enrichment.
+ *
+ * Needs no key. A read-only simulation is never signed or charged, and testnet
+ * RPC accepts an unfunded source account for it (verified 2026-12-08 with a
+ * random G), so every read sources from a fresh random public key.
  */
 
-import {
-  DEFAULT_FREQUENCY_POLICY,
-  loadDotEnv,
-  runStellarCli,
-  scrapeContractId,
-} from '../cli-env.js';
+import { Keypair } from '@stellar/stellar-sdk';
+import { DEFAULT_FREQUENCY_POLICY, runStellarCli, scrapeContractId } from '../cli-env.js';
 import { fetchLatestLedger } from '../network.js';
-import { badInput, networkError } from '../sources/errors.js';
+import { RecorderError, badInput, networkError } from '../sources/errors.js';
 import type { Network } from '../types.js';
 import {
   ON_CHAIN_SNAPSHOT_SCHEMA_VERSION,
@@ -27,29 +27,47 @@ export interface FetchOnChainSnapshotInput {
   readonly smartAccount: string;
   readonly network?: Network;
   readonly rpcUrl?: string;
-  /** Secret for stellar-cli source account (read-only sims still need a key). */
-  readonly sourceSecret?: string;
   readonly frequencyPolicyAddress?: string;
   readonly spendingLimitPolicyAddress?: string;
   readonly cwd?: string;
 }
 
+/** OZ `SmartAccountError::ContextRuleNotFound` (stellar-accounts 0.7.3 smart_account/mod.rs:541). */
+const CONTEXT_RULE_NOT_FOUND = /Error\(Contract, #3000\)/;
+
+/**
+ * Rule ids come from a monotonic counter separate from the active count
+ * (storage.rs:33-35, 212-213), so removed rules leave gaps. The walk skips
+ * missing ids and gives up after this many consecutive misses.
+ */
+const MAX_CONSECUTIVE_MISSING_IDS = 64;
+
 function invokeJson(
-  smartAccount: string,
+  contractId: string,
   network: Network,
-  secret: string,
   fnArgs: readonly string[],
   cwd: string,
 ): unknown {
   const result = runStellarCli(
-    ['contract', 'invoke', '--id', smartAccount, '--network', network, '--', ...fnArgs],
-    secret,
+    [
+      'contract',
+      'invoke',
+      '--id',
+      contractId,
+      '--network',
+      network,
+      '--send',
+      'no',
+      '--source-account',
+      Keypair.random().publicKey(),
+      '--',
+      ...fnArgs,
+    ],
+    null,
     { cwd },
   );
   if (!result.ok) {
-    throw networkError(
-      `invoke ${fnArgs[0]} failed: ${result.stderr.replaceAll(secret, '<SECRET>')}`,
-    );
+    throw networkError(`invoke ${fnArgs[0] ?? '?'} failed: ${result.stderr.trim()}`);
   }
   const lines = result.stdout
     .split(/\r?\n/)
@@ -102,14 +120,12 @@ function fetchFrequencyParams(
   contextRuleId: number,
   smartAccount: string,
   network: Network,
-  secret: string,
   cwd: string,
 ): Record<string, unknown> | undefined {
   try {
     const raw = invokeJson(
       policyAddress,
       network,
-      secret,
       [
         'get_frequency_limit_data',
         '--context_rule_id',
@@ -136,14 +152,12 @@ function fetchSpendingParams(
   contextRuleId: number,
   smartAccount: string,
   network: Network,
-  secret: string,
   cwd: string,
 ): Record<string, unknown> | undefined {
   try {
     const raw = invokeJson(
       policyAddress,
       network,
-      secret,
       [
         'get_spending_limit_data',
         '--context_rule_id',
@@ -176,14 +190,6 @@ export async function fetchOnChainSnapshot(
 ): Promise<OnChainSnapshot> {
   const network: Network = input.network ?? 'testnet';
   const cwd = input.cwd ?? process.cwd();
-  let secret = input.sourceSecret;
-  if (secret === undefined) {
-    const env = loadDotEnv(cwd);
-    secret = env['STELLAR_SECRET_KEY'];
-  }
-  if (secret === undefined || secret.length === 0) {
-    throw badInput('fetchOnChainSnapshot requires sourceSecret or .env STELLAR_SECRET_KEY');
-  }
   if (!input.smartAccount.startsWith('C')) {
     throw badInput('--smart-account must be a C… address');
   }
@@ -195,27 +201,38 @@ export async function fetchOnChainSnapshot(
   const frequencyPolicyAddress = input.frequencyPolicyAddress ?? DEFAULT_FREQUENCY_POLICY;
   const spendingLimitPolicyAddress = input.spendingLimitPolicyAddress;
 
-  const countRaw = invokeJson(
-    input.smartAccount,
-    network,
-    secret,
-    ['get_context_rules_count'],
-    cwd,
-  );
+  const countRaw = invokeJson(input.smartAccount, network, ['get_context_rules_count'], cwd);
   const count = typeof countRaw === 'number' ? countRaw : Number(countRaw);
   if (!Number.isFinite(count) || count < 0) {
     throw networkError(`bad get_context_rules_count: ${JSON.stringify(countRaw)}`);
   }
 
   const contextRules: OnChainContextRule[] = [];
-  for (let id = 0; id < count; id += 1) {
-    const raw = invokeJson(
-      input.smartAccount,
-      network,
-      secret,
-      ['get_context_rule', '--context_rule_id', String(id)],
-      cwd,
-    );
+  let missingInARow = 0;
+  for (let id = 0; contextRules.length < count; id += 1) {
+    if (missingInARow >= MAX_CONSECUTIVE_MISSING_IDS) {
+      throw networkError(
+        `found ${contextRules.length} of ${count} context rules; ids ${id - missingInARow}..${id - 1} ` +
+          'do not exist. Removed rules leave gaps in rule ids (storage.rs:33-35), and the ' +
+          `remaining rules lie past ${MAX_CONSECUTIVE_MISSING_IDS} consecutive missing ids.`,
+      );
+    }
+    let raw: unknown;
+    try {
+      raw = invokeJson(
+        input.smartAccount,
+        network,
+        ['get_context_rule', '--context_rule_id', String(id)],
+        cwd,
+      );
+    } catch (error) {
+      if (error instanceof RecorderError && CONTEXT_RULE_NOT_FOUND.test(error.message)) {
+        missingInARow += 1;
+        continue;
+      }
+      throw error;
+    }
+    missingInARow = 0;
     if (!isRecord(raw)) {
       throw networkError(`get_context_rule(${id}) returned non-object`);
     }
@@ -242,9 +259,9 @@ export async function fetchOnChainSnapshot(
       const kind = classifyPolicy(address, frequencyPolicyAddress, spendingLimitPolicyAddress);
       let installParams: Record<string, unknown> | undefined;
       if (kind === 'custom:FrequencyLimitPolicy') {
-        installParams = fetchFrequencyParams(address, id, input.smartAccount, network, secret, cwd);
+        installParams = fetchFrequencyParams(address, id, input.smartAccount, network, cwd);
       } else if (kind === 'stock:spending_limit') {
-        installParams = fetchSpendingParams(address, id, input.smartAccount, network, secret, cwd);
+        installParams = fetchSpendingParams(address, id, input.smartAccount, network, cwd);
       }
       policies.push({
         address,

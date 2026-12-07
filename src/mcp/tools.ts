@@ -173,7 +173,7 @@ export function toolSimulate(args: Record<string, unknown>): unknown {
 /**
  * MCP `verify` — on-chain / fixture snapshot vs emitted context-rule diff.
  * Does NOT run the offline dry-run scenario self-check.
- * When `smartAccount` is set, fetches a live snapshot (requires network + .env).
+ * When `smartAccount` is set, fetches a live snapshot (read-only; needs network, no key).
  */
 export async function toolVerify(args: Record<string, unknown>): Promise<unknown> {
   const smartAccount = asOptionalString(args['smartAccount']);

@@ -93,12 +93,13 @@ export function scrapeContractId(text: string): string | null {
 
 /**
  * Run `stellar` with STELLAR_ACCOUNT set to the secret (stellar-cli accepts a
- * raw secret). Never logs the secret. Clears STELLAR_RPC_URL so `--network`
- * wins (FACTS.md §1.6).
+ * raw secret), or with no identity at all when `secretKey` is null (read-only
+ * calls that pass `--source-account <G…>`). Never logs the secret. Clears
+ * STELLAR_RPC_URL so `--network` wins (FACTS.md §1.6).
  */
 export function runStellarCli(
   args: readonly string[],
-  secretKey: string,
+  secretKey: string | null,
   options?: { readonly cwd?: string; readonly env?: Record<string, string> },
 ): StellarCliResult {
   const env: Record<string, string> = {
@@ -106,9 +107,13 @@ export function runStellarCli(
       Object.entries(process.env).filter((e): e is [string, string] => e[1] !== undefined),
     ),
     PATH: `${process.env['HOME']}/.local/bin:${process.env['HOME']}/.cargo/bin:${process.env['PATH'] ?? ''}`,
-    STELLAR_ACCOUNT: secretKey,
     ...(options?.env ?? {}),
   };
+  if (secretKey === null) {
+    delete env['STELLAR_ACCOUNT'];
+  } else {
+    env['STELLAR_ACCOUNT'] = secretKey;
+  }
   delete env['STELLAR_RPC_URL'];
   delete env['STELLAR_NETWORK'];
   delete env['STELLAR_NETWORK_PASSPHRASE'];
