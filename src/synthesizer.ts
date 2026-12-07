@@ -473,6 +473,17 @@ export function synthesize(tx: RecordedTx, config: SynthConfig, now: number): Sm
       'no spend cap was derived (no outflow observed for the subject): the synthesized authorization limits call frequency and scope only, not value',
     );
   }
+  // OZ rules match at contract level (storage.rs:289-304). Only the stock
+  // spending_limit narrows a rule to `transfer`; any other rule admits every
+  // function of its contract, including ones that move the account's assets
+  // without a token transfer the account authorizes (THREAT-MODEL TM-2/TM-3).
+  for (const rule of ozContextRules) {
+    if (!rule.policies.some((p) => p.policy === 'stock:spending_limit')) {
+      warnings.push(
+        `rule ${rule.name} admits EVERY function of ${rule.contextType.contract}, not only ${rule.observedFns.join(', ')}: OZ context rules match at contract level and no policy on this rule narrows functions. Functions that send the account's assets to a recipient argument (a withdraw, a claim with \`to\`) are limited only by call frequency. Review that contract's full interface before installing.`,
+      );
+    }
+  }
   if (policies.length > MAX_POLICIES) {
     warnings.push(
       `synthesised ${policies.length} policies, but OpenZeppelin smart accounts allow at most ${MAX_POLICIES} per context rule; split the flow across multiple rules or relax constraints`,

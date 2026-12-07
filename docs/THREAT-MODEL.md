@@ -135,6 +135,11 @@ a malicious rule. Cross-check hashes on an explorer before installing.
 - The synthesizer binds `spending_limit` only to rules whose observed
   function is `transfer` (`test/oz-context-rules.test.ts`).
 - Each rule's notes say that function names are not enforced.
+- For every rule no policy narrows, `synthesize` warns that the rule admits
+  every function of its contract.
+- `simulate` models this. An unrecorded function on such a rule is a
+  **flag** ("the installed rule PERMITS it on-chain"), not a deny. It is a
+  deny only where a stock `spending_limit` narrows the rule.
 
 **Residual.** Rules on **protocol** contracts carry only the
 FrequencyLimitPolicy, for example the Blend pool (`harvest`/`claim`) or the

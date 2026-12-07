@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadFixture } from '../src/sources/fixture.js';
+import { loadRecordedTx } from '../src/sources/recorded.js';
 import { SynthError, synthesize, validateConfig } from '../src/synthesizer.js';
 import { DEFAULT_SYNTH_CONFIG, type SpendingLimitPolicy, type SynthConfig } from '../src/types.js';
 import { call, contractId, flow, makeTx, token } from './helpers.js';
@@ -134,7 +135,23 @@ describe('synthesize — frequency and warnings', () => {
     });
     const spec = synthesize(tx, DEFAULT_SYNTH_CONFIG, NOW);
     expect(spec.policies.length).toBeLessThanOrEqual(5);
-    expect(spec.warnings).toHaveLength(0);
+    expect(spec.warnings.filter((w) => /at most 5 per context rule/.test(w))).toHaveLength(0);
+  });
+
+  it('warns that a rule no policy narrows admits every function of its contract', () => {
+    const router = contractId('router');
+    const spec = synthesize(makeTx({ calls: [call(router, 'swap')] }), DEFAULT_SYNTH_CONFIG, NOW);
+    const warning = spec.warnings.find((w) => w.includes(router));
+    expect(warning).toMatch(/admits EVERY function of C.*not only swap/);
+    expect(warning).toMatch(/limited only by call frequency/);
+  });
+
+  it('does not give that warning for a token rule narrowed by stock spending_limit', () => {
+    // 2026-12-08 testnet recording: one XLM transfer out of the smart account.
+    const tx = loadRecordedTx('examples/live/2026-12-08/prove/recorded.json');
+    const spec = synthesize(tx, DEFAULT_SYNTH_CONFIG, NOW);
+    expect(spec.ozContextRules).toHaveLength(1);
+    expect(spec.warnings.filter((w) => /admits EVERY function/.test(w))).toHaveLength(0);
   });
 });
 
