@@ -91,6 +91,16 @@ diagnostic events and re-asserted by `test/prove.test.ts`.
 These results hold for a **token rule with `spending_limit` attached**.
 TM-2 and TM-3 describe the rules that lack it.
 
+The three [walkthroughs](walkthroughs/README.md) (2026-12-07, same account,
+`test/walkthroughs.test.ts`) also show what the chain does **not** enforce:
+
+| Property                                                                                           | Result                                             |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| A subscription merchant key pays an address other than the merchant                                | SUCCESS (`946f5c67…`), TM-3                        |
+| A delegate swaps through a token the owner never used, with `amount_out_min = 0`                   | SUCCESS (`9d0fe195…`), TM-3                        |
+| A delegate with a Blend `claim` rule sends the rewards to itself                                   | SUCCESS (`d8f07513…`), TM-3                        |
+| A delegate with a Blend `claim` rule withdraws the account's collateral to itself through `submit` | SUCCESS, 1 XLM pool → delegate (`3d4ce336…`), TM-2 |
+
 ## 5. Threats
 
 Severity is judged for a mainnet user who installs a synthesized rule as
@@ -120,7 +130,7 @@ wrong flow.
 who records through a malicious `--rpc-url` and approves without reading gets
 a malicious rule. Cross-check hashes on an explorer before installing.
 
-### TM-2 Rules on protocol contracts admit every function — High
+### TM-2 Rules on protocol contracts admit every function — Critical on lending pools, High elsewhere
 
 **Threat.** OZ context rules match at contract level:
 `CallContract(address)` admits any function on that contract
@@ -142,16 +152,33 @@ a malicious rule. Cross-check hashes on an explorer before installing.
   deny only where a stock `spending_limit` narrows the rule.
 
 **Residual.** Rules on **protocol** contracts carry only the
-FrequencyLimitPolicy, for example the Blend pool (`harvest`/`claim`) or the
-Soroswap router (`swap_exact_tokens_for_tokens`). On those rules a delegate
-can call any function of the contract, up to the frequency limit. Any token
-the call pulls from the account still needs a token rule, so it is capped
-there (TM-4). Functions that move value without pulling from the account are
-not capped: see TM-3.
+FrequencyLimitPolicy, for example the Blend pool (`claim`) or the Soroswap
+router (`swap_exact_tokens_for_tokens`). On those rules a delegate can call
+any function of the contract, up to the frequency limit. Any token the call
+pulls from the account still needs a token rule, so it is capped there
+(TM-4). Functions that move value without pulling from the account are not
+capped. What that means depends on the contract:
+
+- **Blend pool: shown on-chain.** A delegate holding only the rule
+  synthesized from a `claim` called
+  `submit(SA, SA, to = delegate, [WithdrawCollateral])`. The pool paid 1 XLM
+  of the account's collateral to the delegate (`3d4ce336…`,
+  [walkthrough](walkthroughs/blend-yield-claim.md)). `submit` asks only
+  `from` and `spender` to authorize (blend-contracts-v2 `0bf9b74d`
+  pool/src/contract.rs:452-466), and pays withdrawals from the pool to `to`
+  (submit.rs:229-230). The account authorizes no token transfer, so no
+  spending limit sees it. Only the frequency limit and the pool's health
+  check bound it.
+- **Soroswap router: bounded by the token rule.** Every router function that
+  moves tokens charges and pays the same address, `to`, and asks `to` to
+  authorize (soroswap/core `6eade008` router lib.rs:434/457, 507/527,
+  589/617, 658/685). A call that touches the account's funds therefore pulls
+  them through the account's token rule, under its cap.
 
 **Recommendation.** A function-allow-list policy (generated) for protocol
-rules is the planned fix. Until then, review the target contract's full
-interface before installing.
+rules is the planned fix. Until then, do not install a rule on a lending
+pool for a key you do not trust. For any other protocol contract, review the
+contract's full interface before installing.
 
 ### TM-3 Arguments are unconstrained; recipient redirection is uncapped — High
 
@@ -160,13 +187,26 @@ path when `--constrain-arguments` is on (`docs/argument-scope.md`). In the
 recorded flow, `swap_exact_tokens_for_tokens(…, to, …)` and `harvest(to)` both
 take a recipient.
 
-- A delegate can set `to` to its own address. For the swap, the input is
-  pulled from the account under the token rule's cap, so the loss is bounded
-  by the cap.
-- For `harvest` and Blend's `claim(from, reserve_token_ids, to)`
-  (FACTS §3.4), rewards go to `to` without any transfer authorized by the
-  account. No spending limit meters them. The delegate can redirect all
-  claimable rewards, limited only by call frequency.
+- **Swap recipient: not exploitable on Soroswap.** The router charges `to`
+  and asks `to` to authorize (TM-2), so `to = delegate` spends the
+  delegate's own tokens. An earlier version of this entry said the account's
+  input would be pulled under the cap. That was wrong.
+- **Swap route and price: shown on-chain.** A delegate swapped through a
+  token the owner never traded, with `amount_out_min = 0` (`9d0fe195…`,
+  [walkthrough](walkthroughs/soroswap-bounded-delegation.md)). The route
+  check (`--constrain-arguments`) runs in the dry run only. A bad route or
+  price can lose value up to the XLM cap per spend window.
+- **Claim recipient: shown on-chain.** For Blend's
+  `claim(from, reserve_token_ids, to)` (FACTS §3.4), rewards go to `to`
+  without any transfer authorized by the account. A delegate sent the
+  rewards to itself (`d8f07513…`,
+  [walkthrough](walkthroughs/blend-yield-claim.md)). No spending limit meters
+  this. Only the frequency limit bounds it.
+- **Token payee: shown on-chain.** On a token rule, `spending_limit` meters
+  the amount and ignores `to`. A subscription merchant key paid an address
+  other than the merchant (`946f5c67…`,
+  [walkthrough](walkthroughs/sep41-subscription.md)). The cap still bounds
+  the loss per spend window.
 
 **In place.**
 
@@ -175,7 +215,7 @@ take a recipient.
 - The `--constrain-arguments` swap-path check (D2.3).
 - The frequency limit.
 
-**Residual.** Real, and present in the recorded Blend/Soroswap flow.
+**Residual.** Real. Each case above was executed on testnet.
 
 **Recommendation.** Pin recipient arguments to the account in a generated
 argument policy. Until then, do not delegate reward-claiming functions to an
@@ -402,8 +442,10 @@ is recorded on-chain.
 
 | Item                                                        | Severity | Tracked as                           |
 | ----------------------------------------------------------- | -------- | ------------------------------------ |
-| Rewards redirected through `to` on protocol rules           | High     | TM-3: argument policy for recipients |
+| Lending-pool rule admits collateral withdrawal to any `to`  | Critical | TM-2: function-allow-list policy     |
 | Protocol rules admit every function                         | High     | TM-2: function-allow-list policy     |
+| Rewards and payments redirected through `to`                | High     | TM-3: argument policy for recipients |
+| Swap route and minimum output not enforced on-chain         | Medium   | TM-3: argument policy                |
 | No artifact integrity binding between review and install    | Medium   | TM-7: `--expect-sha256`              |
 | No check that the delegate key is absent from broader rules | Medium   | TM-6: install-time refusal           |
 | Wallet page CDN imports lack SRI                            | Medium   | TM-14                                |

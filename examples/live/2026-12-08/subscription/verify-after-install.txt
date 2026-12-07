@@ -1,0 +1,2 @@
+verify failed — 1 diff(s):
+  - onChain.extra(pw:transfer): on-chain rule CallContract(CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC) not present in emitted spec

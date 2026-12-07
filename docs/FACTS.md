@@ -1076,12 +1076,65 @@ spending_limit 22000000 per 17280 ledgers]`, signer Delegated(delegate)) by
   land and fail inside `__check_auth`. The cause is then readable from
   `getTransaction.diagnosticEventsXdr`.
 
+### 7.11 Walkthroughs on testnet: subscription, Soroswap, Blend (2026-12-07 UTC)
+
+Same smart account as §7.10. Captures: `examples/live/2026-12-08/{subscription,soroswap,blend}/`,
+re-decoded by `test/walkthroughs.test.ts`. Write-ups: `docs/walkthroughs/`.
+
+- **Target pin in emitted artifacts corrected.** `context-rule.json`
+  `target` now names stellar-accounts **v0.7.3**, git commit
+  `252b35fe1a39fc524499e97d43cfe4598247a4cd` (crate `.cargo_vcs_info.json`),
+  with `add_context_rule` at `smart_account/mod.rs:239-249`. The 0.7.2 pin was
+  commit `a9c42169…`, lines 238-248.
+- **New rules on `CA5PHZEK…WZ4D`** (ids are monotonic, read back with
+  `get_context_rule`):
+  - 2 `pw:transfer` on the PWT SAC, merchant `GB6MNCE6…UVJL`, frequency ≤ 1 /
+    600 s and `spending_limit` 11000000 / 17280 ledgers. Install
+    `8f7938b7…201b`.
+  - 3 `pw:swap` on the Soroswap router, delegate `GCXAF7QJ…ZYFQ`, frequency ≤ 2
+    / 3600 s. Install `7b5c00de…d799`.
+  - 4 `pw:xfer:native` on the XLM SAC, delegate, `spending_limit` 22000000 / 17280. Install `dd04de40…3a31`.
+  - 5 `pw:claim` on the Blend TestnetV2 pool, delegate, frequency ≤ 3 / 3600
+    s. Install `647385ff…618c`.
+- **Venues still live on 2026-12-07.** Router `CCJUD55A…7BRD` (`get_factory`
+  = `CDP3HMUH…TBY`), Blend pool `CCEBVDYM…4HGF` (reserves XLM, `CAZAQB3D…`,
+  `CAP5AMC2…`, USDC). XLM:USDC pair `CBR76WMT…YM3V`, reserves
+  10,206.9984833 USDC / 99,523.2099949 XLM; no XLM:BLND pair (#205).
+  Pool emissions on token ids 2, 5, 6 only; XLM supply (id 1) has none.
+- **Soroswap router auth (soroswap/core `6eade008…`, 2026-09-06,
+  `contracts/router/src/lib.rs`).** `add_liquidity`, `remove_liquidity`,
+  `swap_exact_tokens_for_tokens` and `swap_tokens_for_exact_tokens` each call
+  `to.require_auth()` (434, 507, 589, 658) and move the input from `to`
+  (457-458, 527, 617, 685). A swap from the account has two auth contexts:
+  router, then the nested input-token `transfer`.
+- **Blend pool auth (blend-contracts-v2 `0bf9b74d…`, 2026-10-26,
+  `pool/src`).** `submit` calls `spender.require_auth()`, and
+  `from.require_auth()` when they differ (contract.rs:452-466); withdrawals
+  are paid pool → `to` (submit.rs:229-230). `claim` calls only
+  `from.require_auth()` (contract.rs:539-541). Neither asks the account to
+  authorize a token transfer, so each is one auth context.
+- **Shown on-chain.**
+  - The merchant key paid a non-merchant address (`946f5c67…2fee`).
+  - A delegate swap through an unobserved token with `amount_out_min = 0`
+    succeeded (`9d0fe195…6214`).
+  - A delegate claim to the delegate succeeded (`d8f07513…dc6c`).
+  - A delegate `submit` WithdrawCollateral of 1 XLM to the delegate through
+    the claim rule succeeded (`3d4ce336…d2a0`).
+- **Other facts observed.**
+  - A SAC transfer to the asset's issuer emits `burn`, not `transfer`.
+  - Citing the wrong number of rule ids fails with
+    `ContextRuleIdsLengthMismatch` #3014 (`mod.rs:568`).
+  - A Blend `submit` can fail on-chain with a footprint error when the pool
+    writes `EmisData(n)` after simulation (`d2c8c3a1…950b`); a retry
+    succeeded.
+
 ---
 
 ## Changelog
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-08 | §7.11: three walkthroughs executed on testnet (rules 2-5 on `CA5PHZEK…WZ4D`). Soroswap router and Blend pool auth read from source at pinned commits. Shown on-chain: a Blend `claim` rule admits a collateral withdrawal to the delegate through `submit`, a claim to the delegate, a merchant payee other than the merchant, and an unobserved swap route with zero minimum output. Emitted `target` corrected to stellar-accounts v0.7.3 (`252b35fe…`, `mod.rs:239-249`).                                                                                                                                                                                                                                         |
 | 2026-12-08 | §7.10: on-chain enforcement proven on testnet through smart account `CA5PHZEK…WZ4D`. A synthesized rule installed with a separate delegate signer: in-scope transfer SUCCESS; over-cap (#3221), out-of-scope contract (#3002), non-`transfer` function (#3223) and over-frequency (#3231) FAILED on-chain, each with its rejecting contract decoded from diagnostic events. New testnet IDs: `spending_limit` wrapper `CD7YKYHD…`, PWT SAC `CDAWH4G7…`.                                                                                                                                                                                                                                                              |
 | 2026-12-08 | Gate 7 added (Tranche 3 re-verification): version table and decisions; `stellar-accounts` upgraded 0.7.2→0.7.3 for GHSA-jpg9-m7w4-c7wc (policies/ byte-identical; FrequencyLimitPolicy wasm now `45c946eb…`, redeployed to testnet as `CAHJ2VL7…6FTH`); Agent Skills format; mainnet RPC list and retention; Circle USDC issuer pinned; OZ mainnet deployments surveyed → **D3.4 BLOCKER** (no OZ-deployed policy); external-clock register; expired D2.5 rules.                                                                                                                                                                                                                                                     |
 | 2026-09-16 | D2.5: oz-smart-account + spending-limit-policy crates; CLI `account:create` / `install` / live `verify --smart-account`; testnet smart account `CAXBVHXP…` with three installed generated rules (FrequencyLimitPolicy ×2 + spending_limit wrapper); Delegated AuthPayload local-signer path documented.                                                                                                                                                                                                                                                                                                                                                                                                              |

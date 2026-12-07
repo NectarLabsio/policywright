@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "policywright",
+  "target": {
+    "package": "stellar-accounts (OpenZeppelin/stellar-contracts)",
+    "version": "v0.7.3",
+    "commit": "252b35fe1a39fc524499e97d43cfe4598247a4cd",
+    "installEntryPoint": "SmartAccount::add_context_rule(context_type, name, valid_until, signers, policies: Map<Address, Val>) — packages/accounts/src/smart_account/mod.rs:239-249"
+  },
+  "source": {
+    "network": "testnet",
+    "recordedFrom": "rpc",
+    "subject": "CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D",
+    "ledger": 6130469,
+    "sourceHashes": [
+      "430d05c85a1f83a99aebccf9ad5eac7be30bad67eaef6ad960c1b5ad405f7e1d"
+    ]
+  },
+  "ledgerTimeBasis": {
+    "estimatedSecsPerLedger": 5,
+    "note": "every *_ledgers and validUntilLedger value was converted from configured seconds at this estimated rate; recompute validUntilLedger from the live ledger head at install"
+  },
+  "contextRules": [
+    {
+      "contextType": {
+        "type": "CallContract",
+        "contract": "CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF"
+      },
+      "name": "pw:claim",
+      "validUntilLedger": 6648869,
+      "signers": [],
+      "observedFns": [
+        "claim"
+      ],
+      "policies": [
+        {
+          "policy": "custom:FrequencyLimitPolicy",
+          "address": null,
+          "installParams": {
+            "window_secs": 3600,
+            "max_calls": 3
+          },
+          "paramsSource": "policywright-generated FrequencyLimitPolicy (contracts/frequency-limit-policy, emitted by src/rust-policy.ts) — FrequencyLimitParams { window_secs: u64, max_calls: u32 }"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "valid_until is a LEDGER SEQUENCE, not a Unix time (storage.rs:282; RECONCILIATION row 15): emitted 6648869 = recording ledger 6130469 + 518400 ledgers (2592000s at 5s/ledger). Recompute from the live ledger head at install — the recording ledger is in the past.",
+    "context rules cannot carry function names (matching is contract-level — storage.rs:289-304; RECONCILIATION rows 13-14): observedFns is advisory. Function-level narrowing must live in a policy's enforce; that codegen is Tranche 2 (docs/T2-NOTES.md).",
+    "emitted rules carry no signers: attach the smart account's signer(s) at install. add_context_rule requires at least one signer or policy per rule (mod.rs:20-21), and stock spending_limit::enforce rejects when no signers authenticated (spending_limit.rs:232-234).",
+    "DELTA: no argument constraints were derived — the arguments of the scoped calls are UNCONSTRAINED. Whatever addresses, recipients or amounts those functions take, any value is permitted within the spend cap and frequency limit. Argument derivation currently recognises swap-path arguments only (docs/argument-scope.md).",
+    "DELTA: no asset outflow was observed for the subject, so NO spending limit was derived — this authorization caps call frequency and scope, not value. Any amount the scoped calls can move is permitted. If the subject did move value, the recording was attributed to the wrong account: re-record with --account set to the economic actor (a smart-account flow usually acts through a C… address, not the transaction source)."
+  ],
+  "config": {
+    "lifetimeSecs": 2592000,
+    "spendWindowSecs": 86400,
+    "capMultiplier": 1.1,
+    "frequencyWindowSecs": 3600,
+    "frequencyMaxCalls": 3,
+    "constrainArguments": false
+  }
+}

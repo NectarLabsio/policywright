@@ -1,0 +1,13 @@
+# policywright dry-run report
+
+Source: `examples/live/2026-12-08/subscription/recorded.json`
+constrainArguments: **off** (default — unobserved routes FLAG; no installed policy enforces them on-chain)
+
+| Scenario | Decision | Reason |
+| --- | --- | --- |
+| replay recorded flow | ✅ permit (permit) | within scope, lifetime, spend cap, and frequency limits |
+| over the spend cap | ⛔ deny (spending-limit) | outflow of 1.1000001 PWT exceeds the 1.1 cap per 86400s |
+| call to an unseen function | ⛔ deny (scope) | set_admin @ CDAWH4G7EXIMH5D3INO3DBXYBAQCWW6NXQ3OFVLR66XMQRAR3TFI2S42 is outside the recorded scope; on-chain, the stock spending_limit on this rule rejects every function but transfer |
+| call after rule expiry | ⛔ deny (lifetime) | call at 1799267370 is after the rule expires at 1799267369 |
+| over the frequency limit | ⛔ deny (frequency-limit) | this would be call 2 within 600s, over the cap of 1 |
+

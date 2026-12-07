@@ -1,0 +1,84 @@
+{
+  "hash": "7195befd3d786904f680f6514cf615973d44439cfd7765891ee087255ea3982d",
+  "network": "testnet",
+  "source": "rpc",
+  "ledger": 6130415,
+  "timestamp": 1796675724,
+  "subject": "CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D",
+  "calls": [
+    {
+      "contract": "CCJUD55AG6W5HAI5LRVNKAE5WDP5XGZBUDS5WNTIVDU7O264UZZE7BRD",
+      "fnName": "swap_exact_tokens_for_tokens",
+      "args": [
+        "20000000",
+        "190000",
+        [
+          "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU"
+        ],
+        "CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D",
+        "1796676619"
+      ],
+      "sourceHash": "7195befd3d786904f680f6514cf615973d44439cfd7765891ee087255ea3982d",
+      "authorizations": [
+        {
+          "contract": "CCJUD55AG6W5HAI5LRVNKAE5WDP5XGZBUDS5WNTIVDU7O264UZZE7BRD",
+          "fnName": "swap_exact_tokens_for_tokens",
+          "args": [
+            "20000000",
+            "190000",
+            [
+              "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+              "CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU"
+            ],
+            "CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D",
+            "1796676619"
+          ],
+          "subInvocations": [
+            {
+              "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+              "fnName": "transfer",
+              "args": [
+                "CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D",
+                "CBR76WMT6J733CCVBP23M2EL5QGP5HXLPEFNFZGZ7IB6QHOJAHP7YM3V",
+                "20000000"
+              ],
+              "subInvocations": []
+            }
+          ]
+        },
+        {
+          "contract": "CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D",
+          "fnName": "__check_auth",
+          "args": [
+            "hex:7d60f6c354286fcd05dab46d0940156a7e136863a295ee1407a4d2647a65bff0"
+          ],
+          "subInvocations": []
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "asset": {
+        "contractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "symbol": "native",
+        "decimals": 7,
+        "resolved": true
+      },
+      "direction": "out",
+      "amount": "20000000"
+    },
+    {
+      "asset": {
+        "contractId": "CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU",
+        "symbol": "USDC",
+        "decimals": 7,
+        "resolved": true
+      },
+      "direction": "in",
+      "amount": "2044985"
+    }
+  ],
+  "warnings": []
+}

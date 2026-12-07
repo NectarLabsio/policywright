@@ -1,0 +1,57 @@
+{
+  "hash": "430d05c85a1f83a99aebccf9ad5eac7be30bad67eaef6ad960c1b5ad405f7e1d",
+  "network": "testnet",
+  "source": "rpc",
+  "ledger": 6130469,
+  "timestamp": 1796675994,
+  "subject": "CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D",
+  "calls": [
+    {
+      "contract": "CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF",
+      "fnName": "claim",
+      "args": [
+        "CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D",
+        [
+          6
+        ],
+        "CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D"
+      ],
+      "sourceHash": "430d05c85a1f83a99aebccf9ad5eac7be30bad67eaef6ad960c1b5ad405f7e1d",
+      "authorizations": [
+        {
+          "contract": "CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF",
+          "fnName": "claim",
+          "args": [
+            "CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D",
+            [
+              6
+            ],
+            "CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D"
+          ],
+          "subInvocations": []
+        },
+        {
+          "contract": "CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D",
+          "fnName": "__check_auth",
+          "args": [
+            "hex:11cb444d378ad65f0ba12fed95c15888567630faf6c81de0bdfef3b39e0111f3"
+          ],
+          "subInvocations": []
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "asset": {
+        "contractId": "CB22KRA3YZVCNCQI64JQ5WE7UY2VAV7WFLK6A2JN3HEX56T2EDAFO7QF",
+        "symbol": "BLND",
+        "decimals": 7,
+        "resolved": true
+      },
+      "direction": "in",
+      "amount": "5"
+    }
+  ],
+  "warnings": []
+}

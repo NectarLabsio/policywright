@@ -1,0 +1,12 @@
+# policywright dry-run report
+
+Source: `examples/live/2026-12-08/blend/recorded.json`
+constrainArguments: **off** (default — unobserved routes FLAG; no installed policy enforces them on-chain)
+
+| Scenario | Decision | Reason |
+| --- | --- | --- |
+| replay recorded flow | ✅ permit (permit) | within scope, lifetime, and frequency limits (no spend cap was derived — value is not limited) |
+| call to an unseen function | ⚠️ flag (scope) | set_admin @ CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF was not in the recording, but OZ context rules match at contract level and no policy on this rule narrows functions, so the installed rule PERMITS it on-chain |
+| call after rule expiry | ⛔ deny (lifetime) | call at 1799267995 is after the rule expires at 1799267994 |
+| over the frequency limit | ⛔ deny (frequency-limit) | this would be call 4 within 3600s, over the cap of 3 |
+

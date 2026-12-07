@@ -20,6 +20,12 @@ First versioned release: the CLI (`policywright`), the MCP server
   in-scope transfer and rejected an over-cap, an out-of-scope, a
   non-`transfer` and an over-frequency call
   (`examples/live/2026-12-08/prove/`).
+- Three walkthroughs executed on testnet, each with captures re-decoded by
+  `test/walkthroughs.test.ts` (`docs/walkthroughs/`): a SEP-41 subscription,
+  a bounded Soroswap delegation and a Blend yield claim. They show what the
+  synthesized rules enforce on-chain and what they do not. A rule on the
+  Blend pool, synthesized from a `claim`, admitted a collateral withdrawal to
+  the delegate (THREAT-MODEL TM-2).
 - Library entry point (`import … from 'policywright'`) exposing the same
   record, synthesize, simulate and verify functions the CLI and MCP server
   use.
@@ -41,9 +47,16 @@ First versioned release: the CLI (`policywright`), the MCP server
 - The generated-code banner reads "Generated contracts are illustrative and
   unaudited — not for production deployment until independently reviewed."
 - The MCP server reports the package version.
+- The dry-run report header says that no installed policy enforces swap
+  routes on-chain, with `constrainArguments` on or off.
 
 ### Fixed
 
+- `context-rule.json` named stellar-accounts v0.7.2 as its install target
+  after the upgrade. It now names v0.7.3 (commit `252b35fe`).
+- THREAT-MODEL TM-3 said a swap recipient could be redirected with the
+  account's input pulled under the cap. The Soroswap router charges `to`
+  itself, so that path does not touch the account.
 - `verify` reports rules whose `valid_until` ledger has passed. Before, an
   expired rule compared as a match.
 - `verify` finds rules after removed ones. OZ rule ids have gaps; the old walk
