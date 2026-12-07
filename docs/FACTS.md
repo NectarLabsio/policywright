@@ -997,8 +997,22 @@ Each PENDING item is a standing blocker until resolved here with a date.
 
 ### 7.8 Mainnet cost of the planned D3.4 flow
 
-**PENDING measurement** (to be filled from current network settings before
-Phase 8 presents the choice; not estimated from memory).
+**PENDING measurement**, to be completed in Phase 8 prep. What is
+established (getLedgerEntries on every `ConfigSettingId`, testnet ledger
+6129694 vs mainnet ledger 65876737, 2026-12-08):
+
+- Identical on both networks: `contract_compute_v0`, `contract_bandwidth_v0`,
+  `contract_events_v0`, `contract_historical_data_v0`,
+  `contract_execution_lanes`, `contract_parallel_compute_v0`,
+  `contract_ledger_cost_ext_v0`.
+- Different: `state_archival` (mainnet `min_persistent_ttl` **2,073,600**
+  ledgers ≈ 120 days vs testnet 120,960; `min_temporary_ttl` 17,280 vs 720)
+  and `contract_ledger_cost_v0` (rent/state-size parameters).
+- Consequence: testnet fees are a **lower bound** for mainnet; new persistent
+  entries (the account instance, each context rule, each policy install) pay
+  rent for a ~17× longer minimum TTL. The mainnet figure must come from a
+  mainnet simulation or from testnet resource usage priced at mainnet rates,
+  not from testnet fees.
 
 ### 7.9 Testnet state carried into Tranche 3
 
