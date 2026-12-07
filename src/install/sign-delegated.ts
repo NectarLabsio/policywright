@@ -1,15 +1,22 @@
 /**
- * Sign + submit `add_context_rule` when the smart account uses a Delegated(G)
- * signer. stellar-cli cannot fill OZ `AuthPayload` / nested G auth on its own
- * ("Missing signing key for account C…"); this path does what FACTS.md §5.3
- * labels as the local-signer fallback.
+ * Authorize and submit a smart-account call with a Delegated(G) signer.
+ * stellar-cli cannot fill an OpenZeppelin `AuthPayload` or the nested G auth
+ * entry ("Missing signing key for account C…"); this is the local signer that
+ * FACTS.md §5.3 names as the fallback. The secret never leaves this process.
  *
- * Algorithm (OpenZeppelin docs + smart-account-kit multi-signer path):
- * 1. Build unsigned invoke via stellar-cli `--build-only`
- * 2. `simulateTransaction` over JSON-RPC (avoid SDK XDR decode of ledger APIs)
- * 3. Replace void C-account signature with AuthPayload { Delegated(G): [], rule ids }
- * 4. Add nested G auth entry for `__check_auth(auth_digest)`
- * 5. Re-simulate with both auth entries, assemble, sign fee-payer, submit
+ * Algorithm (stellar-accounts 0.7.3 `do_check_auth`, FACTS.md §7.2):
+ * 1. Simulate the host function without auth (recording mode) to get the
+ *    smart account's auth entry.
+ * 2. Replace its void signature with AuthPayload { context_rule_ids, signers:
+ *    { Delegated(G): [] } } — one rule id per auth context, in order.
+ * 3. Add a nested G entry authorizing `__check_auth(auth_digest)`, where
+ *    auth_digest = sha256(signature_payload ‖ XDR(context_rule_ids)).
+ * 4. Re-simulate with both entries (enforcing mode: the account's signer check
+ *    and policies run here), assemble, sign as fee payer, submit, poll.
+ *
+ * `submitOnReject` exists for enforcement proofs: when the authorized
+ * simulation is rejected, the transaction is still submitted with a footprint
+ * merged from a passing template, so the rejection is recorded on-chain.
  */
 
 import { randomBytes } from 'node:crypto';
@@ -27,31 +34,20 @@ import {
   xdr,
 } from '@stellar/stellar-sdk';
 import { runStellarCli } from '../cli-env.js';
-import { NETWORK_PASSPHRASES, RPC_URLS } from '../network.js';
-import { badInput, networkError } from '../sources/errors.js';
+import {
+  NETWORK_PASSPHRASES,
+  fetchAccountSequence,
+  fetchLatestLedger,
+  rpcCall,
+} from '../network.js';
+import { badInput } from '../sources/errors.js';
+import type { Network } from '../types.js';
 import type { AddContextRuleArgs } from './args.js';
 
-const TESTNET_RPC = RPC_URLS.testnet;
-const NETWORK_PASSPHRASE = NETWORK_PASSPHRASES.testnet;
-
-async function rpcCall(method: string, params: unknown): Promise<unknown> {
-  const response = await fetch(TESTNET_RPC, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-  });
-  if (!response.ok) {
-    throw networkError(`RPC HTTP ${response.status} for ${method}`);
-  }
-  const body = (await response.json()) as {
-    result?: unknown;
-    error?: { message?: string };
-  };
-  if (body.error !== undefined) {
-    throw networkError(`RPC ${method}: ${body.error.message ?? 'error'}`);
-  }
-  return body.result;
-}
+/** Ledgers the signatures stay valid for after the simulation's ledger. */
+const SIGNATURE_LIFETIME_LEDGERS = 1000;
+const POLL_ATTEMPTS = 30;
+const POLL_INTERVAL_MS = 2000;
 
 function randomNonce(): xdr.Int64 {
   const bytes = randomBytes(8);
@@ -59,12 +55,17 @@ function randomNonce(): xdr.Int64 {
   return xdr.Int64.fromString(view.getBigInt64(0, false).toString());
 }
 
-function buildAuthDigest(signaturePayload: Buffer, contextRuleIds: readonly number[]): Buffer {
+/** sha256(signature_payload ‖ XDR(Vec<u32> context_rule_ids)) — stellar-accounts 0.7.x. */
+export function buildAuthDigest(
+  signaturePayload: Buffer,
+  contextRuleIds: readonly number[],
+): Buffer {
   const ruleIdsXdr = xdr.ScVal.scvVec(contextRuleIds.map((id) => xdr.ScVal.scvU32(id))).toXDR();
   return hash(Buffer.concat([signaturePayload, ruleIdsXdr]));
 }
 
-function writeAuthPayload(delegatedG: string, contextRuleIds: readonly number[]): xdr.ScVal {
+/** OZ `AuthPayload` with one Delegated(G) signer (empty signature bytes). */
+export function buildAuthPayload(delegatedG: string, contextRuleIds: readonly number[]): xdr.ScVal {
   const signerKey = xdr.ScVal.scvVec([
     xdr.ScVal.scvSymbol('Delegated'),
     Address.fromString(delegatedG).toScVal(),
@@ -77,16 +78,13 @@ function writeAuthPayload(delegatedG: string, contextRuleIds: readonly number[])
     new xdr.ScMapEntry({
       key: xdr.ScVal.scvSymbol('signers'),
       val: xdr.ScVal.scvMap([
-        new xdr.ScMapEntry({
-          key: signerKey,
-          val: xdr.ScVal.scvBytes(Buffer.alloc(0)),
-        }),
+        new xdr.ScMapEntry({ key: signerKey, val: xdr.ScVal.scvBytes(Buffer.alloc(0)) }),
       ]),
     }),
   ]);
 }
 
-function buildAddressSignatureScVal(publicKeyBytes: Buffer, signatureBytes: Buffer): xdr.ScVal {
+function accountSignatureScVal(publicKeyBytes: Buffer, signatureBytes: Buffer): xdr.ScVal {
   return xdr.ScVal.scvVec([
     xdr.ScVal.scvMap([
       new xdr.ScMapEntry({
@@ -101,28 +99,295 @@ function buildAddressSignatureScVal(publicKeyBytes: Buffer, signatureBytes: Buff
   ]);
 }
 
-function signaturePayloadForEntry(
-  entry: xdr.SorobanAuthorizationEntry,
+function authorizationPayload(
+  networkPassphrase: string,
+  nonce: xdr.Int64,
   expiration: number,
+  invocation: xdr.SorobanAuthorizedInvocation,
 ): Buffer {
-  const creds = entry.credentials().address();
-  creds.signatureExpirationLedger(expiration);
   const preimage = xdr.HashIdPreimage.envelopeTypeSorobanAuthorization(
     new xdr.HashIdPreimageSorobanAuthorization({
-      networkId: hash(Buffer.from(NETWORK_PASSPHRASE)),
-      nonce: creds.nonce(),
+      networkId: hash(Buffer.from(networkPassphrase)),
+      nonce,
       signatureExpirationLedger: expiration,
-      invocation: entry.rootInvocation(),
+      invocation,
     }),
   );
   return hash(preimage.toXDR());
+}
+
+/** Temporary nonce ledger key an address-credential auth entry consumes. */
+function nonceKey(address: string, nonce: xdr.Int64): xdr.LedgerKey {
+  return xdr.LedgerKey.contractData(
+    new xdr.LedgerKeyContractData({
+      contract: Address.fromString(address).toScAddress(),
+      key: xdr.ScVal.scvLedgerKeyNonce(new xdr.ScNonceKey({ nonce })),
+      durability: xdr.ContractDataDurability.temporary(),
+    }),
+  );
+}
+
+/**
+ * Union of footprints and summed resources. Used only for `submitOnReject`:
+ * the authorized simulation of a rejected call returns no transaction data,
+ * so the footprint comes from a passing template (smart-account rule and
+ * policy storage) plus the unauthorized recording simulation (this call's
+ * contract storage) plus both nonce keys.
+ */
+export function mergeTransactionData(
+  parts: readonly xdr.SorobanTransactionData[],
+  extraReadWrite: readonly xdr.LedgerKey[],
+): xdr.SorobanTransactionData {
+  const readWrite = new Map<string, xdr.LedgerKey>();
+  const readOnly = new Map<string, xdr.LedgerKey>();
+  let instructions = 0;
+  let diskReadBytes = 0;
+  let writeBytes = 0;
+  let resourceFee = 0n;
+  for (const part of parts) {
+    const res = part.resources();
+    for (const key of res.footprint().readWrite()) readWrite.set(key.toXDR('base64'), key);
+    for (const key of res.footprint().readOnly()) readOnly.set(key.toXDR('base64'), key);
+    instructions += res.instructions();
+    diskReadBytes += res.diskReadBytes();
+    writeBytes += res.writeBytes();
+    resourceFee += BigInt(part.resourceFee().toString());
+  }
+  for (const key of extraReadWrite) readWrite.set(key.toXDR('base64'), key);
+  for (const id of readWrite.keys()) readOnly.delete(id);
+  return new xdr.SorobanTransactionData({
+    ext: new xdr.SorobanTransactionDataExt(0),
+    resources: new xdr.SorobanResources({
+      footprint: new xdr.LedgerFootprint({
+        readOnly: [...readOnly.values()],
+        readWrite: [...readWrite.values()],
+      }),
+      instructions,
+      diskReadBytes,
+      writeBytes,
+    }),
+    resourceFee: xdr.Int64.fromString((resourceFee * 2n).toString()),
+  });
+}
+
+interface SimulationResponse {
+  readonly results?: ReadonlyArray<{ readonly auth?: readonly string[] }>;
+  readonly transactionData?: string;
+  readonly minResourceFee?: string;
+  readonly latestLedger?: number;
+  readonly error?: string;
+}
+
+export interface DelegatedSubmitInput {
+  readonly network: Network;
+  readonly rpcUrl?: string;
+  readonly smartAccount: string;
+  /** Secret of the Delegated(G) signer. The same key pays the fee. */
+  readonly signerSecret: string;
+  readonly hostFunction: xdr.HostFunction;
+  /** One rule id per auth context of the account's `__check_auth`, in order. */
+  readonly contextRuleIds: readonly number[];
+  /** Submit even when the authorized simulation rejects the call. */
+  readonly submitOnReject?: { readonly footprintTemplate: xdr.SorobanTransactionData };
+}
+
+export type DelegatedSubmitStatus =
+  | 'SUCCESS'
+  | 'FAILED'
+  | 'REJECTED_IN_SIMULATION'
+  | 'SEND_ERROR'
+  | 'TIMEOUT';
+
+export interface DelegatedSubmitResult {
+  readonly ok: boolean;
+  readonly status: DelegatedSubmitStatus;
+  readonly txHash: string | null;
+  /** Error text of the authorized (enforcing) simulation; names the contract error. */
+  readonly simulationError: string | null;
+  /** Base64 SorobanTransactionData the submitted transaction carried. */
+  readonly transactionData: string | null;
+  /** Raw getTransaction / sendTransaction body, for captures. */
+  readonly raw: string;
+}
+
+function fail(
+  status: DelegatedSubmitStatus,
+  fields: Partial<Omit<DelegatedSubmitResult, 'ok' | 'status'>>,
+): DelegatedSubmitResult {
+  return {
+    ok: false,
+    status,
+    txHash: null,
+    simulationError: null,
+    transactionData: null,
+    raw: '',
+    ...fields,
+  };
+}
+
+/** Authorize `hostFunction` on behalf of the smart account and submit it. */
+export async function submitDelegated(input: DelegatedSubmitInput): Promise<DelegatedSubmitResult> {
+  const { network, rpcUrl, smartAccount } = input;
+  const passphrase = NETWORK_PASSPHRASES[network];
+  const keypair = Keypair.fromSecret(input.signerSecret);
+  const signer = keypair.publicKey();
+  const sequence = await fetchAccountSequence(network, signer, rpcUrl);
+
+  const buildTx = (
+    auth: xdr.SorobanAuthorizationEntry[],
+    fee: string,
+    sorobanData?: xdr.SorobanTransactionData,
+  ) =>
+    // A fresh Account per build: TransactionBuilder increments the sequence.
+    new TransactionBuilder(new Account(signer, sequence), {
+      fee,
+      networkPassphrase: passphrase,
+      ...(sorobanData !== undefined ? { sorobanData } : {}),
+    })
+      .addOperation(Operation.invokeHostFunction({ func: input.hostFunction, auth }))
+      .setTimeout(180)
+      .build();
+
+  const simulate = async (auth: xdr.SorobanAuthorizationEntry[]) =>
+    (await rpcCall(
+      network,
+      'simulateTransaction',
+      { transaction: buildTx(auth, BASE_FEE).toXDR() },
+      rpcUrl,
+    )) as SimulationResponse;
+
+  // 1. Recording simulation: which auth entries does the call need?
+  const recording = await simulate([]);
+  if (recording.error !== undefined || recording.transactionData === undefined) {
+    return fail('REJECTED_IN_SIMULATION', {
+      simulationError: recording.error ?? 'recording simulation returned no transaction data',
+      raw: JSON.stringify(recording),
+    });
+  }
+  const entries = (recording.results?.[0]?.auth ?? []).map((e) =>
+    xdr.SorobanAuthorizationEntry.fromXDR(e, 'base64'),
+  );
+  const accountEntry = entries.find(
+    (e) =>
+      e.credentials().switch() === xdr.SorobanCredentialsType.sorobanCredentialsAddress() &&
+      Address.fromScAddress(e.credentials().address().address()).toString() === smartAccount,
+  );
+  if (accountEntry === undefined) {
+    throw badInput(`the call requires no authorization from ${smartAccount}`);
+  }
+
+  // 2–3. AuthPayload on the account entry + nested G entry over the digest.
+  const latestLedger = recording.latestLedger ?? (await fetchLatestLedger(network, rpcUrl));
+  const expiration = latestLedger + SIGNATURE_LIFETIME_LEDGERS;
+  const accountCreds = accountEntry.credentials().address();
+  accountCreds.signatureExpirationLedger(expiration);
+  const authDigest = buildAuthDigest(
+    authorizationPayload(
+      passphrase,
+      accountCreds.nonce(),
+      expiration,
+      accountEntry.rootInvocation(),
+    ),
+    input.contextRuleIds,
+  );
+  accountCreds.signature(buildAuthPayload(signer, input.contextRuleIds));
+
+  const delegatedNonce = randomNonce();
+  const delegatedInvocation = new xdr.SorobanAuthorizedInvocation({
+    function: xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeContractFn(
+      new xdr.InvokeContractArgs({
+        contractAddress: Address.fromString(smartAccount).toScAddress(),
+        functionName: '__check_auth',
+        args: [xdr.ScVal.scvBytes(authDigest)],
+      }),
+    ),
+    subInvocations: [],
+  });
+  const delegatedEntry = new xdr.SorobanAuthorizationEntry({
+    credentials: xdr.SorobanCredentials.sorobanCredentialsAddress(
+      new xdr.SorobanAddressCredentials({
+        address: Address.fromString(signer).toScAddress(),
+        nonce: delegatedNonce,
+        signatureExpirationLedger: expiration,
+        signature: accountSignatureScVal(
+          Buffer.from(keypair.rawPublicKey()),
+          keypair.sign(
+            authorizationPayload(passphrase, delegatedNonce, expiration, delegatedInvocation),
+          ),
+        ),
+      }),
+    ),
+    rootInvocation: delegatedInvocation,
+  });
+  // accountEntry was mutated in place, so `entries` already carries its signature.
+  const auth = [...entries, delegatedEntry];
+
+  // 4. Enforcing simulation: signer check and policies run here.
+  const enforced = await simulate(auth);
+  let sorobanData: xdr.SorobanTransactionData;
+  let simulationError: string | null = null;
+  if (enforced.error === undefined && enforced.transactionData !== undefined) {
+    sorobanData = xdr.SorobanTransactionData.fromXDR(enforced.transactionData, 'base64');
+  } else {
+    simulationError = enforced.error ?? 'enforcing simulation returned no transaction data';
+    if (input.submitOnReject === undefined) {
+      return fail('REJECTED_IN_SIMULATION', { simulationError, raw: JSON.stringify(enforced) });
+    }
+    sorobanData = mergeTransactionData(
+      [
+        input.submitOnReject.footprintTemplate,
+        xdr.SorobanTransactionData.fromXDR(recording.transactionData, 'base64'),
+      ],
+      [nonceKey(smartAccount, accountCreds.nonce()), nonceKey(signer, delegatedNonce)],
+    );
+  }
+
+  const fee = (BigInt(BASE_FEE) + BigInt(sorobanData.resourceFee().toString())).toString();
+  const finalTx = buildTx(auth, fee, sorobanData);
+  finalTx.sign(keypair);
+  const transactionData = sorobanData.toXDR('base64');
+
+  const sent = (await rpcCall(
+    network,
+    'sendTransaction',
+    { transaction: finalTx.toXDR() },
+    rpcUrl,
+  )) as { hash?: string; status?: string };
+  if (sent.status === 'ERROR' || sent.hash === undefined) {
+    return fail('SEND_ERROR', {
+      txHash: sent.hash ?? null,
+      simulationError,
+      transactionData,
+      raw: JSON.stringify(sent),
+    });
+  }
+
+  const txHash = sent.hash;
+  for (let i = 0; i < POLL_ATTEMPTS; i += 1) {
+    await new Promise((r) => setTimeout(r, POLL_INTERVAL_MS));
+    const got = (await rpcCall(network, 'getTransaction', { hash: txHash }, rpcUrl)) as {
+      status?: string;
+    };
+    if (got.status === 'SUCCESS' || got.status === 'FAILED') {
+      const ok = got.status === 'SUCCESS';
+      return {
+        ok,
+        status: got.status,
+        txHash,
+        simulationError,
+        transactionData,
+        raw: JSON.stringify(got),
+      };
+    }
+  }
+  return fail('TIMEOUT', { txHash, simulationError, transactionData });
 }
 
 export interface DelegatedInstallInput {
   readonly smartAccount: string;
   readonly secretKey: string;
   readonly callArgs: AddContextRuleArgs;
-  /** Context rule id used to authorize the mutation (constructor Default = 0). */
+  /** Context rule id that authorizes the mutation (constructor Default = 0). */
   readonly authContextRuleId?: number;
 }
 
@@ -135,276 +400,89 @@ export interface DelegatedInstallResult {
 }
 
 /**
- * Build, auth-sign (Delegated), and submit one `add_context_rule` invocation.
+ * Encode one contract call with stellar-cli `--build-only` (it reads the
+ * contract spec, so arguments are given as CLI flags) and return its host
+ * function. Testnet only; the secret goes to stellar-cli via STELLAR_ACCOUNT,
+ * never argv.
  */
-export async function submitAddContextRuleDelegated(
-  input: DelegatedInstallInput,
-): Promise<DelegatedInstallResult> {
-  const keypair = Keypair.fromSecret(input.secretKey);
-  const parsedSigners = JSON.parse(input.callArgs.signers) as unknown;
-  const firstSigner =
-    Array.isArray(parsedSigners) &&
-    parsedSigners[0] !== null &&
-    typeof parsedSigners[0] === 'object'
-      ? (parsedSigners[0] as { Delegated?: unknown }).Delegated
-      : undefined;
-  if (typeof firstSigner === 'string' && firstSigner !== keypair.publicKey()) {
-    // Soft check — signers arg should match the local key; continue anyway.
-  }
-  const ruleId = input.authContextRuleId ?? 0;
-
-  const policiesPath = join(tmpdir(), `pw-pol-${Date.now()}.json`);
-  writeFileSync(policiesPath, input.callArgs.policies);
-
+export function buildHostFunction(
+  contractId: string,
+  fnArgs: readonly string[],
+  secretKey: string,
+): xdr.HostFunction {
   const build = runStellarCli(
     [
       'contract',
       'invoke',
       '--id',
-      input.smartAccount,
+      contractId,
       '--network',
       'testnet',
       '--build-only',
       '--',
-      'add_context_rule',
-      '--context_type',
-      input.callArgs.contextType,
-      '--name',
-      input.callArgs.name,
-      '--valid_until',
-      String(input.callArgs.validUntil),
-      '--signers',
-      input.callArgs.signers,
-      '--policies-file-path',
-      policiesPath,
+      ...fnArgs,
     ],
-    input.secretKey,
+    secretKey,
   );
-  if (!build.ok) {
-    return {
-      ok: false,
-      txHash: null,
-      stdout: build.stdout,
-      stderr: build.stderr,
-      error: build.stderr || 'build-only failed',
-    };
-  }
-  const unsignedXdr = build.stdout.trim().split(/\s+/).pop();
+  const unsignedXdr = build.ok ? build.stdout.trim().split(/\s+/).pop() : undefined;
   if (unsignedXdr === undefined || unsignedXdr.length < 20) {
-    return {
-      ok: false,
-      txHash: null,
-      stdout: build.stdout,
-      stderr: build.stderr,
-      error: 'build-only produced no transaction XDR',
-    };
+    throw badInput(
+      `stellar contract invoke --build-only failed: ${build.ok ? 'no transaction XDR' : build.stderr.trim() || 'unknown error'}`,
+    );
   }
-
-  const sim1 = (await rpcCall('simulateTransaction', {
-    transaction: unsignedXdr,
-  })) as {
-    results?: Array<{ auth?: string[] }>;
-    transactionData?: string;
-    minResourceFee?: string;
-    latestLedger?: number;
-    error?: string;
-  };
-  if (sim1.error !== undefined || !sim1.results?.[0]?.auth?.[0]) {
-    return {
-      ok: false,
-      txHash: null,
-      stdout: '',
-      stderr: JSON.stringify(sim1),
-      error: `simulate failed: ${sim1.error ?? 'no auth entries'}`,
-    };
-  }
-
-  const latestLedger =
-    typeof sim1.latestLedger === 'number'
-      ? sim1.latestLedger
-      : ((await rpcCall('getLatestLedger', null)) as { sequence: number }).sequence;
-  const expiration = latestLedger + 1000;
-
-  const auth0 = sim1.results[0].auth[0];
-  if (auth0 === undefined) {
-    return {
-      ok: false,
-      txHash: null,
-      stdout: '',
-      stderr: JSON.stringify(sim1),
-      error: 'simulate returned empty auth entry list',
-    };
-  }
-  const smartAuth = xdr.SorobanAuthorizationEntry.fromXDR(auth0, 'base64');
-  const creds = smartAuth.credentials().address();
-  creds.signatureExpirationLedger(expiration);
-
-  // Bind Default rule (0) — constructor rule that holds the Delegated signer.
-  const contextRuleIds = [ruleId];
-  const signaturePayload = signaturePayloadForEntry(smartAuth, expiration);
-  const authDigest = buildAuthDigest(signaturePayload, contextRuleIds);
-  creds.signature(writeAuthPayload(keypair.publicKey(), contextRuleIds));
-
-  // Nested G auth for require_auth_for_args((auth_digest,))
-  const delegatedNonce = randomNonce();
-  const delegatedInvocation = new xdr.SorobanAuthorizedInvocation({
-    function: xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeContractFn(
-      new xdr.InvokeContractArgs({
-        contractAddress: Address.fromString(input.smartAccount).toScAddress(),
-        functionName: '__check_auth',
-        args: [xdr.ScVal.scvBytes(authDigest)],
-      }),
-    ),
-    subInvocations: [],
-  });
-  const delegatedPreimage = xdr.HashIdPreimage.envelopeTypeSorobanAuthorization(
-    new xdr.HashIdPreimageSorobanAuthorization({
-      networkId: hash(Buffer.from(NETWORK_PASSPHRASE)),
-      nonce: delegatedNonce,
-      signatureExpirationLedger: expiration,
-      invocation: delegatedInvocation,
-    }),
-  );
-  const delegatedPayload = hash(delegatedPreimage.toXDR());
-  const gSig = keypair.sign(delegatedPayload);
-  const delegatedEntry = new xdr.SorobanAuthorizationEntry({
-    credentials: xdr.SorobanCredentials.sorobanCredentialsAddress(
-      new xdr.SorobanAddressCredentials({
-        address: Address.fromString(keypair.publicKey()).toScAddress(),
-        nonce: delegatedNonce,
-        signatureExpirationLedger: expiration,
-        signature: buildAddressSignatureScVal(Buffer.from(keypair.rawPublicKey()), gSig),
-      }),
-    ),
-    rootInvocation: delegatedInvocation,
-  });
-
-  // Rebuild invoke with both auth entries; fetch account sequence for fee payer.
-  let sequence: string;
-  try {
-    const hz = await fetch(`https://horizon-testnet.stellar.org/accounts/${keypair.publicKey()}`);
-    if (!hz.ok) {
-      throw new Error(`horizon ${hz.status}`);
-    }
-    const hzBody = (await hz.json()) as { sequence: string };
-    sequence = hzBody.sequence;
-  } catch (cause) {
-    throw networkError(`could not load fee-payer sequence: ${(cause as Error).message}`);
-  }
-
-  // Extract host function from the unsigned tx.
-  const unsignedTx = TransactionBuilder.fromXDR(unsignedXdr, NETWORK_PASSPHRASE);
-  const rawOp = unsignedTx.operations[0];
-  if (rawOp === undefined || rawOp.type !== 'invokeHostFunction') {
+  const op = TransactionBuilder.fromXDR(unsignedXdr, NETWORK_PASSPHRASES.testnet).operations[0];
+  if (op === undefined || op.type !== 'invokeHostFunction') {
     throw badInput('expected invokeHostFunction operation from build-only');
   }
-  const hostFunc = (rawOp as unknown as { func: xdr.HostFunction }).func;
+  return op.func;
+}
 
-  // One Account instance: TransactionBuilder increments sequence on construct.
-  // Build the candidate once for re-sim, then rebuild a FRESH Account for the
-  // final assembled tx so we do not burn an extra sequence number.
-  const resimSource = new Account(keypair.publicKey(), sequence);
-  const resimTx = new TransactionBuilder(resimSource, {
-    fee: BASE_FEE,
-    networkPassphrase: NETWORK_PASSPHRASE,
-  })
-    .addOperation(
-      Operation.invokeHostFunction({
-        func: hostFunc,
-        auth: [smartAuth, delegatedEntry],
-      }),
-    )
-    .setTimeout(180)
-    .build();
-
-  const sim2 = (await rpcCall('simulateTransaction', {
-    transaction: resimTx.toXDR(),
-  })) as {
-    transactionData?: string;
-    minResourceFee?: string;
-    error?: string;
-    results?: unknown;
-  };
-  if (sim2.error !== undefined || sim2.transactionData === undefined) {
-    return {
-      ok: false,
-      txHash: null,
-      stdout: '',
-      stderr: JSON.stringify(sim2),
-      error: `re-simulate failed: ${sim2.error ?? 'no transactionData'}`,
-    };
+/**
+ * Build one `add_context_rule` invocation and authorize and submit it through
+ * {@link submitDelegated}. Testnet only, like every install path.
+ */
+export async function submitAddContextRuleDelegated(
+  input: DelegatedInstallInput,
+): Promise<DelegatedInstallResult> {
+  const policiesPath = join(tmpdir(), `pw-pol-${Date.now()}.json`);
+  writeFileSync(policiesPath, input.callArgs.policies);
+  let hostFunction: xdr.HostFunction;
+  try {
+    hostFunction = buildHostFunction(
+      input.smartAccount,
+      [
+        'add_context_rule',
+        '--context_type',
+        input.callArgs.contextType,
+        '--name',
+        input.callArgs.name,
+        '--valid_until',
+        String(input.callArgs.validUntil),
+        '--signers',
+        input.callArgs.signers,
+        '--policies-file-path',
+        policiesPath,
+      ],
+      input.secretKey,
+    );
+  } catch (error) {
+    return { ok: false, txHash: null, stdout: '', stderr: '', error: (error as Error).message };
   }
 
-  // Fresh Account with the same starting sequence for the fee-bearing tx.
-  const finalSource = new Account(keypair.publicKey(), sequence);
-  const finalTx = new TransactionBuilder(finalSource, {
-    fee: String(BigInt(BASE_FEE) + BigInt(sim2.minResourceFee ?? '0')),
-    networkPassphrase: NETWORK_PASSPHRASE,
-    sorobanData: xdr.SorobanTransactionData.fromXDR(sim2.transactionData, 'base64'),
-  })
-    .addOperation(
-      Operation.invokeHostFunction({
-        func: hostFunc,
-        auth: [smartAuth, delegatedEntry],
-      }),
-    )
-    .setTimeout(180)
-    .build();
-
-  finalTx.sign(keypair);
-
-  const sent = (await rpcCall('sendTransaction', {
-    transaction: finalTx.toXDR(),
-  })) as {
-    hash?: string;
-    status?: string;
-    errorResultXdr?: string;
-    errorResult?: unknown;
-    message?: string;
-  };
-
-  if (sent.status === 'ERROR' || sent.hash === undefined) {
-    return {
-      ok: false,
-      txHash: sent.hash ?? null,
-      stdout: '',
-      stderr: JSON.stringify(sent),
-      error: `sendTransaction ${sent.status ?? 'failed'}: ${sent.errorResultXdr ?? sent.message ?? 'unknown'}`,
-    };
-  }
-
-  // Poll getTransaction until SUCCESS / FAILED
-  const hashHex = sent.hash;
-  for (let i = 0; i < 30; i += 1) {
-    await new Promise((r) => setTimeout(r, 2000));
-    const got = (await rpcCall('getTransaction', { hash: hashHex })) as {
-      status?: string;
-      resultXdr?: string;
-    };
-    if (got.status === 'SUCCESS') {
-      return {
-        ok: true,
-        txHash: hashHex,
-        stdout: JSON.stringify(got),
-        stderr: '',
-        error: null,
-      };
-    }
-    if (got.status === 'FAILED') {
-      return {
-        ok: false,
-        txHash: hashHex,
-        stdout: JSON.stringify(got),
-        stderr: '',
-        error: 'transaction FAILED on-chain',
-      };
-    }
-  }
+  const sent = await submitDelegated({
+    network: 'testnet',
+    smartAccount: input.smartAccount,
+    signerSecret: input.secretKey,
+    hostFunction,
+    contextRuleIds: [input.authContextRuleId ?? 0],
+  });
   return {
-    ok: false,
-    txHash: hashHex,
-    stdout: '',
-    stderr: '',
-    error: 'transaction not confirmed within timeout',
+    ok: sent.ok,
+    txHash: sent.txHash,
+    stdout: sent.ok ? sent.raw : '',
+    stderr: sent.ok ? '' : sent.raw,
+    error: sent.ok
+      ? null
+      : `${sent.status}${sent.simulationError !== null ? `: ${sent.simulationError}` : ''}`,
   };
 }
