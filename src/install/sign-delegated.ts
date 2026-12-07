@@ -21,18 +21,18 @@ import {
   Address,
   BASE_FEE,
   Keypair,
-  Networks,
   Operation,
   TransactionBuilder,
   hash,
   xdr,
 } from '@stellar/stellar-sdk';
 import { runStellarCli } from '../cli-env.js';
+import { NETWORK_PASSPHRASES, RPC_URLS } from '../network.js';
 import { badInput, networkError } from '../sources/errors.js';
 import type { AddContextRuleArgs } from './args.js';
 
-const TESTNET_RPC = 'https://soroban-testnet.stellar.org';
-const NETWORK_PASSPHRASE = Networks.TESTNET;
+const TESTNET_RPC = RPC_URLS.testnet;
+const NETWORK_PASSPHRASE = NETWORK_PASSPHRASES.testnet;
 
 async function rpcCall(method: string, params: unknown): Promise<unknown> {
   const response = await fetch(TESTNET_RPC, {

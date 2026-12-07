@@ -12,20 +12,8 @@
 
 import { readFileSync } from 'node:fs';
 import { ESTIMATED_SECS_PER_LEDGER, type Network } from '../types.js';
-import { networkError } from '../sources/errors.js';
+import { fetchLatestLedger, NETWORK_PASSPHRASES } from '../network.js';
 import { buildAddContextRuleArgs, type AddContextRuleArgs } from './args.js';
-
-const RPC_URLS: Record<Network, string> = {
-  testnet: 'https://soroban-testnet.stellar.org',
-  mainnet: 'https://mainnet.sorobanrpc.com',
-  futurenet: 'https://rpc-futurenet.stellar.org',
-};
-
-const NETWORK_PASSPHRASES: Record<Network, string> = {
-  testnet: 'Test SDF Network ; September 2015',
-  mainnet: 'Public Global Stellar Network ; September 2015',
-  futurenet: 'Test SDF Future Network ; October 2022',
-};
 
 export interface InstallPolicyEntry {
   readonly policy: string;
@@ -141,40 +129,7 @@ function mapPolicy(
 }
 
 async function resolveLatestLedger(input: PrepareInstallInput, network: Network): Promise<number> {
-  if (input.latestLedger !== undefined) {
-    return input.latestLedger;
-  }
-  const url = input.rpcUrl ?? RPC_URLS[network];
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        jsonrpc: '2.0',
-        id: 1,
-        method: 'getLatestLedger',
-        params: null,
-      }),
-    });
-  } catch (cause) {
-    throw networkError(`getLatestLedger fetch failed: ${(cause as Error).message}`);
-  }
-  if (!response.ok) {
-    throw networkError(`getLatestLedger HTTP ${response.status}`);
-  }
-  const body = (await response.json()) as {
-    result?: { sequence?: number };
-    error?: { message?: string };
-  };
-  if (body.error !== undefined) {
-    throw networkError(`getLatestLedger RPC error: ${body.error.message ?? 'unknown'}`);
-  }
-  const sequence = body.result?.sequence;
-  if (typeof sequence !== 'number' || !Number.isFinite(sequence)) {
-    throw networkError(`getLatestLedger missing sequence: ${JSON.stringify(body)}`);
-  }
-  return sequence;
+  return input.latestLedger ?? fetchLatestLedger(network, input.rpcUrl);
 }
 
 /** Build an {@link InstallPlan} from a context-rule document + live ledger head. */

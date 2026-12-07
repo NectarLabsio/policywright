@@ -24,13 +24,8 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 
-const RPC_URLS = {
-  testnet: 'https://soroban-testnet.stellar.org',
-  mainnet: 'https://mainnet.sorobanrpc.com',
-  futurenet: 'https://rpc-futurenet.stellar.org',
-} as const;
-
-type Network = keyof typeof RPC_URLS;
+import { RPC_URLS } from '../src/network.js';
+import type { Network } from '../src/types.js';
 
 function isNetwork(n: string): n is Network {
   return n in RPC_URLS;

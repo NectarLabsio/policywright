@@ -29,7 +29,6 @@ import {
   Account,
   BASE_FEE,
   Contract,
-  Networks,
   StrKey,
   TransactionBuilder,
   rpc,
@@ -44,20 +43,7 @@ import {
   type TokenResolver,
 } from './decode.js';
 import { badInput, networkError, txNotFound } from './errors.js';
-
-/** Default public RPC endpoints per network. */
-const RPC_URLS: Record<Network, string> = {
-  testnet: 'https://soroban-testnet.stellar.org',
-  mainnet: 'https://mainnet.sorobanrpc.com',
-  futurenet: 'https://rpc-futurenet.stellar.org',
-};
-
-/** Network passphrases, needed to build the read-only metadata simulations. */
-const NETWORK_PASSPHRASES: Record<Network, string> = {
-  testnet: Networks.TESTNET,
-  mainnet: Networks.PUBLIC,
-  futurenet: Networks.FUTURENET,
-};
+import { NETWORK_PASSPHRASES, RPC_URLS } from '../network.js';
 
 /**
  * A throwaway, all-zero source account for read-only simulations. Simulation
