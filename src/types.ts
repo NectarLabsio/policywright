@@ -196,10 +196,10 @@ export const CONTEXT_RULE_SCHEMA_VERSION = 1;
  */
 export const OZ_TARGET = {
   package: 'stellar-accounts (OpenZeppelin/stellar-contracts)',
-  version: 'v0.7.2',
-  commit: 'a9c42169000638da937577f592ebf61a7a3c94ca',
+  version: 'v0.7.3',
+  commit: '252b35fe1a39fc524499e97d43cfe4598247a4cd',
   installEntryPoint:
-    'SmartAccount::add_context_rule(context_type, name, valid_until, signers, policies: Map<Address, Val>) — packages/accounts/src/smart_account/mod.rs:238-248',
+    'SmartAccount::add_context_rule(context_type, name, valid_until, signers, policies: Map<Address, Val>) — packages/accounts/src/smart_account/mod.rs:239-249',
 } as const;
 
 /** Default synthesis configuration. Conservative but demo-friendly. */

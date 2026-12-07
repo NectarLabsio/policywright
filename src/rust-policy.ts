@@ -6,7 +6,7 @@
  * The rendered output is byte-identical to the compiled-and-tested crate at
  * contracts/frequency-limit-policy/src/lib.rs (with the synthesized defaults
  * substituted in): the reconciled template implements the real OZ `Policy`
- * trait from stellar-accounts v0.7.2 — `install` / `enforce` / `uninstall`
+ * trait from stellar-accounts v0.7.3 — `install` / `enforce` / `uninstall`
  * with an associated `AccountParams` type, storage keyed
  * `AccountContext(smart_account, context_rule_id)`, `AlreadyInstalled` and
  * panic-if-not-installed guards, and the stock TTL constants. Equality with
@@ -47,7 +47,7 @@ export function renderFrequencyLimitPolicy(policy: FrequencyLimitPolicy): string
 //! Synthesized defaults observed by policywright: at most ${maxCalls} call(s) per
 //! ${windowSecs} second(s).
 //!
-//! Implements the OpenZeppelin \`stellar-accounts\` v0.7.2 \`Policy\` trait —
+//! Implements the OpenZeppelin \`stellar-accounts\` v0.7.3 \`Policy\` trait —
 //! \`install\` / \`enforce\` / \`uninstall\` with an associated \`AccountParams\`
 //! type. There is no \`can_enforce\` hook; validation and state mutation both
 //! happen in \`enforce\`, which rejects by panicking.

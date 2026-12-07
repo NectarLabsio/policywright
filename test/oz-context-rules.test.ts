@@ -304,7 +304,7 @@ describe('context-rule.json artifact', () => {
 
     expect(doc['schemaVersion']).toBe(CONTEXT_RULE_SCHEMA_VERSION);
     const target = doc['target'] as Record<string, unknown>;
-    expect(target['version']).toBe('v0.7.2');
+    expect(target['version']).toBe('v0.7.3');
     expect(target['installEntryPoint']).toContain('add_context_rule');
     expect(Array.isArray(doc['contextRules'])).toBe(true);
     expect(Array.isArray(doc['notes'])).toBe(true);

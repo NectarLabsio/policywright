@@ -36,7 +36,7 @@ const MAX_NAME_SIZE = 20;
 
 /** Citation for the stock spending-limit install shape (see docs/FACTS.md §2.4/2.5). */
 const SPENDING_LIMIT_PARAMS_SOURCE =
-  'OpenZeppelin/stellar-contracts@v0.7.2 packages/accounts/src/policies/spending_limit.rs:88-94 — SpendingLimitAccountParams { spending_limit: i128, period_ledgers: u32 }; install guards :367-405 (CallContract-only, positive params, AlreadyInstalled)';
+  'OpenZeppelin/stellar-contracts@v0.7.3 packages/accounts/src/policies/spending_limit.rs:88-94 — SpendingLimitAccountParams { spending_limit: i128, period_ledgers: u32 }; install guards :367-405 (CallContract-only, positive params, AlreadyInstalled)';
 
 /** Citation for the generated custom policy's install shape. */
 const FREQUENCY_PARAMS_SOURCE =

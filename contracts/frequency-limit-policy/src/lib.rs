@@ -18,7 +18,7 @@
 //! Synthesized defaults observed by policywright: at most 5 call(s) per
 //! 86400 second(s).
 //!
-//! Implements the OpenZeppelin `stellar-accounts` v0.7.2 `Policy` trait —
+//! Implements the OpenZeppelin `stellar-accounts` v0.7.3 `Policy` trait —
 //! `install` / `enforce` / `uninstall` with an associated `AccountParams`
 //! type. There is no `can_enforce` hook; validation and state mutation both
 //! happen in `enforce`, which rejects by panicking.

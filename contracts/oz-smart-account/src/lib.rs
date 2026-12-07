@@ -1,6 +1,6 @@
 #![no_std]
 
-//! Thin deployable OpenZeppelin SmartAccount (stellar-accounts v0.7.2).
+//! Thin deployable OpenZeppelin SmartAccount (stellar-accounts v0.7.3).
 //!
 //! Pattern mirrors `examples/multisig-smart-account/account` **without**
 //! `Upgradeable` / `stellar-contract-utils` so the workspace stays on the
