@@ -167,12 +167,36 @@ export function simulateCall(spec: SmartAccountSpec, candidate: CandidateCall): 
     }
   }
 
+  // Name only the checks that exist on this spec: claiming a call is "within
+  // ... spend cap" when no spending limit was derived reads as a guarantee the
+  // artifact does not carry.
+  const checks = ['scope', 'lifetime'];
+  if (spec.argumentScopes.length > 0) {
+    checks.push('argument');
+  }
+  const hasSpendCap = spec.policies.some((p) => p.kind === 'spending-limit');
+  if (hasSpendCap) {
+    checks.push('spend cap');
+  }
+  checks.push('frequency');
+  const caveat = hasSpendCap ? '' : ' (no spend cap was derived — value is not limited)';
   return {
     label: candidate.label,
     decision: 'permit',
     reasonCode: 'permit',
-    reason: 'within scope, lifetime, argument, spend cap, and frequency limits',
+    reason: `within ${listPhrase(checks)} limits${caveat}`,
   };
+}
+
+/** `a`, `a and b`, `a, b, and c` — enumerates the checks a permit passed. */
+function listPhrase(items: readonly string[]): string {
+  if (items.length <= 1) {
+    return items[0] ?? '';
+  }
+  if (items.length === 2) {
+    return `${items[0]} and ${items[1]}`;
+  }
+  return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
 }
 
 /**

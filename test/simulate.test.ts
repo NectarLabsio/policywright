@@ -307,3 +307,45 @@ describe('renderReport', () => {
     expect(report).toContain('path routes through unobserved token');
   });
 });
+describe('permit reasons name only the checks that exist', () => {
+  const pool = contractId('pool');
+
+  function permitReason(spec: SmartAccountSpec, contract: string, fnName: string): string {
+    const candidate: CandidateCall = {
+      label: 'replay',
+      contract,
+      fnName,
+      args: [],
+      outflows: [],
+      timestamp: spec.contextRule.validUntil - DEFAULT_SYNTH_CONFIG.lifetimeSecs + 60,
+      priorCallTimestamps: [],
+    };
+    return simulateCall(spec, candidate).reason;
+  }
+
+  it('does not claim a spend cap when none was derived', () => {
+    const spec = synthesize(
+      makeTx({ calls: [call(pool, 'claim')], flows: [] }),
+      DEFAULT_SYNTH_CONFIG,
+      NOW,
+    );
+
+    const reason = permitReason(spec, pool, 'claim');
+    expect(reason).toBe(
+      'within scope, lifetime, and frequency limits (no spend cap was derived — value is not limited)',
+    );
+  });
+
+  it('still names the spend cap when one exists', () => {
+    const tkn = token(contractId('tkn'));
+    const spec = synthesize(
+      makeTx({ calls: [call(pool, 'claim')], flows: [flow(tkn, 'out', 100n)] }),
+      DEFAULT_SYNTH_CONFIG,
+      NOW,
+    );
+
+    expect(permitReason(spec, pool, 'claim')).toBe(
+      'within scope, lifetime, spend cap, and frequency limits',
+    );
+  });
+});
