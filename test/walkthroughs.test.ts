@@ -219,3 +219,51 @@ describe('Blend yield claim (rule 5, delegate signer)', () => {
     expectRejected(s('d-over-frequency'), FREQUENCY, 3231);
   });
 });
+
+describe('empty signer set: policies must refuse a call no rule signer authenticated', () => {
+  const s = (name: string) => capture(`empty-signer-set/${name}`);
+  const OUTSIDER = 'GCMN3BBD5NKLZ2MWCO4CKGUQCINAVW3VO7HELLKLVTZEPEBRSSVQYBPU';
+  const FIXED_FREQUENCY = 'CASHG63RQLMP436SKVSXSAKMRU2OQQN4ZBVYGSMFCKESOQKXMJBOVWLX';
+
+  it('unsigned calls carry no signer; an outside key only pays the fee', () => {
+    for (const name of [
+      'a-rule2-spending-limit',
+      'b-rule5-unsigned-withdraw',
+      'd-rule6-unsigned-withdraw',
+    ]) {
+      expect(s(name).signer).toBeNull();
+      expect(s(name).feePayer).toBe(OUTSIDER);
+    }
+  });
+
+  it('(a) rule 2: stock spending_limit refuses the empty signer set', () => {
+    expectRejected(s('a-rule2-spending-limit'), SPENDING_LIMIT, 3223);
+  });
+
+  it('(b) rule 5 (pre-fix policy): an outside key withdrew collateral with no signer', () => {
+    const b = s('b-rule5-unsigned-withdraw');
+    expectSucceeded(b);
+    expect(b.contextRuleIds).toEqual([5]);
+    expect(transfers(b)).toEqual([`${XLM} ${POOL} -> ${OUTSIDER} 5000000`]);
+  });
+
+  it('the owner then removed rules 3 and 5, which pointed at the pre-fix policy', () => {
+    for (const n of [3, 5]) {
+      const r = s(`remove-rule-${n}`);
+      expectSucceeded(r);
+      expect(r.contextRuleIds).toEqual([0]);
+      expect(r.call.fnArgs).toEqual(['remove_context_rule', '--context_rule_id', String(n)]);
+    }
+  });
+
+  it('(c) rule 6 (fixed policy): the delegate-signed claim succeeds', () => {
+    const c = s('c-rule6-delegate-claim');
+    expectSucceeded(c);
+    expect(c.signer).toBe(DELEGATE);
+    expect(c.contextRuleIds).toEqual([6]);
+  });
+
+  it('(d) rule 6 (fixed policy): an unsigned withdrawal is refused with #3234', () => {
+    expectRejected(s('d-rule6-unsigned-withdraw'), FIXED_FREQUENCY, 3234);
+  });
+});

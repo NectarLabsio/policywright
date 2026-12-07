@@ -137,6 +137,22 @@ transfer, so a spending limit on a token rule would not see them either.
   function of the pool. The dry run marks unrecorded functions as permitted
   on-chain.
 
+## Afterwards: the rule also admitted unsigned calls
+
+Rule 5 carried only the first FrequencyLimitPolicy instance, `CAHJ2VL7…`.
+That version ignored which signers authenticated (THREAT-MODEL TM-10). On
+2026-12-07 an outside key, a signer on no rule, sent the collateral
+withdrawal through rule 5 with an empty signer set. It succeeded and paid
+0.5 XLM to that key:
+[`07304451…`](https://stellar.expert/explorer/testnet/tx/07304451fcda07253520114728d89330b2a0a430da21bca95a12888d4f3032f9)
+([capture](../../examples/live/2026-12-08/empty-signer-set/b-rule5-unsigned-withdraw.json)).
+Rule 6 is the same rule with the fixed policy `CASHG63R…`. There the same call
+failed with #3234 (`e6985045…`). The owner then removed rule 5
+(`90e1554a…`).
+
+The results in section 4 are unaffected: each of those calls was signed by
+the delegate.
+
 ## Run it yourself
 
 1. `npm run cli -- account:create` (testnet), then fund the account. Install

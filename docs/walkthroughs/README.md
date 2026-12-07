@@ -30,11 +30,20 @@ All three run on one smart account,
 | 0   | `Default`               | owner `GATUKCIM…KS3W`    | none                                | `account:create`                                                    |
 | 1   | `pw:transfer` (XLM)     | delegate `GCXAF7QJ…ZYFQ` | frequency ≤ 2 / 3600 s, cap 2.2 XLM | [enforcement proof](../../examples/live/2026-12-08/prove/README.md) |
 | 2   | `pw:transfer` (PWT)     | merchant `GB6MNCE6…UVJL` | frequency ≤ 1 / 600 s, cap 1.1 PWT  | subscription                                                        |
-| 3   | `pw:swap` (router)      | delegate                 | frequency ≤ 2 / 3600 s              | Soroswap                                                            |
+| 3   | `pw:swap` (router)      | delegate                 | frequency ≤ 2 / 3600 s              | Soroswap; **removed** (`a6196a8a…`)                                 |
 | 4   | `pw:xfer:native` (XLM)  | delegate                 | cap 2.2 XLM                         | Soroswap                                                            |
-| 5   | `pw:claim` (Blend pool) | delegate                 | frequency ≤ 3 / 3600 s              | Blend                                                               |
+| 5   | `pw:claim` (Blend pool) | delegate                 | frequency ≤ 3 / 3600 s              | Blend; **removed** (`90e1554a…`)                                    |
+| 6   | `pw:claim` (Blend pool) | delegate                 | fixed frequency policy `CASHG63R…`  | [TM-10 fix](../THREAT-MODEL.md)                                     |
 
 Each call cites its rule ids explicitly (`--rule-ids`), one per auth context,
 so the rules do not interfere with each other.
+
+Rules 1, 2, 3 and 5 were installed with the first FrequencyLimitPolicy
+instance, `CAHJ2VL7…`. That version admitted calls no rule signer
+authorized, on rules where it was the only policy (THREAT-MODEL TM-10). On
+rule 5 an outside key withdrew collateral that way (`07304451…`). The fixed
+policy refuses it on rule 6 (#3234). Rules 3 and 5 were then removed. The
+walkthrough results below stand: every call in them was signed by the rule's
+signer.
 
 Recordings: [BLOCKER: screen recordings of the three walkthroughs (human).]

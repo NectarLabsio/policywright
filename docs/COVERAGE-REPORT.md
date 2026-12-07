@@ -1,7 +1,7 @@
 # Coverage report
 
-Measured 2026-12-08 at commit `72e5ba6` and later: 158 TypeScript tests in 13
-files and 30 Rust tests, all passing. This report states what the tests
+Measured 2026-12-08 (UTC 2026-12-07) after the TM-10 fix and the mainnet
+rails: 206 TypeScript tests in 16 files and 34 Rust tests, all passing. This report states what the tests
 exercise, what they do not, and which threats in
 [THREAT-MODEL.md](THREAT-MODEL.md) each gap touches.
 
@@ -19,8 +19,8 @@ profile merge fails.
 
 ## TypeScript (Vitest, v8)
 
-Totals: statements and lines **52.81%** (2628/4976), branches **67.73%**
-(548/809), functions **82.84%** (140/169).
+Totals: statements and lines **53.94%** (2797/5185), branches **70.70%**
+(642/908), functions **82.58%** (147/178).
 
 ### Pure core (synthesis and dry-run)
 
@@ -28,13 +28,13 @@ These modules decide what a rule permits. Coverage floors are enforced in CI.
 
 | File                     | Lines  | Branches | Functions | Floor (lines / branches) |
 | ------------------------ | ------ | -------- | --------- | ------------------------ |
-| `src/synthesizer.ts`     | 97.33% | 94.23%   | 100%      | 90 / 85                  |
-| `src/simulate.ts`        | 97.38% | 92.68%   | 100%      | 90 / 85                  |
+| `src/synthesizer.ts`     | 97.50% | 94.48%   | 100%      | 90 / 85                  |
+| `src/simulate.ts`        | 97.61% | 94.59%   | 100%      | 90 / 85                  |
 | `src/rust-policy.ts`     | 100%   | 100%     | 100%      | 100 / 100                |
-| `src/emitter.ts`         | 87.05% | 60.52%   | 100%      | 85 / 58                  |
+| `src/emitter.ts`         | 90.66% | 72.72%   | 100%      | 85 / 58                  |
 | `src/sources/decode.ts`  | 81.69% | 72.10%   | 100%      | 80 / 70                  |
 | `src/install/args.ts`    | 75.86% | 42.42%   | 100%      | 75 / 40                  |
-| `src/install/prepare.ts` | 84.93% | 47.82%   | 100%      | 84 / 45                  |
+| `src/install/prepare.ts` | 84.93% | 50.00%   | 100%      | 84 / 45                  |
 | `src/verify/diff.ts`     | 64.62% | 55.75%   | 83.33%    | 62 / 53                  |
 
 ### Recorder inputs
@@ -43,7 +43,7 @@ These modules decide what a rule permits. Coverage floors are enforced in CI.
 | --------------------------- | ------ | -------- |
 | `src/sources/recorded.ts`   | 70.76% | 51.85%   |
 | `src/sources/simulation.ts` | 73.65% | 62.74%   |
-| `src/sources/fixture.ts`    | 72.93% | 43.90%   |
+| `src/sources/fixture.ts`    | 71.42% | 45.00%   |
 | `src/sources/rpc.ts`        | 28.67% | 36.36%   |
 
 ### Exercised outside v8's view
@@ -51,27 +51,27 @@ These modules decide what a rule permits. Coverage floors are enforced in CI.
 These modules run in a subprocess or against the live chain, so v8 reports
 little or no coverage for them. Each is exercised as follows.
 
-| File                                             | v8 lines  | How it is exercised                                                                                                                              |
-| ------------------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/mcp/server.ts`, `tools.ts`, `errors.ts`     | 0%        | `test/mcp-stdio.test.ts` spawns the server over stdio: four-tool listing, each tool, error envelopes                                             |
-| `src/cli.ts`                                     | 0%        | `test/cli-simulate.test.ts` (subprocess, exit codes); `npm run demo` in CI; the live runs below                                                  |
-| `src/install/sign-delegated.ts`                  | 20.99%    | Pure helpers unit-tested (`test/prove.test.ts`). The signing path ran live: the install `025b4d67…` and seven `prove` transactions (FACTS §7.10) |
-| `src/install/prove.ts`                           | 29.41%    | Rejection decoder unit-tested against committed on-chain captures; command ran live                                                              |
-| `src/verify/fetch.ts`                            | 49.36%    | Rule walk and keyless reads tested with a stubbed stellar-cli (`test/verify-fetch.test.ts`); live verify on `CA5PHZEK…WZ4D` returned `ok`        |
-| `src/install/submit.ts`, `src/account/create.ts` | 0%        | Live testnet only: `account:create` deploy `f4639506…`, install `025b4d67…`                                                                      |
-| `src/network.ts`, `src/cli-env.ts`               | 19% / 14% | Called by every live path above; stubbed in unit tests                                                                                           |
+| File                                             | v8 lines  | How it is exercised                                                                                                                                                      |
+| ------------------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/mcp/server.ts`, `tools.ts`, `errors.ts`     | 0%        | `test/mcp-stdio.test.ts` spawns the server over stdio: four-tool listing, each tool, error envelopes                                                                     |
+| `src/cli.ts`                                     | 0%        | `test/cli-simulate.test.ts` (subprocess, exit codes); `npm run demo` in CI; the live runs below                                                                          |
+| `src/install/sign-delegated.ts`                  | 22.07%    | Pure helpers unit-tested (`test/prove.test.ts`), including the empty signer set. The signing path ran live: installs and every `prove` transaction (FACTS §7.10–§7.12)   |
+| `src/install/prove.ts`                           | 28.40%    | Rejection decoder unit-tested; every committed capture re-decoded (`test/prove.test.ts`, `test/walkthroughs.test.ts`); command ran live                                  |
+| `src/verify/fetch.ts`                            | 49.36%    | Rule walk and keyless reads tested with a stubbed stellar-cli (`test/verify-fetch.test.ts`); live verify on `CA5PHZEK…WZ4D` returned `ok`                                |
+| `src/install/submit.ts`, `src/account/create.ts` | 11% / 0%  | Mainnet guards unit-tested before any simulation (`test/install-network.test.ts`); live testnet only otherwise: `account:create` deploy `f4639506…`, install `025b4d67…` |
+| `src/network.ts`, `src/cli-env.ts`               | 19% / 47% | Identity rules, network arguments and fee formatting unit-tested (`test/install-network.test.ts`); RPC calls run on every live path above                                |
 
 ## Rust (cargo-llvm-cov, host target)
 
 | Crate                                                            | Tests  | Lines                | Regions    | Functions  |
 | ---------------------------------------------------------------- | ------ | -------------------- | ---------- | ---------- |
-| `frequency-limit-policy` (generated, deployed to testnet)        | 26     | 96.94% (95/98)       | 97.01%     | 72.73%     |
+| `frequency-limit-policy` (generated, deployed to testnet)        | 28     | 97.03% (98/101)      | 97.86%     | 72.73%     |
 | `spending-limit-policy` (wrapper over stock OZ `spending_limit`) | 3      | 97.56% (120/123)     | 96.65%     | 90.00%     |
-| `oz-smart-account` (test account)                                | 1      | 73.53% (25/34)       | 87.30%     | 66.67%     |
-| **Total**                                                        | **30** | **94.12%** (240/255) | **95.21%** | **79.17%** |
+| `oz-smart-account` (test account)                                | 3      | 97.06% (33/34)       | 98.41%     | 100.00%    |
+| **Total**                                                        | **34** | **97.29%** (251/258) | **97.38%** | **83.33%** |
 
-The three uncovered lines in `frequency-limit-policy` (86, 96, 129) are
-`#[contracttype]` attribute lines, which is macro-generated code. Its 26 tests
+The three uncovered lines in `frequency-limit-policy` are `#[contracttype]`
+attribute lines, which is macro-generated code. Its 28 tests
 (`tests/frequency_limit.rs`) cover:
 
 - install, enforce and uninstall;
@@ -80,11 +80,15 @@ The three uncovered lines in `frequency-limit-policy` (86, 96, 129) are
 - the smart-account authorization requirement on all three entry points;
 - events;
 - each error code: #3230 not installed, #3231 over limit, #3232 invalid
-  window or limit (zero values, and `max_calls` above `MAX_HISTORY_ENTRIES`)
-  and #3233 already installed.
+  window or limit (zero values, and `max_calls` above `MAX_HISTORY_ENTRIES`),
+  #3233 already installed and #3234 no authenticated signer;
+- a refused unsigned call records nothing.
 
-The line, region and function figures above were measured before the
-history-cap test was added; that test only adds coverage.
+The two tests in `oz-smart-account/tests/policy_only_rule.rs` run the
+account's real `__check_auth` on a rule whose only policy is the
+FrequencyLimitPolicy. A signed call is admitted, and an unsigned call is
+refused with #3234. With the signer check removed, the unsigned test fails:
+that is how the TM-10 defect was confirmed.
 
 ## Gaps that matter, by threat
 

@@ -332,17 +332,40 @@ keys in `.env`.
 ### TM-10 Defects in the generated FrequencyLimitPolicy — Medium (testnet only)
 
 **Threat.** A bug in the generated contract could admit more calls than
-configured, or block the delegate. Storage is keyed `(smart_account,
-context_rule_id)`. History is bounded by `MAX_HISTORY_ENTRIES`. The window
-uses the ledger timestamp.
+configured, admit callers it should not, or block the delegate. Storage is
+keyed `(smart_account, context_rule_id)`. History is bounded by
+`MAX_HISTORY_ENTRIES`. The window uses the ledger timestamp.
+
+**Found and fixed (2026-12-07): unsigned calls admitted — Critical.**
+
+- In stellar-accounts 0.7.3, a rule with policies matches even when none of
+  its signers authenticated; the policies must check (`storage.rs:315-325`).
+- The generated policy ignored `authenticated_signers`. On a rule where it
+  was the only policy, which is every protocol rule Policywright emits, an
+  AuthPayload with an empty signer set passed. Anyone could act through the
+  rule up to the frequency limit, not only the delegate.
+- `enforce` now refuses an empty signer set (#3234), as stock
+  `spending_limit` does. Wasm `6d5e844e…`, deployed as `CASHG63R…VWLX`.
+- Shown on testnet both ways. Through rule 5 (pre-fix policy only), an
+  outside key with no signer role withdrew 0.5 XLM of collateral to itself
+  (`07304451…`). Through rule 6 (fixed policy) the same call failed with
+  #3234 (`e6985045…`).
+- Rules 3 and 5, the two whose only policy was the earlier instance
+  `CAHJ2VL7…` (wasm `45c946eb…`), were removed (`a6196a8a…`, `90e1554a…`).
+  Rules 1 and 2 keep it next to `spending_limit`, which refuses the empty
+  signer set (FACTS §7.12). OZ documents the hazard on `Policy::enforce`
+  from `v0.9.0-rc.1` (#975, #998).
 
 **In place.**
 
-- 26 Rust tests against the real OZ `Policy` trait.
+- 28 Rust tests against the real OZ `Policy` trait, including the empty
+  signer set.
+- 2 tests through the account's real `__check_auth`
+  (`contracts/oz-smart-account/tests/policy_only_rule.rs`).
 - The generator output equals the committed crate source
   (`test/rust-policy.test.ts`).
-- Reproducible build: wasm `45c946eb…`, asserted in CI and equal to the
-  deployed `CAHJ2VL7…`.
+- Reproducible build: wasm `6d5e844e…`, asserted in CI and equal to the
+  deployed `CASHG63R…`.
 - The banner in every generated file.
 - No Policywright-authored contract is deployed to mainnet (FACTS mainnet
   rules).
@@ -450,6 +473,7 @@ is recorded on-chain.
 | No check that the delegate key is absent from broader rules | Medium   | TM-6: install-time refusal           |
 | Wallet page CDN imports lack SRI                            | Medium   | TM-14                                |
 | Generated policy not independently reviewed                 | Medium   | TM-10, D3.2 review package           |
+| Generated policy admitted unsigned calls (fixed 2026-12-07) | Critical | TM-10: fixed in `6d5e844e…`          |
 
 Reporting a security issue: [BLOCKER: enable private vulnerability reporting
 on NectarLabsio/policywright (Settings → Code security). As of 2026-12-08 it

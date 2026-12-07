@@ -29,17 +29,39 @@ First versioned release: the CLI (`policywright`), the MCP server
 - Library entry point (`import … from 'policywright'`) exposing the same
   record, synthesize, simulate and verify functions the CLI and MCP server
   use.
+- `prove --empty-signer-set` authorizes with no signer in the AuthPayload, to
+  test whether a rule's policies refuse unsigned calls.
+- OpenZeppelin review package (`docs/oz-review/`), with draft texts for an
+  upstream comment and issue.
+- `install --network mainnet`, gated: an explicit flag (`STELLAR_NETWORK` in
+  `.env` is refused), separate `POLICYWRIGHT_MAINNET_*` keys, and each rule's
+  simulated fee shown before a typed `mainnet` confirmation on an interactive
+  terminal. `--frequency-policy` is refused on mainnet. Nothing has been
+  installed on mainnet (`docs/mainnet-demo.md`).
+- `synth` / `simulate --compose-only` (MCP `composeOnly`): stock OpenZeppelin
+  policies only, no generated FrequencyLimitPolicy. A rule left with no stock
+  policy is signer-only, with a warning.
 - `docs/THREAT-MODEL.md` and `docs/COVERAGE-REPORT.md`, plus CI coverage
   floors and a secret-seed scan over every tracked file.
 - `simulate` lists deviations: scenarios that missed their expected decision.
   It exits 2 when there are any, and the MCP tool returns them as
   `deviations`.
 
+### Security
+
+- The generated FrequencyLimitPolicy ignored `authenticated_signers`. On a
+  rule where it was the only policy, a call with no signer passed, up to the
+  frequency limit. `enforce` now refuses an empty signer set (#3234
+  `NoSignerAuthenticated`), as stock `spending_limit` does. New wasm
+  `6d5e844e…cfcf`, deployed on testnet as `CASHG63R…VWLX`, which is now the
+  default. THREAT-MODEL TM-10, FACTS §7.12.
+
 ### Changed
 
 - `stellar-accounts` 0.7.2 → 0.7.3 for GHSA-jpg9-m7w4-c7wc. The generated
-  FrequencyLimitPolicy rebuilds reproducibly to wasm `45c946eb…6b7f`,
-  deployed on testnet as `CAHJ2VL7…6FTH`.
+  FrequencyLimitPolicy rebuilt reproducibly to wasm `45c946eb…6b7f`,
+  deployed on testnet as `CAHJ2VL7…6FTH`, then to `6d5e844e…` with the fix
+  under Security.
 - The Delegated(G) signer authorizes any host function with per-context rule
   ids, not only `add_context_rule`. The account sequence comes from RPC, not
   Horizon.
@@ -47,6 +69,10 @@ First versioned release: the CLI (`policywright`), the MCP server
 - The generated-code banner reads "Generated contracts are illustrative and
   unaudited — not for production deployment until independently reviewed."
 - The MCP server reports the package version.
+- The documentation site moved to <https://nectarlabs.io/policywright/>
+  (Astro `base: '/policywright'`) and links to the canonical repository,
+  github.com/NectarLabsio/policywright. It was policywright.lemmalabs.space,
+  linking to kunal-drall/policywright.
 - The dry-run report header says that no installed policy enforces swap
   routes on-chain, with `constrainArguments` on or off.
 

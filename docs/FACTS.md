@@ -946,6 +946,13 @@ Source: <https://developers.circle.com/stablecoins/usdc-contract-addresses>
 - Testnet: `USDC-GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`
 - Circle lists no Soroban `C…` address for Stellar USDC; the SAC address is
   derived from the asset and must be computed, not copied from elsewhere.
+- **Mainnet USDC SAC, derived 2026-12-07T21:28Z:**
+  `CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75`, from
+  `Asset('USDC', GA5Z…KZVN).contractId(Networks.PUBLIC)` (stellar-sdk; the
+  same call gives the known testnet XLM SAC `CDLZFC3S…CYSC`). A
+  `getLedgerEntries` read of its instance on `mainnet.sorobanrpc.com` at
+  ledger 65,877,969 returned one entry with executable
+  `contractExecutableStellarAsset`.
 
 ### 7.6 OpenZeppelin contracts on mainnet — what exists
 
@@ -974,6 +981,18 @@ Sources: <https://stellar.rgstry.xyz/contracts>, `/wasms`; OZ docs
   `get_spending_limit_data`, `SpendingEntry`), so it is very likely OZ's
   example policy built on the 0.7.x line — **deployed by an unidentified
   party**, with no stated audit and no way yet to tie its hash to an OZ build.
+- **Smart-account wasm (checked 2026-12-07T21:20Z,
+  <https://stellar.rgstry.xyz/wasms>).** The registry lists one uploaded
+  account wasm from this line, `unverified/sak-account@0.1.0`, hash
+  `1b5f4534a76322da2ad7c745f6900857a6802b0ca79850c35a03561df997785a`,
+  published at mainnet ledger 63,466,079 (tx `5b148ed0…0c8e`), rustc 1.91.1,
+  soroban-sdk 26.1.0, cli 27.0.0, no SEP-58 build metadata, "No verified
+  build" at Stellar Expert. The same author,
+  `GD2GA2JF6OJURU36COZQWJLPEJ7XC3GB25TBD7U4ALCGKOG27262RICH`, published every
+  `unverified/sak-*` wasm above. Horizon shows no home domain for that
+  account, so its owner is not identified. OpenZeppelin has not deployed a
+  smart-account wasm on mainnet either: the D3.4 step "create the smart
+  account from OZ's audited wasm" has no OZ-published wasm to use.
 
 > **D3.4 BLOCKER: no OZ-deployed policy contract on mainnet** (2026-12-08).
 > OpenZeppelin has not deployed (or does not publish) any stock policy contract
@@ -986,14 +1005,14 @@ Sources: <https://stellar.rgstry.xyz/contracts>, `/wasms`; OZ docs
 
 Each PENDING item is a standing blocker until resolved here with a date.
 
-| #   | Item                                                                                                                 | Status (2026-12-08)                                                                                                                                            |
-| --- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | SCF answer on the 7 Dec amendment (D3.4 composed-policy reading; D3.5 threat model + coverage instead of Audit Bank) | **PENDING** — proposed 2026-12-07                                                                                                                              |
-| 2   | OpenZeppelin GitHub Discussion (review channel + upstream frequency-limit proposal) — URL and status                 | **PENDING** — not yet posted (text prepared in Phase 6)                                                                                                        |
-| 3   | npm publish auth (2FA) for `policywright`                                                                            | **PENDING** — human step                                                                                                                                       |
-| 4   | `nectar-labs-web` rewrite serving `nectarlabs.io/policywright/`                                                      | **PENDING** — other repo, human step                                                                                                                           |
-| 5   | GitHub Actions on `NectarLabsio/policywright`                                                                        | **BLOCKED (external)** — githubstatus.com reported Actions `major_outage`; runs on `4f77fbf` hit `startup_failure` / stayed queued. Re-dispatch when resolved. |
-| 6   | Mainnet D3.4 path                                                                                                    | **BLOCKED** — §7.6 blocker; also waits on #1                                                                                                                   |
+| #   | Item                                                                                                                                                                      | Status (2026-12-08)                                                                                                                                                                                                                                                                                               |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | SCF answer on the 7 Dec amendment (D3.4 composed-policy reading; D3.5 threat model + coverage instead of Audit Bank)                                                      | **PENDING** — proposed 2026-12-07                                                                                                                                                                                                                                                                                 |
+| 2   | OpenZeppelin review channel: a comment on issue #858 (frequency_limit) and a new issue (call guard). Discussions are disabled on the repository (§7.12) — URLs and status | **PENDING** — texts prepared in `docs/oz-review/`; posting needs the user's approval                                                                                                                                                                                                                              |
+| 3   | npm publish auth (2FA) for `policywright`                                                                                                                                 | **PENDING** — human step                                                                                                                                                                                                                                                                                          |
+| 4   | `nectar-labs-web` rewrite serving `nectarlabs.io/policywright/`                                                                                                           | **PENDING** — other repo, human step                                                                                                                                                                                                                                                                              |
+| 5   | GitHub Actions on `NectarLabsio/policywright`                                                                                                                             | **RESOLVED 2026-12-07** — run [47909385335](https://github.com/NectarLabsio/policywright/actions/runs/47909385335) on `4f77fbf` (dispatched 20:16Z): build, site, contracts all `success`. Earlier runs on `4f77fbf` hit `startup_failure` during the Actions outage. Commits after `4f77fbf` are not yet pushed. |
+| 6   | Mainnet D3.4 path                                                                                                                                                         | **BLOCKED** — §7.6 blockers (no OZ-deployed policy, no OZ-published account wasm); also waits on #1. Prepared up to the decision on 2026-12-07: gated `install --network mainnet` and `--compose-only` synthesis, no mainnet transaction sent. Options and flow: `docs/mainnet-demo.md`.                          |
 
 ### 7.8 Mainnet cost of the planned D3.4 flow
 
@@ -1128,12 +1147,87 @@ re-decoded by `test/walkthroughs.test.ts`. Write-ups: `docs/walkthroughs/`.
     writes `EmisData(n)` after simulation (`d2c8c3a1…950b`); a retry
     succeeded.
 
+### 7.12 The generated FrequencyLimitPolicy admitted unsigned calls (found and fixed 2026-12-07 UTC)
+
+- **The account defers the signer check to policies.** In stellar-accounts
+  0.7.3 `get_validated_context_by_id` (`smart_account/storage.rs:315-325`), a
+  rule without policies needs every signer matched. A rule with policies
+  needs none: "With policies, defer full validation to enforce()". Stock
+  `spending_limit::enforce` refuses an empty `authenticated_signers`
+  (`spending_limit.rs:232-234`, §2.5).
+- **The defect.** The generated FrequencyLimitPolicy (wasm `45c946eb…`,
+  testnet `CAHJ2VL7…6FTH`) ignored `authenticated_signers`. Its doc comment
+  said this was deliberate, so that policy-only rules stay usable. On a
+  rule where it is the only policy, an AuthPayload with an empty signer set
+  therefore passed. Policywright emits that shape for every protocol
+  contract (router, pool). Anyone could then act through the rule, up to the
+  frequency limit.
+- **Shown in a test.** `contracts/oz-smart-account/tests/policy_only_rule.rs`
+  runs the account's real `__check_auth`. With the check removed, the
+  unsigned call is admitted (the assertion at line 87 fails). With it, the
+  call is refused with #3234.
+- **Fix.** `enforce` panics with `NoSignerAuthenticated` (#3234) when
+  `authenticated_signers` is empty. This is the same rule as stock
+  `spending_limit`. The emitter template and the crate changed together
+  (`test/rust-policy.test.ts`). Tests: 28 in `frequency-limit-policy`, 2 new
+  account-level tests.
+- **New build and deployment.** Wasm
+  `6d5e844e6612d76b0f9fec613d6ac692d6e47cdb8af2345b82ab2ae08927cfcf`, the
+  same in two clean builds (macOS arm64, stellar-cli 27.1.0). The other two
+  crates are unchanged (`4bf6ab60…`, `b8131a83…`). Deployed to testnet on
+  2026-12-07T21:00Z as
+  **`CASHG63RQLMP436SKVSXSAKMRU2OQQN4ZBVYGSMFCKESOQKXMJBOVWLX`**: upload
+  `a8954c45…ad2a`, deploy `a6c1ad0b…119b`, on-chain sha256 = local. It is the
+  new `DEFAULT_FREQUENCY_POLICY`. Rules 1, 2, 3 and 5 on `CA5PHZEK…WZ4D`
+  pointed at `CAHJ2VL7…`. Rules 1 and 2 also carry `spending_limit`, which
+  refuses an empty signer set (#3223, `9b28510d…44f6`).
+- **On-chain, both sides (testnet, 2026-12-07 UTC, captures in
+  `examples/live/2026-12-08/empty-signer-set/`).**
+  - Rule 5 (Blend pool, pre-fix policy only): an outside key that is no
+    signer on any rule, sending an AuthPayload with an empty signer set,
+    withdrew 0.5 XLM of the account's collateral to itself. **SUCCESS**,
+    `07304451fcda07253520114728d89330b2a0a430da21bca95a12888d4f3032f9`,
+    transfer pool → outsider 5,000,000 stroops.
+  - Rule 6 (same pool, fixed policy `CASHG63R…`, installed `4f24ca9d…`): the
+    same unsigned withdrawal **FAILED** with #3234 (`e6985045…dc851`); a
+    delegate-signed claim succeeded (`3497d349…`).
+- **Removed.** The owner removed rules 3 and 5 through rule 0:
+  `a6196a8a55e77aa9a627f36ae848f21779421d18a0e8cbc7c75eaada9c83d48d` (rule 3)
+  and `90e1554afd2d249e104801805a664849b19d4fec8d8bc5f1f3a86cbea70e488c`
+  (rule 5). `get_context_rule` then returns #3000 for both, and
+  `get_context_rules_count` returns 5 (ids 0, 1, 2, 4, 6). Rules 1 and 2 keep
+  `CAHJ2VL7…` alongside `spending_limit`, which refuses the empty signer set.
+- **Upstream context.** OZ maintainers opened
+  [#975](https://github.com/OpenZeppelin/stellar-contracts/issues/975) on
+  2026-11-13: "Policies: document that policies own the signer check, and
+  add a test harness for custom policies". PR #998 (merged 2026-12-01,
+  commit `f2afdf15`) added a "Security Warning" to `Policy::enforce`: "If
+  every policy accepts an empty signer set and its other conditions are met,
+  the rule authorizes the call without signatures." It also added
+  `testutils::PolicyTestHarness::try_check_auth` ("Pass an empty slice to
+  test unsigned authorization"). Both are in `v0.9.0-rc.1` (2026-12-04).
+  0.7.3 has neither.
+- **Related upstream items.**
+  - [#858](https://github.com/OpenZeppelin/stellar-contracts/issues/858)
+    (open, 2026-08-28, a third party, no comments) proposes a
+    `frequency_limit` policy measured in ledgers.
+  - [#1003](https://github.com/OpenZeppelin/stellar-contracts/issues/1003) →
+    PR #1008 (merged 2026-12-04) added `recipient_guard`, which admits only
+    `transfer(from = account, to ∈ allowlist)` on the rule's token
+    (`recipient_guard.rs:356-391` at `v0.9.0-rc.1`, tag commit `1f88887c`,
+    soroban-sdk 28.0.0).
+  - `OpenZeppelin/stellar-contracts` has GitHub Discussions disabled
+    (`has_discussions: false`). Proposals go through issues, per that
+    repository's CONTRIBUTING, as #858 notes.
+
 ---
 
 ## Changelog
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-08 | §7.12: rule 5 (pre-fix policy) admitted an outsider's unsigned collateral withdrawal on-chain (`07304451…`); rules 3 and 5 removed (`a6196a8a…`, `90e1554a…`). §7.6: registry `unverified/sak-account` wasm (same unidentified author), no OZ account wasm. §7.5: mainnet USDC SAC derived and read. §7.7 #6: D3.4 prepared to the decision (gated mainnet install, `--compose-only`).                                                                                                                                                                                                                                                                                                                               |
+| 2026-12-08 | §7.12: generated FrequencyLimitPolicy ignored `authenticated_signers`, so a rule whose only policy it is admitted unsigned calls. Fixed (#3234 `NoSignerAuthenticated`), wasm `6d5e844e…`, redeployed as `CASHG63R…VWLX`. Upstream context: OZ #975/#998 (warning and test harness, v0.9.0-rc.1), #858 (frequency_limit proposal), #1008 `recipient_guard`; Discussions disabled on the OZ repo.                                                                                                                                                                                                                                                                                                                     |
 | 2026-12-08 | §7.11: three walkthroughs executed on testnet (rules 2-5 on `CA5PHZEK…WZ4D`). Soroswap router and Blend pool auth read from source at pinned commits. Shown on-chain: a Blend `claim` rule admits a collateral withdrawal to the delegate through `submit`, a claim to the delegate, a merchant payee other than the merchant, and an unobserved swap route with zero minimum output. Emitted `target` corrected to stellar-accounts v0.7.3 (`252b35fe…`, `mod.rs:239-249`).                                                                                                                                                                                                                                         |
 | 2026-12-08 | §7.10: on-chain enforcement proven on testnet through smart account `CA5PHZEK…WZ4D`. A synthesized rule installed with a separate delegate signer: in-scope transfer SUCCESS; over-cap (#3221), out-of-scope contract (#3002), non-`transfer` function (#3223) and over-frequency (#3231) FAILED on-chain, each with its rejecting contract decoded from diagnostic events. New testnet IDs: `spending_limit` wrapper `CD7YKYHD…`, PWT SAC `CDAWH4G7…`.                                                                                                                                                                                                                                                              |
 | 2026-12-08 | Gate 7 added (Tranche 3 re-verification): version table and decisions; `stellar-accounts` upgraded 0.7.2→0.7.3 for GHSA-jpg9-m7w4-c7wc (policies/ byte-identical; FrequencyLimitPolicy wasm now `45c946eb…`, redeployed to testnet as `CAHJ2VL7…6FTH`); Agent Skills format; mainnet RPC list and retention; Circle USDC issuer pinned; OZ mainnet deployments surveyed → **D3.4 BLOCKER** (no OZ-deployed policy); external-clock register; expired D2.5 rules.                                                                                                                                                                                                                                                     |

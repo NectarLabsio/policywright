@@ -37,6 +37,7 @@ events
 | Transfer on a different token contract | **FAILED** — smart account #3002 |
 | `approve` on the in-scope token | **FAILED** — `spending_limit` #3223 |
 | Third call inside the frequency window | **FAILED** — FrequencyLimitPolicy #3231 |
+| Unsigned call (no rule signer) on a rule whose only policy is the fixed FrequencyLimitPolicy | **FAILED** — FrequencyLimitPolicy #3234 ([capture](https://github.com/NectarLabsio/policywright/tree/main/examples/live/2026-12-08/empty-signer-set)) |
 | Citing the owner's rule | rejected in simulation — #3002 |
 
 ## Boundaries the code keeps
@@ -44,9 +45,10 @@ events
 - **Agents cannot install.** The MCP server has exactly four tools
   (`record`, `synthesize`, `simulate`, `verify`) and holds no keys. Live
   `verify` reads chain state without any key.
-- **Installing is a human step, on testnet only.** `install`,
-  `prepare-install`, `account:create` and `prove` refuse every network except
-  testnet.
+- **Installing is a human step.** `account:create` and `prove` are testnet
+  only. `install` defaults to testnet; mainnet needs an explicit
+  `--network mainnet`, a separate key, and a typed confirmation after the fee
+  is shown. Nothing has been installed on mainnet.
 - **No Policywright-authored contract goes to mainnet.** The generated
   FrequencyLimitPolicy carries the banner above and runs on testnet only.
 - **Secrets stay local.** Keys come from a gitignored `.env` and are never
@@ -69,13 +71,15 @@ These open risks apply to a rule installed as emitted:
 | The installed `context-rule.json` is not bound to the reviewed simulation | Medium | Run `verify` after install against the file you reviewed |
 | `install` does not check that the delegate key is absent from broader rules, such as the account's `Default` rule | Medium | Never add a delegate key to the `Default` rule |
 | The generated FrequencyLimitPolicy is not independently reviewed | Medium | Testnet only; part of the OpenZeppelin review package |
+| Fixed 2026-12-07: the generated FrequencyLimitPolicy admitted calls that no rule signer authorized, on rules where it was the only policy | Critical (fixed) | Use the fixed instance `CASHG63R…VWLX`, the default since then. Remove rules that point at the earlier `CAHJ2VL7…` |
 
 The full list (TM-1 to TM-15) is in the threat model.
 
 ## Coverage
 
 - **Synthesizer and simulator:** about 97% of lines, with CI floors of 90%.
-- **Generated FrequencyLimitPolicy:** 96.94% of lines under 26 Rust tests.
+- **Generated FrequencyLimitPolicy:** 97.03% of lines under 28 Rust tests,
+  plus 2 tests through a smart account's real `__check_auth`.
 - **CLI, MCP server and signer:** these run in subprocess and live testnet
   tests, which v8 coverage does not count. The report lists how each one is
   exercised.

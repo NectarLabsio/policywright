@@ -57,4 +57,13 @@ generate one yet. Source references and commands:
 [docs/walkthroughs/blend-yield-claim.md](https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/blend-yield-claim.md).
 Threat entry: [Security](../../security/) (TM-2, Critical on lending pools).
 
+## Afterwards: unsigned calls
+
+Rule 5 used the first FrequencyLimitPolicy instance, which did not check
+signers. An outside key with no signer role withdrew 0.5 XLM of collateral
+through it with an empty signer set:
+[`07304451…`](https://stellar.expert/explorer/testnet/tx/07304451fcda07253520114728d89330b2a0a430da21bca95a12888d4f3032f9).
+The fixed policy refuses that call (#3234), and rule 5 was removed. The
+results above were all signed by the delegate.
+
 Recording: [BLOCKER: screen recording of this walkthrough (human).]
