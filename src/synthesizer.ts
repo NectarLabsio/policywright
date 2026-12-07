@@ -448,9 +448,31 @@ export function synthesize(tx: RecordedTx, config: SynthConfig, now: number): Sm
     notes.push(
       `DELTA: no stock policy can express the observed argument constraints (swap path token set); they are ${config.constrainArguments ? 'enforced' : 'advisory'} in the offline dry run only. Argument-level policy codegen is Tranche 2 (docs/T2-NOTES.md).`,
     );
+  } else {
+    // Silence here reads as "arguments are covered". They are not: argument
+    // scopes are only derived for shapes the rules recognise (today, a swap
+    // path), so every other flow leaves destinations and recipients open.
+    notes.push(
+      'DELTA: no argument constraints were derived — the arguments of the scoped calls are UNCONSTRAINED. Whatever addresses, recipients or amounts those functions take, any value is permitted within the spend cap and frequency limit. Argument derivation currently recognises swap-path arguments only (docs/argument-scope.md).',
+    );
+  }
+
+  // No observed outflow means no spend cap: the authorization bounds how OFTEN
+  // the delegate may act, not for how much. That is a materially weaker grant
+  // than the summary's shape suggests, so it is stated, not left to an absence.
+  const uncapped = spendingPolicies.length === 0;
+  if (uncapped) {
+    notes.push(
+      'DELTA: no asset outflow was observed for the subject, so NO spending limit was derived — this authorization caps call frequency and scope, not value. Any amount the scoped calls can move is permitted. If the subject did move value, the recording was attributed to the wrong account: re-record with --account set to the economic actor (a smart-account flow usually acts through a C… address, not the transaction source).',
+    );
   }
 
   const warnings: string[] = [];
+  if (uncapped) {
+    warnings.push(
+      'no spend cap was derived (no outflow observed for the subject): the synthesized authorization limits call frequency and scope only, not value',
+    );
+  }
   if (policies.length > MAX_POLICIES) {
     warnings.push(
       `synthesised ${policies.length} policies, but OpenZeppelin smart accounts allow at most ${MAX_POLICIES} per context rule; split the flow across multiple rules or relax constraints`,

@@ -213,3 +213,38 @@ describe('synthesize — integration with the bundled fixture', () => {
     expect(policies[0]?.asset.symbol).toBe('BLND');
   });
 });
+describe('synthesize — an uncapped grant is stated, never left to be inferred', () => {
+  const pool = contractId('pool');
+
+  it('warns and notes when no outflow was observed, so no spend cap exists', () => {
+    const spec = synthesize(
+      makeTx({ calls: [call(pool, 'claim')], flows: [] }),
+      DEFAULT_SYNTH_CONFIG,
+      NOW,
+    );
+
+    expect(spendPolicies(spec.policies)).toHaveLength(0);
+    expect(spec.warnings.join('\n')).toMatch(/no spend cap was derived/);
+    expect(spec.notes.join('\n')).toMatch(/NO spending limit was derived/);
+    expect(spec.notes.join('\n')).toMatch(/re-record with --account set to the economic actor/);
+  });
+
+  it('says nothing of the sort when a cap was in fact derived', () => {
+    const tkn = token(contractId('tkn'));
+    const spec = synthesize(
+      makeTx({ calls: [call(pool, 'claim')], flows: [flow(tkn, 'out', 100n)] }),
+      DEFAULT_SYNTH_CONFIG,
+      NOW,
+    );
+
+    expect(spendPolicies(spec.policies)).toHaveLength(1);
+    expect(spec.warnings.join('\n')).not.toMatch(/no spend cap/);
+  });
+
+  it('records that arguments are unconstrained when no argument scope was derived', () => {
+    const spec = synthesize(makeTx({ calls: [call(pool, 'deposit')] }), DEFAULT_SYNTH_CONFIG, NOW);
+
+    expect(spec.argumentScopes).toHaveLength(0);
+    expect(spec.notes.join('\n')).toMatch(/arguments of the scoped calls are UNCONSTRAINED/);
+  });
+});
