@@ -8,7 +8,7 @@ import UnauditedBanner from '../../../components/UnauditedBanner.astro';
 
 <StatusBadge
   status="shipped"
-  proofHref="https://github.com/kunal-drall/policywright/blob/main/docs/mcp-server.md"
+  proofHref="https://github.com/NectarLabsio/policywright/blob/main/docs/mcp-server.md"
   proofLabel="docs/mcp-server.md"
 />
 
@@ -20,9 +20,9 @@ design**. Installation is a separate human-signed CLI / wallet step. Agents
 must never claim they installed a rule.
 
 Full server docs:
-[docs/mcp-server.md](https://github.com/kunal-drall/policywright/blob/main/docs/mcp-server.md).
+[docs/mcp-server.md](https://github.com/NectarLabsio/policywright/blob/main/docs/mcp-server.md).
 Schemas live in
-[`src/mcp/schemas.ts`](https://github.com/kunal-drall/policywright/blob/main/src/mcp/schemas.ts).
+[`src/mcp/schemas.ts`](https://github.com/NectarLabsio/policywright/blob/main/src/mcp/schemas.ts).
 
 <UnauditedBanner />
 
@@ -62,7 +62,7 @@ hardcoded secrets. The server **never signs**.
 
 `verify` is **on-chain / spec reconciliation**, not the offline dry-run
 self-check (`npm run demo`). Map:
-[docs/mcp-determinism.md](https://github.com/kunal-drall/policywright/blob/main/docs/mcp-determinism.md).
+[docs/mcp-determinism.md](https://github.com/NectarLabsio/policywright/blob/main/docs/mcp-determinism.md).
 
 ### Shared SynthConfig fields (synthesize / simulate / verify)
 
@@ -99,7 +99,7 @@ addresses). Output: `ok`, `diffs`, `matchedRules`, rule counts.
 ## Error codes
 
 Machine-readable envelope from
-[`src/mcp/errors.ts`](https://github.com/kunal-drall/policywright/blob/main/src/mcp/errors.ts):
+[`src/mcp/errors.ts`](https://github.com/NectarLabsio/policywright/blob/main/src/mcp/errors.ts):
 
 | Code | Origin |
 | ---- | ------ |
@@ -114,11 +114,11 @@ Machine-readable envelope from
 
 `npm test` spawns the server over stdio and calls all four tools against
 committed fixtures —
-[`test/mcp-stdio.test.ts`](https://github.com/kunal-drall/policywright/blob/main/test/mcp-stdio.test.ts).
+[`test/mcp-stdio.test.ts`](https://github.com/NectarLabsio/policywright/blob/main/test/mcp-stdio.test.ts).
 
 ## [BLOCKER] Human reference session
 
 A human must record the live agent session per
-[docs/mcp-reference-session.md](https://github.com/kunal-drall/policywright/blob/main/docs/mcp-reference-session.md)
+[docs/mcp-reference-session.md](https://github.com/NectarLabsio/policywright/blob/main/docs/mcp-reference-session.md)
 and store it under `evidence/` (Phase 5). CI covers stdio tool calls only — no
 video link is invented here.

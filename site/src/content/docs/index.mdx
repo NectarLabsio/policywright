@@ -24,13 +24,13 @@ testnet smart account
 with installed rules, frequency policy
 [`CDSVPSTS…`](https://stellar.expert/explorer/testnet/contract/CDSVPSTSKMJ2EEP4FOJ3NNIJZY5DKVA3VV5BM453AOYIWCLD4NMG2ZPP),
 committed live artefacts under
-[`examples/live/`](https://github.com/kunal-drall/policywright/tree/main/examples/live),
+[`examples/live/`](https://github.com/NectarLabsio/policywright/tree/main/examples/live),
 stdio MCP
-([`docs/mcp-server.md`](https://github.com/kunal-drall/policywright/blob/main/docs/mcp-server.md)),
+([`docs/mcp-server.md`](https://github.com/NectarLabsio/policywright/blob/main/docs/mcp-server.md)),
 and the Claude skill
-([`skills/policywright/`](https://github.com/kunal-drall/policywright/tree/main/skills/policywright))
-— see [evidence/EVIDENCE.md](https://github.com/kunal-drall/policywright/blob/main/evidence/EVIDENCE.md)
-and the [Roadmap](/roadmap/).
+([`skills/policywright/`](https://github.com/NectarLabsio/policywright/tree/main/skills/policywright))
+— see [evidence/EVIDENCE.md](https://github.com/NectarLabsio/policywright/blob/main/evidence/EVIDENCE.md)
+and the [Roadmap](/policywright/roadmap/).
 
 ## The pipeline
 
@@ -42,30 +42,30 @@ and the [Roadmap](/roadmap/).
 4. **Verify** — diff emitted rules against an on-chain snapshot or live SA.
 5. **Install (CLI, human-signed, testnet only)** — not an MCP tool; Freighter
    preferred, local-signer fallback labeled —
-   [Smart-account install](/guides/smart-account-install/).
+   [Smart-account install](/policywright/guides/smart-account-install/).
 
-Agents reach steps 1–4 via the [MCP server](/reference/mcp-tools/) and
-[Claude skill](/reference/claude-skill/). See [Architecture](/architecture/)
-and [Getting Started](/getting-started/).
+Agents reach steps 1–4 via the [MCP server](/policywright/reference/mcp-tools/) and
+[Claude skill](/policywright/reference/claude-skill/). See [Architecture](/policywright/architecture/)
+and [Getting Started](/policywright/getting-started/).
 
 ## What ships today
 
 - **Recording + synthesizer + emitter + dry-run** —
-  [`src/`](https://github.com/kunal-drall/policywright/tree/main/src)
+  [`src/`](https://github.com/NectarLabsio/policywright/tree/main/src)
 - **MCP (exactly four tools)** — `record` / `synthesize` / `simulate` /
   `verify`; **no install tool by design** —
-  [`src/mcp/`](https://github.com/kunal-drall/policywright/tree/main/src/mcp)
+  [`src/mcp/`](https://github.com/NectarLabsio/policywright/tree/main/src/mcp)
 - **Claude skill** —
-  [`skills/policywright/SKILL.md`](https://github.com/kunal-drall/policywright/blob/main/skills/policywright/SKILL.md)
+  [`skills/policywright/SKILL.md`](https://github.com/NectarLabsio/policywright/blob/main/skills/policywright/SKILL.md)
 - **Testnet smart-account create + install + live verify** —
-  [`docs/smart-account-install.md`](https://github.com/kunal-drall/policywright/blob/main/docs/smart-account-install.md)
+  [`docs/smart-account-install.md`](https://github.com/NectarLabsio/policywright/blob/main/docs/smart-account-install.md)
 - **Generated FrequencyLimitPolicy** (illustrative / unaudited) on testnet as
   `CDSVPSTS…` —
-  [`contracts/frequency-limit-policy`](https://github.com/kunal-drall/policywright/tree/main/contracts/frequency-limit-policy)
+  [`contracts/frequency-limit-policy`](https://github.com/NectarLabsio/policywright/tree/main/contracts/frequency-limit-policy)
 
 Tranche 3 (walkthroughs, OpenZeppelin validation, release, mainnet
-demonstration, threat model) is **in progress**: see the [Roadmap](/roadmap/)
-and [Security](/security/).
+demonstration, threat model) is **in progress**: see the [Roadmap](/policywright/roadmap/)
+and [Security](/policywright/security/).
 
 ## Worked example
 
@@ -74,9 +74,9 @@ The live walkthrough is a **Blend** `harvest` + **Soroswap** exact-input swap
 ([claim](https://stellar.expert/explorer/testnet/tx/acf256a0688e7f9c36520f4fc20cfa924d1b2e593033d85b0e443ce770b2d452),
 [swap](https://stellar.expert/explorer/testnet/tx/2dcff6618ff12fb629700cab627b3870afa3f0dd000becf88b2eb7826d0b2c1b)),
 committed as
-[`examples/live/recorded-claim-swap.json`](https://github.com/kunal-drall/policywright/blob/main/examples/live/recorded-claim-swap.json).
+[`examples/live/recorded-claim-swap.json`](https://github.com/NectarLabsio/policywright/blob/main/examples/live/recorded-claim-swap.json).
 The offline fixture under `fixtures/` remains synthetic for CI. Full narrative:
-[Agent yield operations](/use-cases/agent-yield-operations/).
+[Agent yield operations](/policywright/use-cases/agent-yield-operations/).
 
 ## Prior art
 
@@ -84,4 +84,4 @@ Policywright extends
 [kalepail/pollywallet](https://github.com/kalepail/pollywallet) by deriving
 least-privilege authorization from a transaction the user already performed,
 plus an offline dry-run before install. Open source under the
-[MIT license](https://github.com/kunal-drall/policywright/blob/main/LICENSE).
+[MIT license](https://github.com/NectarLabsio/policywright/blob/main/LICENSE).

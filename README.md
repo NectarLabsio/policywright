@@ -1,6 +1,6 @@
 # policywright
 
-[![CI](https://github.com/kunaldrall29/policywright/actions/workflows/ci.yml/badge.svg)](https://github.com/kunaldrall29/policywright/actions/workflows/ci.yml)
+[![CI](https://github.com/NectarLabsio/policywright/actions/workflows/ci.yml/badge.svg)](https://github.com/NectarLabsio/policywright/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 Policywright turns a transaction a user already performed (or simulated) into the
@@ -189,37 +189,43 @@ synthesizer composes stock OZ policies vs generates `FrequencyLimitPolicy`.
 ## Documentation site
 
 [`site/`](site/) contains the public documentation site
-(<https://policywright.lemmalabs.space>), built with Astro + Starlight. It is
-fully static — no backend, no analytics — with built-in Pagefind search.
+(<https://nectarlabs.io/policywright/>), built with Astro + Starlight. It is
+fully static — no backend, no analytics — with built-in Pagefind search. The
+build uses `base: '/policywright'`, so every page and asset is served under
+`/policywright/`.
 
 ```bash
 cd site
 npm ci
-npm run dev     # local dev server
+npm run dev     # local dev server, at http://localhost:4321/policywright/
 npm run build   # static build to site/dist/
 ```
 
 CI builds the site on every push and pull request (the `site` job in
 [ci.yml](.github/workflows/ci.yml)).
 
-### Deploying to policywright.lemmalabs.space (Vercel)
+### Deploying to nectarlabs.io/policywright/
 
-1. **Import the repo** at <https://vercel.com/new>. The committed
-   [vercel.json](vercel.json) points install/build at `site/` and serves
-   `site/dist`, so no build settings are needed. (Equivalent alternative:
-   set the project's **Root Directory** to `site` in the Vercel dashboard and
-   let it auto-detect Astro — in that case Vercel ignores the root
-   `vercel.json`.)
-2. **Add the domain** in the Vercel project: Settings → Domains →
-   `policywright.lemmalabs.space`.
-3. **DNS** — in the DNS zone for `lemmalabs.space`, add the record Vercel
-   shows for the subdomain:
+1. **This repository's Vercel project.** The committed
+   [vercel.json](vercel.json) points install and build at `site/` and serves
+   `site/dist`. Deploy with `vercel --prod` from the repository root. The
+   pages are then live under `/policywright/` on the project's own domain.
+2. **The nectarlabs.io project** (`nectar-labs-web`, a separate repository)
+   forwards the prefix with a rewrite:
 
-   | Type  | Name           | Value                   |
-   | ----- | -------------- | ----------------------- |
-   | CNAME | `policywright` | `cname.vercel-dns.com.` |
+   ```json
+   {
+     "rewrites": [
+       {
+         "source": "/policywright/:path*",
+         "destination": "https://<policywright-project-domain>/policywright/:path*"
+       }
+     ]
+   }
+   ```
 
-   Certificates are provisioned automatically once the record propagates.
+   [BLOCKER: add this rewrite in `nectar-labs-web` with the Policywright
+   project's production domain, and deploy it (human step, FACTS §7.7 #4).]
 
 ## Deliverables
 
@@ -228,7 +234,7 @@ in round SCF #44 as the awarded submission
 ["Record-to-Policy MCP + Agent skill"](https://communityfund.stellar.org/project/policywright-j8x).
 All dates are targets. The table tracks the funded deliverables and what is
 actually verifiable in this repository today — see
-[the roadmap](https://policywright.lemmalabs.space/roadmap/) for the full plan
+[the roadmap](https://nectarlabs.io/policywright/roadmap/) for the full plan
 and [evidence/EVIDENCE.md](evidence/EVIDENCE.md) for reviewer steps.
 
 | Tranche                    | Target      | Deliverables                                                                                                                                        | Status                                                                                                                        |

@@ -4,7 +4,8 @@ import starlight from '@astrojs/starlight';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://policywright.lemmalabs.space',
+  site: 'https://nectarlabs.io',
+  base: '/policywright',
   integrations: [
     starlight({
       title: 'Policywright',
@@ -14,7 +15,7 @@ export default defineConfig({
         {
           icon: 'github',
           label: 'GitHub',
-          href: 'https://github.com/kunal-drall/policywright',
+          href: 'https://github.com/NectarLabsio/policywright',
         },
       ],
       customCss: ['./src/styles/custom.css'],

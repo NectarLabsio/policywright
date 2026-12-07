@@ -7,7 +7,7 @@ import StatusBadge from '../../../components/StatusBadge.astro';
 
 <StatusBadge
   status="shipped"
-  proofHref="https://github.com/kunal-drall/policywright/blob/main/test/simulate.test.ts"
+  proofHref="https://github.com/NectarLabsio/policywright/blob/main/test/simulate.test.ts"
   proofLabel="simulate tests"
 />
 
@@ -15,8 +15,8 @@ Policywright's core thesis: the safest authorization is derived from a
 transaction the user has already performed. Whatever that transaction did is
 what the delegate may do — **exactly that flow, and nothing else**. v0 applies
 this as a set of concrete rules, each of them tested
-([test/synthesizer.test.ts](https://github.com/kunal-drall/policywright/blob/main/test/synthesizer.test.ts),
-[test/simulate.test.ts](https://github.com/kunal-drall/policywright/blob/main/test/simulate.test.ts)).
+([test/synthesizer.test.ts](https://github.com/NectarLabsio/policywright/blob/main/test/synthesizer.test.ts),
+[test/simulate.test.ts](https://github.com/NectarLabsio/policywright/blob/main/test/simulate.test.ts)).
 
 ## Scope is exact
 
@@ -31,7 +31,7 @@ delegate caused to leave the account — not net flow. In the worked example, a
 claim brings in 1234.5 BLND and a swap sends 1234.5 BLND out: net is ~zero, but
 the delegate still moved 1234.5 BLND out, so BLND is capped at the gross amount
 (×1.1 headroom by default). This case is pinned by a dedicated regression test
-([`caps on GROSS out even when in/out net to zero (gross-vs-net regression)`](https://github.com/kunal-drall/policywright/blob/main/test/synthesizer.test.ts)).
+([`caps on GROSS out even when in/out net to zero (gross-vs-net regression)`](https://github.com/NectarLabsio/policywright/blob/main/test/synthesizer.test.ts)).
 
 ## Inflow-only assets get no cap
 
@@ -49,7 +49,7 @@ delegation cannot run forever or run unboundedly often.
 
 A least-privilege claim is only credible if the adjacent cases actually fail.
 The simulator
-([src/simulate.ts](https://github.com/kunal-drall/policywright/blob/main/src/simulate.ts))
+([src/simulate.ts](https://github.com/NectarLabsio/policywright/blob/main/src/simulate.ts))
 derives a standard scenario set from every spec and evaluates it before
 anything would be installed:
 
@@ -64,17 +64,17 @@ anything would be installed:
 
 `npm run demo` asserts the fixture scenarios. Live dual-mode reports (including
 BLND→XLM flag vs deny):
-[args-off](https://github.com/kunal-drall/policywright/blob/main/examples/live/simulation-report-args-off.md)
+[args-off](https://github.com/NectarLabsio/policywright/blob/main/examples/live/simulation-report-args-off.md)
 /
-[args-on](https://github.com/kunal-drall/policywright/blob/main/examples/live/simulation-report-args-on.md)
-— see [Dry-run & argument scope](/guides/argument-scope/).
+[args-on](https://github.com/NectarLabsio/policywright/blob/main/examples/live/simulation-report-args-on.md)
+— see [Dry-run & argument scope](/policywright/guides/argument-scope/).
 
 ## Honest edges
 
 Where v0 does not constrain something, it says so rather than implying
 coverage: an unobserved swap route under the default config is **flagged**
 explicitly — surfaced as a gap, not silently permitted
-([src/simulate.ts](https://github.com/kunal-drall/policywright/blob/main/src/simulate.ts)).
+([src/simulate.ts](https://github.com/NectarLabsio/policywright/blob/main/src/simulate.ts)).
 Unresolvable token metadata is labelled `resolved: false` — never a silent
 guess
-([src/sources/rpc.ts](https://github.com/kunal-drall/policywright/blob/main/src/sources/rpc.ts)).
+([src/sources/rpc.ts](https://github.com/NectarLabsio/policywright/blob/main/src/sources/rpc.ts)).

@@ -8,15 +8,15 @@ import UnauditedBanner from '../../../components/UnauditedBanner.astro';
 
 <StatusBadge
   status="shipped"
-  proofHref="https://github.com/kunal-drall/policywright/blob/main/skills/policywright/SKILL.md"
+  proofHref="https://github.com/NectarLabsio/policywright/blob/main/skills/policywright/SKILL.md"
   proofLabel="SKILL.md"
 />
 
 The packaged skill lives at
-[`skills/policywright/SKILL.md`](https://github.com/kunal-drall/policywright/blob/main/skills/policywright/SKILL.md)
+[`skills/policywright/SKILL.md`](https://github.com/NectarLabsio/policywright/blob/main/skills/policywright/SKILL.md)
 (mirrored under `.claude/skills/policywright/` for Claude Code). Frontmatter
 matches the current Agent Skills format (`name` + `description`) —
-[FACTS.md Gate 5.2](https://github.com/kunal-drall/policywright/blob/main/docs/FACTS.md).
+[FACTS.md Gate 5.2](https://github.com/NectarLabsio/policywright/blob/main/docs/FACTS.md).
 
 <UnauditedBanner />
 
@@ -28,14 +28,14 @@ matches the current Agent Skills format (`name` + `description`) —
 | Claude Code (personal) | `~/.claude/skills/policywright/` |
 | Repo canonical | `skills/policywright/SKILL.md` |
 
-Register the [MCP server](/reference/mcp-tools/) first so the skill can call
+Register the [MCP server](/policywright/reference/mcp-tools/) first so the skill can call
 tools. Demo script with expected tool calls per turn:
-[docs/skill-demo-script.md](https://github.com/kunal-drall/policywright/blob/main/docs/skill-demo-script.md).
+[docs/skill-demo-script.md](https://github.com/NectarLabsio/policywright/blob/main/docs/skill-demo-script.md).
 
 ## Guardrails (non-negotiable)
 
 1. **Never install or deploy via the agent.** No MCP install tool — direct
-   humans to the [CLI / Freighter step](/guides/smart-account-install/).
+   humans to the [CLI / Freighter step](/policywright/guides/smart-account-install/).
 2. **Always `simulate` before concluding** a policy is safe.
 3. **Always show the UNAUDITED banner** from synthesize output / generated Rust.
 4. **Never invent** hashes, amounts, addresses, or explorer results.

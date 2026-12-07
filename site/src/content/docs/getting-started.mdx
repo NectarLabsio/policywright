@@ -8,24 +8,24 @@ import UnauditedBanner from '../../components/UnauditedBanner.astro';
 
 <StatusBadge
   status="shipped"
-  proofHref="https://github.com/kunal-drall/policywright/blob/main/src/demo.ts"
+  proofHref="https://github.com/NectarLabsio/policywright/blob/main/src/demo.ts"
   proofLabel="src/demo.ts"
 />
 
 Everything on this page runs today against
-[the repository](https://github.com/kunal-drall/policywright). The offline demo
+[the repository](https://github.com/NectarLabsio/policywright). The offline demo
 needs no network; live `record` and testnet install are opt-in.
 
 ## Prerequisites
 
 - Node.js ≥ 22 (declared in
-  [package.json `engines`](https://github.com/kunal-drall/policywright/blob/main/package.json))
+  [package.json `engines`](https://github.com/NectarLabsio/policywright/blob/main/package.json))
 - npm
 
 ## Install
 
 ```bash
-git clone https://github.com/kunal-drall/policywright.git
+git clone https://github.com/NectarLabsio/policywright.git
 cd policywright
 npm ci
 ```
@@ -37,13 +37,13 @@ npm run demo
 ```
 
 Records the committed fixture, synthesizes, emits to `out/`, and asserts dry-run
-scenarios ([src/demo.ts](https://github.com/kunal-drall/policywright/blob/main/src/demo.ts)).
+scenarios ([src/demo.ts](https://github.com/NectarLabsio/policywright/blob/main/src/demo.ts)).
 Committed artefacts:
-[examples/](https://github.com/kunal-drall/policywright/tree/main/examples).
+[examples/](https://github.com/NectarLabsio/policywright/tree/main/examples).
 
 Live (real testnet) artefacts:
-[examples/live/](https://github.com/kunal-drall/policywright/tree/main/examples/live)
-— see [Agent yield operations](/use-cases/agent-yield-operations/).
+[examples/live/](https://github.com/NectarLabsio/policywright/tree/main/examples/live)
+— see [Agent yield operations](/policywright/use-cases/agent-yield-operations/).
 
 ## Synthesize and simulate
 
@@ -55,7 +55,7 @@ npm run cli -- synth --input examples/live/recorded-claim-swap.json
 ```
 
 With `--constrain-arguments`, an unobserved swap route is **denied** instead of
-flagged — [argument scope](/guides/argument-scope/).
+flagged — [argument scope](/policywright/guides/argument-scope/).
 
 ## Record a live transaction
 
@@ -65,7 +65,7 @@ npm run record -- <txHash> [--network testnet|mainnet|futurenet] [--rpc-url <url
 
 `--network` selects the RPC endpoint for **recording** only (default
 `testnet`). Deploy/install remain **testnet-only** —
-[Smart-account install](/guides/smart-account-install/).
+[Smart-account install](/policywright/guides/smart-account-install/).
 
 ## Agent tools
 
@@ -73,13 +73,13 @@ npm run record -- <txHash> [--network testnet|mainnet|futurenet] [--rpc-url <url
 npm run mcp   # stdio — four tools; no install
 ```
 
-See [MCP tools](/reference/mcp-tools/) and [Claude skill](/reference/claude-skill/).
+See [MCP tools](/policywright/reference/mcp-tools/) and [Claude skill](/policywright/reference/claude-skill/).
 
 ## The generated Rust policy
 
 Every generated Rust file is stamped illustrative / unaudited — the same source
 as
-[contracts/frequency-limit-policy](https://github.com/kunal-drall/policywright/tree/main/contracts/frequency-limit-policy).
+[contracts/frequency-limit-policy](https://github.com/NectarLabsio/policywright/tree/main/contracts/frequency-limit-policy).
 
 ```rust title="out/FrequencyLimitPolicy.rs (generated — header excerpt)"
 // =============================================================================

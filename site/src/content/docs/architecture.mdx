@@ -9,15 +9,15 @@ import UnauditedBanner from '../../components/UnauditedBanner.astro';
 
 <StatusBadge
   status="shipped"
-  proofHref="https://github.com/kunal-drall/policywright/blob/main/docs/architecture.md"
+  proofHref="https://github.com/NectarLabsio/policywright/blob/main/docs/architecture.md"
   proofLabel="docs/architecture.md"
 />
 
 policywright is a single-direction pipeline over the types in
-[`src/types.ts`](https://github.com/kunal-drall/policywright/blob/main/src/types.ts),
+[`src/types.ts`](https://github.com/NectarLabsio/policywright/blob/main/src/types.ts),
 plus a shipped agent layer (stdio MCP + Claude skill) and a separate
 human-signed testnet install path. Full prose:
-[docs/architecture.md](https://github.com/kunal-drall/policywright/blob/main/docs/architecture.md).
+[docs/architecture.md](https://github.com/NectarLabsio/policywright/blob/main/docs/architecture.md).
 
 <Mermaid
   code={`flowchart TB
@@ -65,7 +65,7 @@ Produces a `RecordedTx`: hash/network, ordered `ScopedCall`s, and `AssetFlow`s.
 - **`recorded.ts`** — reload a saved recording.
 
 Typed failures: `BAD_INPUT` / `TX_NOT_FOUND` / `NETWORK` / `DECODE_FAILED`
-([src/sources/errors.ts](https://github.com/kunal-drall/policywright/blob/main/src/sources/errors.ts)).
+([src/sources/errors.ts](https://github.com/NectarLabsio/policywright/blob/main/src/sources/errors.ts)).
 
 ### 2. Synthesis (`src/synthesizer.ts`)
 
@@ -73,7 +73,7 @@ Exact `(contract, fn)` scope, gross-outflow spend caps, inflow-only assets get
 no cap, always-on frequency limit, config-gated argument scope. Compose stock
 OZ `spending_limit` when a direct transfer was authorized; generate
 `FrequencyLimitPolicy` only when no stock policy fits — see
-[compose-first](/concepts/compose-first/).
+[compose-first](/policywright/concepts/compose-first/).
 
 ### 3. Emission (`src/emitter.ts`, `src/rust-policy.ts`)
 
@@ -86,7 +86,7 @@ OZ `spending_limit` when a direct transfer was authorized; generate
 ### 4. Simulation (`src/simulate.ts`)
 
 Fixed-order checks: scope → lifetime → argument (enforced or advisory) →
-spend → frequency. See [Dry-run & argument scope](/guides/argument-scope/).
+spend → frequency. See [Dry-run & argument scope](/policywright/guides/argument-scope/).
 
 ### 5. Verify (`src/verify/`)
 
@@ -96,12 +96,12 @@ Structural diff of emitted context rules vs on-chain snapshot or live
 ### 6. Agent layer (shipped)
 
 stdio MCP with **exactly four tools** — no install tool —
-[MCP tools](/reference/mcp-tools/). Claude skill loads from
-`skills/policywright/` — [Claude skill](/reference/claude-skill/).
+[MCP tools](/policywright/reference/mcp-tools/). Claude skill loads from
+`skills/policywright/` — [Claude skill](/policywright/reference/claude-skill/).
 
 ### 7. Install (CLI only, testnet)
 
-[`docs/smart-account-install.md`](https://github.com/kunal-drall/policywright/blob/main/docs/smart-account-install.md):
+[`docs/smart-account-install.md`](https://github.com/NectarLabsio/policywright/blob/main/docs/smart-account-install.md):
 `account:create` → `install` → live `verify`. Signing hierarchy:
 
 1. **Preferred:** Freighter via `stellar-wallets-kit` `signAuthEntry`.

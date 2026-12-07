@@ -8,7 +8,7 @@ import UnauditedBanner from '../../../components/UnauditedBanner.astro';
 
 <StatusBadge
   status="shipped"
-  proofHref="https://github.com/kunal-drall/policywright/blob/main/docs/compose-vs-generate.md"
+  proofHref="https://github.com/NectarLabsio/policywright/blob/main/docs/compose-vs-generate.md"
   proofLabel="compose-vs-generate.md"
 />
 
@@ -23,7 +23,7 @@ default, not a v0 shortcut. The stock building block configured today is
 (see [Planned](#planned)).
 
 Full decision table, live artifacts, and harness proof:
-[docs/compose-vs-generate.md](https://github.com/kunal-drall/policywright/blob/main/docs/compose-vs-generate.md)
+[docs/compose-vs-generate.md](https://github.com/NectarLabsio/policywright/blob/main/docs/compose-vs-generate.md)
 (D2.4).
 
 ## Why compose-first is the default permanently
@@ -51,23 +51,23 @@ generation stays the fallback.
 
 - **Compose:** the live claim→swap recording emits installable stock
   `spending_limit` params on the native-XLM transfer rule
-  ([`examples/live/context-rule.json`](https://github.com/kunal-drall/policywright/blob/main/examples/live/context-rule.json)),
+  ([`examples/live/context-rule.json`](https://github.com/NectarLabsio/policywright/blob/main/examples/live/context-rule.json)),
   citing OZ `spending_limit.rs:88-94`. Caps the stock policy cannot express
   become DELTA notes — never rejectable install shapes.
 - **Generate:** call frequency has no stock counterpart, so it is emitted as
   `FrequencyLimitPolicy`
-  ([`contracts/frequency-limit-policy`](https://github.com/kunal-drall/policywright/blob/main/contracts/frequency-limit-policy)),
+  ([`contracts/frequency-limit-policy`](https://github.com/NectarLabsio/policywright/blob/main/contracts/frequency-limit-policy)),
   stamped `ILLUSTRATIVE / UNAUDITED — NOT DEPLOY-READY`, with storage segregated
   by `(smart_account, context_rule_id)`.
 - **Harness:** permit original / deny over-cap (composed) / deny
   repeat-within-window (generated) on the live sequence —
-  [`simulation-report-compose-and-generate.md`](https://github.com/kunal-drall/policywright/blob/main/examples/live/simulation-report-compose-and-generate.md).
+  [`simulation-report-compose-and-generate.md`](https://github.com/NectarLabsio/policywright/blob/main/examples/live/simulation-report-compose-and-generate.md).
 - **Boundary tests:**
-  [`test/compose-boundary.test.ts`](https://github.com/kunal-drall/policywright/blob/main/test/compose-boundary.test.ts).
+  [`test/compose-boundary.test.ts`](https://github.com/NectarLabsio/policywright/blob/main/test/compose-boundary.test.ts).
 
 ## Planned
 
 Composition of the stock threshold policies — `simple_threshold` and
 `weighted_threshold` — is planned for when multi-signer flows enter the
 synthesizer's scope; v0's worked example is a single-signer flow and does not
-exercise them. See the [Roadmap](/roadmap/).
+exercise them. See the [Roadmap](/policywright/roadmap/).
