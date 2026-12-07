@@ -405,8 +405,8 @@ export function renderReport(results: readonly SimulationResult[], meta?: Report
     if (meta.constrainArguments !== undefined) {
       lines.push(
         meta.constrainArguments
-          ? 'constrainArguments: **on** (argument constraints enforced — unobserved routes DENIED)'
-          : 'constrainArguments: **off** (default — unobserved routes FLAG / advisory only)',
+          ? 'constrainArguments: **on** (this dry run denies unobserved routes; no installed policy enforces them on-chain)'
+          : 'constrainArguments: **off** (default — unobserved routes FLAG; no installed policy enforces them on-chain)',
       );
     }
     lines.push('');

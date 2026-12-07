@@ -1,7 +1,7 @@
 # policywright dry-run report
 
 Source: `examples/sample-vault/recorded-deposit-withdraw.json`
-constrainArguments: **off** (default — unobserved routes FLAG / advisory only)
+constrainArguments: **off** (default — unobserved routes FLAG; no installed policy enforces them on-chain)
 
 | Scenario | Decision | Reason |
 | --- | --- | --- |

@@ -1,7 +1,7 @@
 # policywright dry-run report
 
 Source: `examples/live/recorded-claim-swap.json`
-constrainArguments: **on** (argument constraints enforced — unobserved routes DENIED)
+constrainArguments: **on** (this dry run denies unobserved routes; no installed policy enforces them on-chain)
 
 | Scenario | Decision | Reason |
 | --- | --- | --- |
