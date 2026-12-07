@@ -4,7 +4,7 @@
 //! `should_panic(expected = "Error(Contract, #NNNN)")` assertions).
 
 use frequency_limit_policy::{
-    FrequencyLimitParams, FrequencyLimitPolicy, FrequencyLimitPolicyClient,
+    FrequencyLimitParams, FrequencyLimitPolicy, FrequencyLimitPolicyClient, MAX_HISTORY_ENTRIES,
 };
 use soroban_sdk::{
     auth::{Context, ContractContext},
@@ -115,6 +115,17 @@ fn install_zero_max_calls_panics_invalid() {
     let rule = create_context_rule(&e, 1);
 
     client.install(&params(600, 0), &rule, &smart_account);
+}
+
+#[test]
+#[should_panic(expected = "Error(Contract, #3232)")]
+fn install_max_calls_above_history_cap_panics_invalid() {
+    let (e, contract_id) = setup();
+    let client = FrequencyLimitPolicyClient::new(&e, &contract_id);
+    let smart_account = Address::generate(&e);
+    let rule = create_context_rule(&e, 1);
+
+    client.install(&params(600, MAX_HISTORY_ENTRIES + 1), &rule, &smart_account);
 }
 
 // ################## ENFORCE: COUNT LIMIT ##################

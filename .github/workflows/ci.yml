@@ -29,8 +29,10 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Test
-        run: npm test
+      # Runs every test and enforces the coverage floors in vitest.config.ts
+      # (docs/COVERAGE-REPORT.md).
+      - name: Test (with coverage floors)
+        run: npm run test:coverage
 
       # The published entry points (CLI, MCP server) compile under the build
       # config, not only under tsx.
