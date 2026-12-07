@@ -1,0 +1,4 @@
+verify failed — 3 diff(s):
+  - contextRules[0](pw:swap).validUntilLedger: rule expired at ledger 5231400 (read at ledger 6129209) and no longer authorizes anything
+  - contextRules[1](pw:harvest).validUntilLedger: rule expired at ledger 5231427 (read at ledger 6129209) and no longer authorizes anything
+  - contextRules[2](pw:xfer:native).validUntilLedger: rule expired at ledger 5231427 (read at ledger 6129209) and no longer authorizes anything

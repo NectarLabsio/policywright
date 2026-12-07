@@ -9,6 +9,7 @@ import {
   runStellarCli,
   scrapeContractId,
 } from '../cli-env.js';
+import { fetchLatestLedger } from '../network.js';
 import { badInput, networkError } from '../sources/errors.js';
 import type { Network } from '../types.js';
 import {
@@ -170,7 +171,9 @@ function fetchSpendingParams(
 /**
  * Fetch an {@link OnChainSnapshot} for a smart account via RPC/stellar-cli.
  */
-export function fetchOnChainSnapshot(input: FetchOnChainSnapshotInput): Promise<OnChainSnapshot> {
+export async function fetchOnChainSnapshot(
+  input: FetchOnChainSnapshotInput,
+): Promise<OnChainSnapshot> {
   const network: Network = input.network ?? 'testnet';
   const cwd = input.cwd ?? process.cwd();
   let secret = input.sourceSecret;
@@ -184,6 +187,10 @@ export function fetchOnChainSnapshot(input: FetchOnChainSnapshotInput): Promise<
   if (!input.smartAccount.startsWith('C')) {
     throw badInput('--smart-account must be a C… address');
   }
+
+  // The ledger the rules are read at: expiry is judged against it, exactly as
+  // OZ does (a rule is skipped once valid_until < current ledger).
+  const ledger = await fetchLatestLedger(network, input.rpcUrl);
 
   const frequencyPolicyAddress = input.frequencyPolicyAddress ?? DEFAULT_FREQUENCY_POLICY;
   const spendingLimitPolicyAddress = input.spendingLimitPolicyAddress;
@@ -254,12 +261,12 @@ export function fetchOnChainSnapshot(input: FetchOnChainSnapshotInput): Promise<
     });
   }
 
-  return Promise.resolve({
+  return {
     schemaVersion: ON_CHAIN_SNAPSHOT_SCHEMA_VERSION,
     smartAccount: input.smartAccount,
     network,
-    ledger: null,
+    ledger,
     contextRules,
     source: 'rpc',
-  });
+  };
 }

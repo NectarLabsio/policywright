@@ -126,3 +126,32 @@ describe('verify/diff (on-chain vs emitted)', () => {
     expect(result.diffs.some((d) => /not found on-chain/.test(d.message))).toBe(true);
   });
 });
+
+describe('verify/diff — expiry (OZ skips a rule once valid_until < ledger)', () => {
+  const emitted = parseEmittedContextRule(loadJson(LIVE_CONTEXT_RULE));
+  const match = parseOnChainSnapshot(loadJson(MATCH_SNAPSHOT));
+
+  it('passes at the boundary: a rule is still valid at ledger == valid_until', () => {
+    // The match fixture reads at ledger 4336170, equal to every validUntilLedger.
+    expect(match.ledger).toBe(4336170);
+    expect(diffEmittedVsOnChain(emitted, match).ok).toBe(true);
+  });
+
+  it.each([false, true])(
+    'fails every matched rule one ledger past valid_until (ignoreValidUntil=%s)',
+    (ignoreValidUntil) => {
+      const later = parseOnChainSnapshot({ ...match, ledger: 4336171 });
+      const result = diffEmittedVsOnChain(emitted, later, { ignoreValidUntil });
+      expect(result.ok).toBe(false);
+      const expired = result.diffs.filter((d) => String(d.actual).startsWith('EXPIRED'));
+      expect(expired).toHaveLength(3);
+      expect(expired[0]?.message).toMatch(/no longer authorizes anything/);
+    },
+  );
+
+  it('cannot judge expiry without a snapshot ledger, and reports nothing for it', () => {
+    const unknown = parseOnChainSnapshot({ ...match, ledger: null });
+    const result = diffEmittedVsOnChain(emitted, unknown);
+    expect(result.diffs.filter((d) => String(d.actual).startsWith('EXPIRED'))).toEqual([]);
+  });
+});

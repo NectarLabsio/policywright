@@ -459,6 +459,23 @@ export function diffEmittedVsOnChain(
     if (act.name !== exp.name) {
       pushDiff(diffs, `${base}.name`, exp.name, act.name, `context-rule name mismatch`);
     }
+    // Expiry fails on every branch, including when exact validUntil equality is
+    // skipped: OZ skips a rule once valid_until < current ledger
+    // (stellar-accounts 0.7.2 storage.rs:281-282), so a lapsed rule authorizes
+    // nothing whatever the artifact says.
+    if (
+      snapshot.ledger !== null &&
+      act.validUntilLedger !== null &&
+      act.validUntilLedger < snapshot.ledger
+    ) {
+      pushDiff(
+        diffs,
+        `${base}.validUntilLedger`,
+        exp.validUntilLedger,
+        `EXPIRED (valid_until ${act.validUntilLedger} < ledger ${snapshot.ledger})`,
+        `rule expired at ledger ${act.validUntilLedger} (read at ledger ${snapshot.ledger}) and no longer authorizes anything`,
+      );
+    }
     if (!options.ignoreValidUntil && act.validUntilLedger !== exp.validUntilLedger) {
       pushDiff(
         diffs,
