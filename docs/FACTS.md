@@ -842,10 +842,177 @@ drop-in.
 
 ---
 
+## GATE 7 — Tranche 3 re-verification (2026-12-08)
+
+Everything below was re-checked on 2026-12-08 for Tranche 3. Each entry names
+the source it was read from that day.
+
+### 7.1 Versions — current release vs. this repository's pin, and the decision
+
+Verified by: `crates.io/api/v1/crates/<name>`, `npm view <pkg> version`,
+`gh api repos/<org>/<repo>/releases`, `https://nodejs.org/dist/index.json`.
+
+| Component                         | Pinned here                                                             | Current (released)                                                  | Decision                                                                                                                                                       |
+| --------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stellar-accounts` (OZ)           | 0.7.2 → **0.7.3**                                                       | 0.8.0 (2026-10-20); 0.7.3 (2026-10-20); 0.9.0-rc.1                  | **Upgraded to 0.7.3** (security release, §7.2). 0.8.0 **held**: breaking signed-digest change; adopt only if the mainnet path requires it (§7.7).              |
+| `soroban-sdk`                     | 26.1.0                                                                  | 30.0.0 (2026-11-24)                                                 | **Pinned**: 0.7.3 requires 26.1.0 exactly; moves with the OZ line.                                                                                             |
+| stellar-cli (build/deploy)        | 27.1.0                                                                  | v30.0.1 (2026-11-03); local machine has 30.0.1                      | **Pinned** for builds: contract meta embeds `cliver`, so the reproducible hash depends on it. 30.x may be used for read-only calls.                            |
+| `@stellar/stellar-sdk`            | 15.1.0                                                                  | 17.5.0 (2026-12-02)                                                 | **Pinned** for T3; known decode gap on current testnet XDR (`SorobanCredentialsType` member 2) is avoided by raw JSON-RPC (`src/network.ts`). Revisit post-T3. |
+| `@modelcontextprotocol/sdk`       | ^1.30.0 (lock 1.30.0)                                                   | 1.32.2 (2026-10-23)                                                 | **Pinned**: 1.30.0 already speaks protocol `2025-11-25`, identical to 1.32.2 (`LATEST_PROTOCOL_VERSION` in both `dist/esm/types.js`).                          |
+| `@creit.tech/stellar-wallets-kit` | not a dependency (wallet page uses `@stellar/freighter-api` via esm.sh) | 2.8.0 (2026-10-28)                                                  | Recorded only.                                                                                                                                                 |
+| `@stellar/freighter-api`          | 3.0.0 (esm.sh, wallet page)                                             | 6.0.1                                                               | Wallet page drift is a code-review RISK (no integrity pin).                                                                                                    |
+| Node.js                           | `engines >=22`, CI 22                                                   | LTS lines 22 (Jod), 24 (Krypton), 26 (Lithium, v26.14.0 2026-11-30) | **Keep >=22** (still LTS); CI may add 24/26 in the test matrix.                                                                                                |
+
+### 7.2 `stellar-accounts` 0.7.3 — security release, and what the upgrade changed
+
+- **Advisory.** OZ release v0.7.3 fixes
+  [GHSA-jpg9-m7w4-c7wc](https://github.com/OpenZeppelin/stellar-contracts/security/advisories/GHSA-jpg9-m7w4-c7wc):
+  before 0.7.3 a `Signer::Delegated` signer could authorize a smart account
+  without any signature when the delegated address was the contract requesting
+  authorization, or when delegation looped back to the account. New errors
+  `DelegatedSignerIsContextContract` (#3017) and `SelfDelegatedSigner` (#3018).
+  OZ: "All users of `stellar-accounts` < 0.7.3 should upgrade and redeploy."
+  Source: `gh api repos/OpenZeppelin/stellar-contracts/releases/tags/v0.7.3`.
+- **Exposure here.** Our install model uses `Delegated(G…)` signers — a G-address
+  is neither a context contract nor the account, so neither vulnerable shape is
+  used. The testnet smart account `CAXBVHXP…ERXT` was nonetheless built on 0.7.2
+  and its rules have expired (§7.9); new accounts are built on 0.7.3.
+- **Scope of the change.** Crate tarballs from `static.crates.io` (sha256
+  0.7.2 `e3fd796d…b67d`, 0.7.3 `c37d5054…140e`, both equal to `Cargo.lock`):
+  only `src/smart_account/{mod,storage}.rs` (+ tests) differ; `src/policies/`
+  is byte-identical, so the `Policy` trait and `spending_limit` citations made
+  against v0.7.2 (e.g. `spending_limit.rs:88-94`) hold unchanged for 0.7.3.
+  Both require `soroban-sdk` 26.1.0.
+- **Wasm hash moved.** The generated FrequencyLimitPolicy links shared
+  smart-account types, so its reproducible wasm changed from `42227f2b…6eed`
+  (0.7.2) to **`45c946eb29982fabb80b8f7e76a273f6ac8ce8edd1421e7bd295b0a5db7d6b7f`**
+  (0.7.3), with stellar-cli 27.1.0 (macOS arm64, two clean builds identical).
+  Redeployed to testnet on 2026-12-07T19:18Z (UTC):
+  **`CAHJ2VL7WXH7LPX6YM7KFZ7TPLJQUNDXROHZIBQXQBEFSYOU6KNP6FTH`**, upload tx
+  `ae4e7d59…e132`, deploy tx `4b3306d4…efe6`, on-chain wasm sha256 = local
+  (`scripts/deploy-testnet.sh` fetch-back check). It is the new default
+  `DEFAULT_FREQUENCY_POLICY`; the 0.7.2 instance `CDSVPSTS…2ZPP` (§5) stays the
+  historical Tranche 1 deployment.
+- **Expiry boundary (re-read in 0.7.2 and unchanged in 0.7.3):** a rule is
+  skipped once `valid_until < e.ledger().sequence()` (`storage.rs:281-282`);
+  rule ids are allocated from a monotonic `NextId` separate from the active
+  `Count` (`storage.rs:33-35`, `212-213`).
+
+### 7.3 Agent Skills packaging (current format)
+
+Sources: <https://agentskills.io/specification>,
+<https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview>
+(302 from docs.claude.com), <https://code.claude.com/docs/en/skills>.
+
+- Spec frontmatter: `name` (required; 1–64 chars, lowercase a-z/0-9/hyphens,
+  no leading/trailing/consecutive hyphens, **must match the parent directory
+  name**), `description` (required; 1–1024 chars), optional `license`,
+  `compatibility` (≤500), `metadata` (string→string map), `allowed-tools`
+  (experimental). Platform adds: no XML tags; `name` may not contain
+  `anthropic` or `claude`.
+- **No top-level `version` field**: the spec's example carries it as
+  `metadata: { version: "1.0" }`. Packaging for claude.ai / the Skills API
+  rejects any key outside the six spec fields.
+- Layout: `SKILL.md` + optional `scripts/`, `references/`, `assets/`; keep
+  `SKILL.md` under 500 lines. Validator: `skills-ref validate <dir>`.
+- Claude Code locations: project `.claude/skills/<name>/`, personal
+  `~/.claude/skills/<name>/`, or a plugin's `skills/<name>/`. No npm/npx
+  distribution path is described on any of the three pages.
+
+### 7.4 Mainnet RPC endpoints and retention
+
+Source: <https://developers.stellar.org/docs/data/apis/rpc/providers>,
+<https://developers.stellar.org/docs/data/apis/rpc/admin-guide/configuring>.
+
+- SDF lists **no SDF-operated mainnet RPC** (only Futurenet and Testnet).
+- "Publicly Accessible APIs" for Mainnet include
+  `https://mainnet.sorobanrpc.com` (operator listed only as "sorobanrpc.com"),
+  `https://soroban-rpc.mainnet.stellar.gateway.fm`,
+  `https://stellar-soroban-public.nodies.app`,
+  `https://stellar.api.onfinality.io/public`, `https://rpc.lightsail.network/`
+  (+ full archive `https://archive-rpc.lightsail.network/`), and Ankr archive
+  `https://rpc.ankr.com/stellar_soroban`. Free/no-key status and rate limits:
+  not stated.
+- `mainnet.sorobanrpc.com` (our default in `src/network.ts`) answered
+  `contract fetch` for five mainnet contracts on 2026-12-08 (§7.6).
+- Default `HISTORY_RETENTION_WINDOW = 120960` ledgers (~7 days), per node.
+
+### 7.5 Circle USDC on Stellar
+
+Source: <https://developers.circle.com/stablecoins/usdc-contract-addresses>
+(read 2026-12-08). Given as `CODE-ISSUER`:
+
+- **Mainnet:** `USDC-GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN`
+- Testnet: `USDC-GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5`
+- Circle lists no Soroban `C…` address for Stellar USDC; the SAC address is
+  derived from the asset and must be computed, not copied from elsewhere.
+
+### 7.6 OpenZeppelin contracts on mainnet — what exists
+
+Sources: <https://stellar.rgstry.xyz/contracts>, `/wasms`; OZ docs
+(`docs.openzeppelin.com/stellar-contracts/accounts/{smart-account,policies,signers-and-verifiers}`);
+`packages/accounts/README.md`; on-chain `stellar contract fetch
+--rpc-url https://mainnet.sorobanrpc.com` + `stellar contract info meta`.
+
+- **OpenZeppelin publishes no deployed addresses and no release wasm** (no
+  assets on releases v0.7.3 / v0.8.0; docs and README name no contract IDs).
+  The README tells users to "Use pre-deployed, audited policy contracts … that
+  are trusted by the ecosystem" without naming any.
+- The Stellar Registry lists, under the publisher **`unverified/`** (not
+  OpenZeppelin), contracts that **exist on mainnet** (fetched 2026-12-08):
+
+| Registry name                              | Contract                                                   | On-chain wasm sha256                                      | Meta                                         |
+| ------------------------------------------ | ---------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------- |
+| `unverified/sak-spending-limit-policy`     | `CBCGTERZ6W2M6SMKVKQDTNKWFQXEPXEQO6ZCEKNZHT3QMA4X7Z2IYUS4` | `e41b563c…219a`                                           | rustc 1.91.1, soroban-sdk 26.1.0, cli 27.0.0 |
+| `unverified/sak-threshold-policy`          | `CCEJBH26V7REDWKKAV5TYF3M7NF2OZBELBK2DZTVX3BRNEPVCOAZXJUF` | `cb6c0bd9…e592`                                           |                                              |
+| `unverified/sak-weighted-threshold-policy` | `CDY6CPMPVGQ6GI5UG4BK2HHTQF5ASFYTV23CLFUZJB43DSKZVD5HN4UT` | `7565d0a5…5b74`                                           |                                              |
+| `unverified/sak-ed25519-verifier`          | `CBOOZV2BK5OETGL4Q4KGEBESPRLJFN7DOFWDT7OZGLD7EQEZUVOWUEMC` | `60e8798d…b477` (= registry `oz/ed25519-verifier@0.1.0`)  | rustc 1.91.1, soroban-sdk 26.1.0, cli 27.0.0 |
+| `unverified/sak-webauthn-verifier`         | `CB7HENHJ7NF34I5FFXQK7D5I3WWQRGB5O5XO77D3NXMT7LM7LOKRQ5YR` | `e63a030d…2b76` (= registry `oz/webauthn-verifier@0.1.0`) |                                              |
+
+- The spending-limit contract's interface matches OZ's `spending_limit`
+  module (`install`/`enforce`/`uninstall`/`set_spending_limit`/
+  `get_spending_limit_data`, `SpendingEntry`), so it is very likely OZ's
+  example policy built on the 0.7.x line — **deployed by an unidentified
+  party**, with no stated audit and no way yet to tie its hash to an OZ build.
+
+> **D3.4 BLOCKER: no OZ-deployed policy contract on mainnet** (2026-12-08).
+> OpenZeppelin has not deployed (or does not publish) any stock policy contract
+> on mainnet. Third-party deployments of what appears to be OZ example code
+> exist (table above) but are not OZ-deployed and are unverified. Per the
+> Tranche 3 rules nothing is deployed in their place; the human choice is
+> presented in Phase 8 (`docs/mainnet-demo.md`).
+
+### 7.7 External-clock register (Tranche 3)
+
+Each PENDING item is a standing blocker until resolved here with a date.
+
+| #   | Item                                                                                                                 | Status (2026-12-08)                                                                                                                                            |
+| --- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | SCF answer on the 7 Dec amendment (D3.4 composed-policy reading; D3.5 threat model + coverage instead of Audit Bank) | **PENDING** — proposed 2026-12-07                                                                                                                              |
+| 2   | OpenZeppelin GitHub Discussion (review channel + upstream frequency-limit proposal) — URL and status                 | **PENDING** — not yet posted (text prepared in Phase 6)                                                                                                        |
+| 3   | npm publish auth (2FA) for `policywright`                                                                            | **PENDING** — human step                                                                                                                                       |
+| 4   | `nectar-labs-web` rewrite serving `nectarlabs.io/policywright/`                                                      | **PENDING** — other repo, human step                                                                                                                           |
+| 5   | GitHub Actions on `NectarLabsio/policywright`                                                                        | **BLOCKED (external)** — githubstatus.com reported Actions `major_outage`; runs on `4f77fbf` hit `startup_failure` / stayed queued. Re-dispatch when resolved. |
+| 6   | Mainnet D3.4 path                                                                                                    | **BLOCKED** — §7.6 blocker; also waits on #1                                                                                                                   |
+
+### 7.8 Mainnet cost of the planned D3.4 flow
+
+**PENDING measurement** (to be filled from current network settings before
+Phase 8 presents the choice; not estimated from memory).
+
+### 7.9 Testnet state carried into Tranche 3
+
+- D2.5 smart account `CAXBVHXP…ERXT`: all three rules expired at ledgers
+  5231400–5231427; chain at 6129209 on 2026-12-08
+  (`examples/live/2026-12-08/`). Its "live verify green" no longer holds.
+
+---
+
 ## Changelog
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-08 | Gate 7 added (Tranche 3 re-verification): version table and decisions; `stellar-accounts` upgraded 0.7.2→0.7.3 for GHSA-jpg9-m7w4-c7wc (policies/ byte-identical; FrequencyLimitPolicy wasm now `45c946eb…`, redeployed to testnet as `CAHJ2VL7…6FTH`); Agent Skills format; mainnet RPC list and retention; Circle USDC issuer pinned; OZ mainnet deployments surveyed → **D3.4 BLOCKER** (no OZ-deployed policy); external-clock register; expired D2.5 rules.                                                                                                                                                                                                                                                     |
 | 2026-09-16 | D2.5: oz-smart-account + spending-limit-policy crates; CLI `account:create` / `install` / live `verify --smart-account`; testnet smart account `CAXBVHXP…` with three installed generated rules (FrequencyLimitPolicy ×2 + spending_limit wrapper); Delegated AuthPayload local-signer path documented.                                                                                                                                                                                                                                                                                                                                                                                                              |
 | 2026-09-16 | Gate 5 added (MCP SDK 1.30.0 + Claude Desktop/Code stdio registration; Agent Skills format moved to platform.claude.com/agentskills.io; stellar-wallets-kit 2.6.0 Freighter `signAuthEntry` supported; OZ v0.7.2 create/add_context_rule/add_policy re-check; RPC retention expiry for T1 tx hashes; policy contract still live; stellar-cli latest is v28.0.0 while repo pin stays 27.1.0). Phase 0 audit: [t2-state-audit.md](t2-state-audit.md), [RECONCILIATION-T2.md](RECONCILIATION-T2.md).                                                                                                                                                                                                                    |
 | 2026-08-03 | File created (toolchain, OZ trait/ContextRule/limits/stock policies, fixture audit). Restructured same day around the four pre-flight gates; added stellar-cli 26.0.0→27.1.0 upgrade, `--verifiable` finding, `wasm32v1-none`, live-chain captures (protocol 27 event shapes, fee-bump, Blend claim, Soroswap swap), swap-venue verification (Comet + Soroswap with on-chain liquidity), and version pins.                                                                                                                                                                                                                                                                                                           |

@@ -9,10 +9,12 @@ repository = "https://github.com/kunal-drall/policywright"
 version = "0.1.0"
 
 [workspace.dependencies]
-# Pinned exactly per docs/FACTS.md §1.1: OpenZeppelin stellar-contracts v0.7.2
-# pins soroban-sdk 26.1.0; compiling against OZ v0.7.2 means using 26.1.0.
+# Pinned exactly per docs/FACTS.md §1.1 and GATE 7 (§7.2): OpenZeppelin stellar-contracts
+# v0.7.3, the GHSA-jpg9-m7w4-c7wc security release. It keeps soroban-sdk 26.1.0
+# and a byte-identical policies/ module (Policy trait, spending_limit) to v0.7.2.
+# v0.8.0 is deliberately not adopted: it changes the signed auth digest (GATE 7, §7.1).
 soroban-sdk = "=26.1.0"
-stellar-accounts = "=0.7.2"
+stellar-accounts = "=0.7.3"
 
 # Mirrors the OZ stellar-contracts v0.7.2 workspace release profile.
 [profile.release]

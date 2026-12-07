@@ -742,3 +742,13 @@ Also see [demo-addresses.md](./demo-addresses.md) for the live C-address list.
 | Live verify              | green — 3 CallContract rules                                                                                                              |
 | Signing                  | local-signer fallback (OZ Delegated AuthPayload); Freighter preferred when available                                                      |
 | Source                   | `examples/live/context-rule.json` emitter output unmodified (ScVal wire encoding only)                                                    |
+
+### 2026-12-07T19:18:17Z — frequency-limit-policy
+
+| Item                                          | Value                                                                                                                                                                             |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contract ID                                   | [`CAHJ2VL7WXH7LPX6YM7KFZ7TPLJQUNDXROHZIBQXQBEFSYOU6KNP6FTH`](https://stellar.expert/explorer/testnet/contract/CAHJ2VL7WXH7LPX6YM7KFZ7TPLJQUNDXROHZIBQXQBEFSYOU6KNP6FTH)           |
+| Wasm hash (= local sha256, = on-chain sha256) | `45c946eb29982fabb80b8f7e76a273f6ac8ce8edd1421e7bd295b0a5db7d6b7f`                                                                                                                |
+| Upload tx                                     | [`ae4e7d590e35359e090adbb30e1a05bc9c75baca1f2c72fe015c7b4f0dc0e132`](https://stellar.expert/explorer/testnet/tx/ae4e7d590e35359e090adbb30e1a05bc9c75baca1f2c72fe015c7b4f0dc0e132) |
+| Deploy tx                                     | [`4b3306d4995a0ae9a419036209cc1372a97e7d357fc5a39d678c2c411feaefe6`](https://stellar.expert/explorer/testnet/tx/4b3306d4995a0ae9a419036209cc1372a97e7d357fc5a39d678c2c411feaefe6) |
+| Deployer                                      | `GATUKCIMLZTQHNW3IFRNJWJZ5YDT5S2VFSTYMW3EXCKNPYVAYQCKKS3W`                                                                                                                        |
