@@ -446,6 +446,26 @@ describe('error taxonomy', () => {
     }
   });
 
+  it('warns when the subject appears but took part in no movement, naming who did', async () => {
+    // The router is called by the swap but never sends or receives a token
+    // itself (transfers run user ↔ pair), so it passes the involvement check
+    // yet yields empty flows — an uncapped authorization unless flagged.
+    const decoded = decodeTx(decodedTxInputFromCapture(loadCapture(SWAP_HASH)));
+    const recorded = await assembleRecording([decoded], {
+      network: 'testnet',
+      source: 'rpc',
+      subject: ROUTER,
+      resolveToken: stubResolver,
+    });
+
+    expect(recorded.flows).toEqual([]);
+    const warning = recorded.warnings.find((w) => w.includes('took part in none of'));
+    expect(warning).toBeDefined();
+    expect(warning).toMatch(/NO spend cap can be derived/);
+    expect(warning).toContain(PAIR);
+    expect(warning).toMatch(/re-record with --account set to it/);
+  });
+
   it('BAD_INPUT: capture with a non-SUCCESS status', () => {
     try {
       decodedTxInputFromCapture({ response: { result: { status: 'NOT_FOUND' } } });

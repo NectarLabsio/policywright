@@ -445,6 +445,28 @@ export async function assembleRecording(
     }
   }
 
+  // A subject that appears in the sequence (as a call target, argument or auth
+  // party) but moved nothing is the likeliest way to get a plausible-looking
+  // but UNCAPPED authorization: synthesis derives spend caps from observed
+  // outflow, so zero flows means no cap at all. Say so here, where the mistake
+  // is still cheap to fix. (A subject absent from the sequence entirely is
+  // refused below.)
+  if (subject !== null && totals.size === 0) {
+    const movers = [
+      ...new Set(
+        ordered.flatMap((tx) =>
+          tx.movements.flatMap((m) => [m.from, m.to].filter((a): a is string => a !== null)),
+        ),
+      ),
+    ];
+    warnings.push(
+      movers.length === 0
+        ? `no token movements were decoded in this sequence, so no asset flowed for ${subject} and NO spend cap can be derived; the synthesized authorization will limit call frequency only, not value`
+        : `${subject} took part in none of the decoded token movements, so flows are empty and NO spend cap can be derived; ` +
+            `the addresses that did move value are ${movers.join(', ')} — if one of those is the economic actor, re-record with --account set to it`,
+    );
+  }
+
   // Resolve each distinct token once.
   const tokenIds = [...new Set([...totals.values()].map((t) => t.tokenContractId))];
   const tokens = new Map<string, TokenRef>();
