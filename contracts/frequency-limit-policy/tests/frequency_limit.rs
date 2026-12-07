@@ -59,6 +59,12 @@ fn no_signers(e: &Env) -> Vec<Signer> {
     Vec::new(e)
 }
 
+/// One authenticated rule signer, as the smart account passes to `enforce`
+/// when a rule signer signed the call.
+fn one_signer(e: &Env) -> Vec<Signer> {
+    vec![e, Signer::Delegated(Address::generate(e))]
+}
+
 fn params(window_secs: u64, max_calls: u32) -> FrequencyLimitParams {
     FrequencyLimitParams {
         window_secs,
@@ -139,7 +145,7 @@ fn enforce_permits_up_to_max_calls() {
 
     client.install(&params(600, 3), &rule, &smart_account);
     for _ in 0..3 {
-        client.enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account);
+        client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
     }
 
     let data = client.get_frequency_limit_data(&rule.id, &smart_account);
@@ -156,7 +162,7 @@ fn enforce_over_max_calls_panics() {
 
     client.install(&params(600, 3), &rule, &smart_account);
     for _ in 0..4 {
-        client.enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account);
+        client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
     }
 }
 
@@ -168,7 +174,37 @@ fn enforce_without_install_panics_not_installed() {
     let smart_account = Address::generate(&e);
     let rule = create_context_rule(&e, 1);
 
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
+}
+
+/// The smart account matches a rule that has policies even when none of its
+/// signers authenticated, so the policy itself must refuse that call.
+#[test]
+#[should_panic(expected = "Error(Contract, #3234)")]
+fn enforce_with_no_authenticated_signer_panics() {
+    let (e, contract_id) = setup();
+    let client = FrequencyLimitPolicyClient::new(&e, &contract_id);
+    let smart_account = Address::generate(&e);
+    let rule = create_context_rule(&e, 1);
+
+    client.install(&params(600, 3), &rule, &smart_account);
     client.enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account);
+}
+
+#[test]
+fn refused_unsigned_call_records_nothing() {
+    let (e, contract_id) = setup();
+    let client = FrequencyLimitPolicyClient::new(&e, &contract_id);
+    let smart_account = Address::generate(&e);
+    let rule = create_context_rule(&e, 1);
+
+    client.install(&params(600, 1), &rule, &smart_account);
+    assert!(client
+        .try_enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account)
+        .is_err());
+    let data = client.get_frequency_limit_data(&rule.id, &smart_account);
+    assert_eq!(data.call_history.len(), 0);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
 }
 
 // ################## ENFORCE: WINDOW ROLLOVER ##################
@@ -181,12 +217,12 @@ fn enforce_permits_again_once_window_rolls_over() {
     let rule = create_context_rule(&e, 1);
 
     client.install(&params(600, 1), &rule, &smart_account);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
 
     // Exactly one window later the T0 entry is evicted (exclusive window
     // start: entries at or before now - window_secs leave the window).
     set_time(&e, T0 + 600);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
 
     let data = client.get_frequency_limit_data(&rule.id, &smart_account);
     assert_eq!(data.call_history.len(), 1);
@@ -202,11 +238,11 @@ fn enforce_inside_window_still_panics() {
     let rule = create_context_rule(&e, 1);
 
     client.install(&params(600, 1), &rule, &smart_account);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
 
     // One second before the window rolls over, the T0 entry still counts.
     set_time(&e, T0 + 599);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
 }
 
 #[test]
@@ -217,13 +253,13 @@ fn enforce_evicts_only_expired_entries() {
     let rule = create_context_rule(&e, 1);
 
     client.install(&params(600, 2), &rule, &smart_account);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
     set_time(&e, T0 + 300);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
 
     // T0 has left the window; T0+300 is still inside it.
     set_time(&e, T0 + 700);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
 
     let data = client.get_frequency_limit_data(&rule.id, &smart_account);
     assert_eq!(data.call_history, vec![&e, T0 + 300, T0 + 700]);
@@ -243,8 +279,8 @@ fn state_is_isolated_per_smart_account() {
     client.install(&params(600, 1), &rule, &account_b);
 
     // Exhaust A's limit; B must be unaffected.
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &account_a);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &account_b);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &account_a);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &account_b);
 
     assert_eq!(
         client
@@ -274,9 +310,9 @@ fn exhausted_account_still_denied_while_other_account_passes() {
     client.install(&params(600, 1), &rule, &account_a);
     client.install(&params(600, 1), &rule, &account_b);
 
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &account_a);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &account_b);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &account_a);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &account_a);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &account_b);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &account_a);
 }
 
 #[test]
@@ -291,8 +327,8 @@ fn state_is_isolated_per_context_rule() {
     client.install(&params(600, 1), &rule_2, &smart_account);
 
     // Exhaust rule 1's limit; rule 2 must be unaffected.
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule_1, &smart_account);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule_2, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule_1, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule_2, &smart_account);
 
     assert_eq!(
         client
@@ -322,9 +358,9 @@ fn exhausted_rule_still_denied_while_other_rule_passes() {
     client.install(&params(600, 1), &rule_1, &smart_account);
     client.install(&params(600, 1), &rule_2, &smart_account);
 
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule_1, &smart_account);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule_2, &smart_account);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule_1, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule_1, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule_2, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule_1, &smart_account);
 }
 
 // ################## UNINSTALL ##################
@@ -337,7 +373,7 @@ fn uninstall_removes_state() {
     let rule = create_context_rule(&e, 1);
 
     client.install(&params(600, 1), &rule, &smart_account);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
     // Not should_panic: uninstall itself must succeed; only the read after it
     // may fail — this keeps the panic attributable.
     client.uninstall(&rule, &smart_account);
@@ -366,12 +402,12 @@ fn reinstall_after_uninstall_starts_fresh() {
     let rule = create_context_rule(&e, 1);
 
     client.install(&params(600, 1), &rule, &smart_account);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
     client.uninstall(&rule, &smart_account);
 
     // A fresh install must not inherit the exhausted history.
     client.install(&params(600, 1), &rule, &smart_account);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
 
     let data = client.get_frequency_limit_data(&rule.id, &smart_account);
     assert_eq!(data.call_history.len(), 1);
@@ -387,7 +423,7 @@ fn uninstall_of_one_pair_leaves_others_intact() {
 
     client.install(&params(600, 3), &rule, &account_a);
     client.install(&params(600, 3), &rule, &account_b);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &account_b);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &account_b);
 
     client.uninstall(&rule, &account_a);
 
@@ -409,7 +445,7 @@ fn enforce_requires_smart_account_auth() {
 
     // Withdraw auth mocking: the smart account no longer authorizes.
     e.set_auths(&[]);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
 }
 
 #[test]
@@ -457,7 +493,7 @@ fn install_and_enforce_publish_events() {
     // Exactly one FrequencyLimitInstalled.
     assert_eq!(e.events().all().events().len(), 1);
 
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
     // Exactly one FrequencyLimitEnforced.
     assert_eq!(e.events().all().events().len(), 1);
 }
@@ -491,9 +527,9 @@ fn window_reaching_before_genesis_keeps_all_entries() {
     // underflows (None) and nothing is evicted.
     set_time(&e, 50);
     client.install(&params(600, 2), &rule, &smart_account);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
     set_time(&e, 100);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
 
     let data = client.get_frequency_limit_data(&rule.id, &smart_account);
     assert_eq!(data.call_history, vec![&e, 50, 100]);
@@ -509,11 +545,11 @@ fn window_reaching_before_genesis_still_counts_entries() {
 
     set_time(&e, 50);
     client.install(&params(600, 2), &rule, &smart_account);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
     set_time(&e, 100);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
 
     // Still inside the genesis-truncated window: both entries count.
     set_time(&e, 150);
-    client.enforce(&swap_context(&e), &no_signers(&e), &rule, &smart_account);
+    client.enforce(&swap_context(&e), &one_signer(&e), &rule, &smart_account);
 }

@@ -62,9 +62,11 @@ export function renderFrequencyLimitPolicy(policy: FrequencyLimitPolicy): string
 //! in ledgers — a call-frequency bound is a human-time constraint. The
 //! emitted \`context-rule.json\` states this unit in its install params.
 //!
-//! Unlike the stock \`spending_limit\`, \`enforce\` does not require a non-empty
-//! \`authenticated_signers\` list: frequency limiting meters calls, not
-//! signers, and policy-only context rules must stay usable.
+//! Like the stock \`spending_limit\`, \`enforce\` requires a non-empty
+//! \`authenticated_signers\` list. The smart account matches a rule that has
+//! policies even when none of its signers authenticated, and leaves that
+//! check to the policies. A frequency limit alone must not authorize an
+//! unsigned call.
 //!
 //! Uninstalling drops the stored params and call history, so a subsequent
 //! reinstall starts a fresh window — the smart account governs its own
@@ -151,6 +153,8 @@ pub enum FrequencyLimitError {
     /// The policy is already installed for this (smart account, context
     /// rule).
     AlreadyInstalled = 3233,
+    /// No signer of the context rule authenticated the call.
+    NoSignerAuthenticated = 3234,
 }
 
 /// Storage key for the frequency limit policy, segregated per
@@ -193,11 +197,20 @@ impl Policy for FrequencyLimitPolicy {
     fn enforce(
         e: &Env,
         context: Context,
-        _authenticated_signers: Vec<Signer>,
+        authenticated_signers: Vec<Signer>,
         context_rule: ContextRule,
         smart_account: Address,
     ) {
         smart_account.require_auth();
+
+        // A rule that has policies matches even when none of its signers
+        // authenticated (stellar-accounts \`get_validated_context_by_id\`), so
+        // each policy must refuse that case itself, as stock spending_limit
+        // does. Without this check, a rule whose only policy is this one
+        // would authorize anyone, up to the frequency limit.
+        if authenticated_signers.is_empty() {
+            panic_with_error!(e, FrequencyLimitError::NoSignerAuthenticated)
+        }
 
         let key = FrequencyLimitStorageKey::AccountContext(smart_account.clone(), context_rule.id);
         let mut data = get_data(e, context_rule.id, &smart_account);

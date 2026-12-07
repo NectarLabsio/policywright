@@ -65,6 +65,11 @@ cat "$UP_ERR" >&2
 # ("🔗 https://stellar.expert/explorer/testnet/tx/<hex>"). Absent when the
 # wasm was already installed (upload is idempotent).
 UPLOAD_TX=$(grep -Eo 'explorer/testnet/tx/[0-9a-f]{64}' "$UP_ERR" | tail -1 | sed 's|.*/||' || true)
+if [[ -n "$UPLOAD_TX" ]]; then
+  UPLOAD_CELL="[\`$UPLOAD_TX\`](https://stellar.expert/explorer/testnet/tx/$UPLOAD_TX)"
+else
+  UPLOAD_CELL="(wasm already on-chain; no upload tx)"
+fi
 
 if [[ "$WASM_HASH" != "$LOCAL_SHA" ]]; then
   echo "error: uploaded wasm hash $WASM_HASH != local sha256 $LOCAL_SHA" >&2
@@ -108,7 +113,7 @@ fi
   echo "| --- | --- |"
   echo "| Contract ID | [\`$CONTRACT_ID\`](https://stellar.expert/explorer/testnet/contract/$CONTRACT_ID) |"
   echo "| Wasm hash (= local sha256, = on-chain sha256) | \`$WASM_HASH\` |"
-  echo "| Upload tx | ${UPLOAD_TX:+[\`$UPLOAD_TX\`](https://stellar.expert/explorer/testnet/tx/$UPLOAD_TX)}${UPLOAD_TX:-(wasm already on-chain; no upload tx)} |"
+  echo "| Upload tx | $UPLOAD_CELL |"
   echo "| Deploy tx | [\`$DEPLOY_TX\`](https://stellar.expert/explorer/testnet/tx/$DEPLOY_TX) |"
   echo "| Deployer | \`${STELLAR_PUBLIC_KEY:-unknown}\` |"
 } >>"$EVIDENCE"

@@ -16,3 +16,4 @@ stellar-accounts = { workspace = true }
 
 [dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils"] }
+frequency-limit-policy = { path = "../frequency-limit-policy" }

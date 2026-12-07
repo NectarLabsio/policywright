@@ -97,14 +97,14 @@ jobs:
         run: stellar contract build --package frequency-limit-policy
 
       # Cross-platform reproducibility was first verified for the 0.7.2 build in
-      # run 30839117017 (FACTS.md §1.5). The 0.7.3 hash below was reproduced on
-      # macOS arm64 and equals the deployed CAHJ2VL7…6FTH (FACTS.md §7.2); this
-      # step is its Linux check.
+      # run 30839117017 (FACTS.md §1.5). The hash below (0.7.3, with the
+      # authenticated-signer check) was reproduced on macOS arm64 and equals the
+      # deployed CASHG63R…VWLX (FACTS.md §7.12); this step is its Linux check.
       - name: Assert built wasm hash equals the recorded reproducible build
         run: |
           built=$(sha256sum target/wasm32v1-none/release/frequency_limit_policy.wasm | cut -d' ' -f1)
-          expected=45c946eb29982fabb80b8f7e76a273f6ac8ce8edd1421e7bd295b0a5db7d6b7f
+          expected=6d5e844e6612d76b0f9fec613d6ac692d6e47cdb8af2345b82ab2ae08927cfcf
           echo "built:    $built"
-          echo "expected: $expected (FACTS.md §7.2; equals the on-chain wasm of CAHJ2VL7…6FTH)"
+          echo "expected: $expected (FACTS.md §7.12; equals the on-chain wasm of CASHG63R…VWLX)"
           [ "$built" = "$expected" ] || { echo "::error::built wasm sha256 differs from the recorded reproducible hash"; exit 1; }
           echo "hash matches the recorded reproducible build and the deployed on-chain wasm"

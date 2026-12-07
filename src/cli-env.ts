@@ -8,8 +8,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { badInput, networkError } from './sources/errors.js';
 
-// FrequencyLimitPolicy built on stellar-accounts 0.7.3, deployed to testnet 2026-12-07 (FACTS.md §7.2).
-export const DEFAULT_FREQUENCY_POLICY = 'CAHJ2VL7WXH7LPX6YM7KFZ7TPLJQUNDXROHZIBQXQBEFSYOU6KNP6FTH';
+// FrequencyLimitPolicy with the authenticated-signer check (wasm 6d5e844e…),
+// deployed to testnet 2026-12-07 (FACTS.md §7.12). The earlier instance
+// CAHJ2VL7… admits unsigned calls on rules where it is the only policy.
+export const DEFAULT_FREQUENCY_POLICY = 'CASHG63RQLMP436SKVSXSAKMRU2OQQN4ZBVYGSMFCKESOQKXMJBOVWLX';
 
 export const TESTNET_EXPLORER_TX = 'https://stellar.expert/explorer/testnet/tx/';
 export const TESTNET_EXPLORER_CONTRACT = 'https://stellar.expert/explorer/testnet/contract/';
