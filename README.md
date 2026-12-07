@@ -231,11 +231,11 @@ actually verifiable in this repository today — see
 [the roadmap](https://policywright.lemmalabs.space/roadmap/) for the full plan
 and [evidence/EVIDENCE.md](evidence/EVIDENCE.md) for reviewer steps.
 
-| Tranche                    | Target      | Deliverables                                                                                                                          | Status                                   |
-| -------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| **T1 — MVP (testnet)**     | 31 Aug 2026 | Recording layer (live + simulated); least-privilege synthesizer; generated-policy compile + testnet deploy; open-source CLI + CI      | ✅ Delivered (D1.1–D1.4)                 |
-| **T2 — Testnet expansion** | 15 Oct 2026 | MCP server; Claude skill; dry-run harness + argument-level scope; net-new policy codegen with storage segregation; wallet integration | 🚧 Shipped code · human recordings open¹ |
-| **T3 — Mainnet launch**    | 30 Nov 2026 | Three end-to-end walkthroughs; OpenZeppelin validation; production release; mainnet demonstration; audit readiness (SCF Audit Bank)   | ⏳ Not started                           |
+| Tranche                    | Target      | Deliverables                                                                                                                                        | Status                                                                                                                        |
+| -------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| **T1 — MVP (testnet)**     | 31 Aug 2026 | Recording layer (live + simulated); least-privilege synthesizer; generated-policy compile + testnet deploy; open-source CLI + CI                    | ✅ Delivered (D1.1–D1.4)                                                                                                      |
+| **T2 — Testnet expansion** | 15 Oct 2026 | MCP server; Claude skill; dry-run harness + argument-level scope; net-new policy codegen with storage segregation; wallet integration               | 🚧 Shipped code · human recordings open¹                                                                                      |
+| **T3 — Mainnet launch**    | 30 Nov 2026 | Three end-to-end walkthroughs; OpenZeppelin validation; production release; mainnet demonstration; audit readiness (threat model + coverage report) | 🚧 In progress — on-chain enforcement proof, [threat model](docs/THREAT-MODEL.md), [coverage report](docs/COVERAGE-REPORT.md) |
 
 **Shipped and verifiable today (T1 + T2 code):** recording layer (fixture /
 live RPC / simulation); synthesizer + emitter; dry-run harness with optional

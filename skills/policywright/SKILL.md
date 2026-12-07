@@ -22,8 +22,8 @@ anyone signs.
    live unless verify (or an explorer) showed it.
 2. **Always dry-run (`simulate`) before concluding** a policy is safe.
 3. **Always show the UNAUDITED banner** (`unauditedBanner` / generated Rust
-   header). Generated contracts are illustrative until the Tranche 3 Audit Bank
-   audit.
+   header): "Generated contracts are illustrative and unaudited — not for
+   production deployment until independently reviewed."
 4. **Never invent hashes, amounts, addresses, or explorer results.**
 5. **Stock OZ where it fits; generated code only where it cannot.** Prefer
    stock `spending_limit` when a direct transfer was authorized.
@@ -71,7 +71,7 @@ Policies: stock spending_limit on <asset> ≤ <cap> / <window>; frequency ≤ <m
 Argument scope: <advisory|enforced> on <fn> <arg>
 Warnings: <from synthesize>
 Verify: pass|fail vs snapshot <path>
-Limits: testnet-only; generated Rust UNAUDITED until Audit Bank audit
+Limits: testnet-only; generated Rust UNAUDITED until independently reviewed
 Install: human-signed CLI/wallet step — not available via MCP
 ```
 

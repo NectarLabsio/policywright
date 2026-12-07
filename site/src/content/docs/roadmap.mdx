@@ -22,7 +22,7 @@ on-chain; human session videos are **[BLOCKER]** until Phase 5 evidence.
 | ------- | ------ | ----- | ------ |
 | **T1 — MVP (testnet)** | 31 Aug 2026 _(delivered early)_ | Working engine | **Delivered + approved** — see below |
 | **T2 — Testnet expansion** | 15 Oct 2026 _(target)_ | Agent-usable tooling | **In progress / largely shipped** — per-row proof |
-| **T3 — Mainnet launch** | 30 Nov 2026 _(target)_ | Production | **Planned** only — Audit Bank audit listed; no T3 work claimed |
+| **T3 — Mainnet launch** | 30 Nov 2026 _(target)_ | Production | **In progress** — on-chain enforcement proof, threat model and coverage report shipped ([Security](/security/)) |
 
 ## T1 — delivered early + approved
 
@@ -43,18 +43,18 @@ on-chain; human session videos are **[BLOCKER]** until Phase 5 evidence.
 | Compose + net-new codegen (storage segregation) | **Shipped** | [`docs/compose-vs-generate.md`](https://github.com/kunal-drall/policywright/blob/main/docs/compose-vs-generate.md), [`simulation-report-compose-and-generate.md`](https://github.com/kunal-drall/policywright/blob/main/examples/live/simulation-report-compose-and-generate.md) |
 | Wallet / smart-account install (testnet) | **Shipped (testnet)** | [`docs/smart-account-install.md`](https://github.com/kunal-drall/policywright/blob/main/docs/smart-account-install.md), SA [`CAXBVHXP…`](https://stellar.expert/explorer/testnet/contract/CAXBVHXP4QCWFNWW223JC6DAZHRXDUS5NDRSZMFSEYKCX4C3C5U4ERXT), [EVIDENCE D2.5](https://github.com/kunal-drall/policywright/blob/main/evidence/EVIDENCE.md) |
 
-## T3 — Planned (target 30 Nov 2026)
+## T3 — In progress (target 30 Nov 2026)
 
-Listed only — **not started** in this repository:
+Deliverables:
 
 - Three documented end-to-end walkthroughs (production packaging)
 - OpenZeppelin validation of generated code
 - Versioned MCP + packaged skill + docs release
 - Mainnet demonstration
-- Test suite + **audit scope submitted to the SCF Audit Bank**
+- Test suite + audit readiness: a published threat model and coverage report ([Security](/security/))
 
-Until the Audit Bank audit, generated contracts remain illustrative /
-unaudited and **testnet-only**.
+Generated contracts are illustrative and unaudited — not for production
+deployment until independently reviewed. They run on **testnet only**.
 
 ## Proof policy
 

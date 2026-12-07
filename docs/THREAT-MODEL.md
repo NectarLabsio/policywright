@@ -1,0 +1,410 @@
+# Threat model
+
+Status: 2026-12-08, at commit `72e5ba6` and later. This document covers
+Policywright's own code and the authorizations it produces. Policywright has
+**not** been independently reviewed or audited. Generated contracts are
+illustrative and unaudited — not for production deployment until independently
+reviewed.
+
+Read with:
+
+- [COVERAGE-REPORT.md](COVERAGE-REPORT.md): what the tests exercise.
+- [FACTS.md §7.10](FACTS.md): the on-chain enforcement results this model
+  cites.
+- [examples/live/2026-12-08/prove/](../examples/live/2026-12-08/prove/README.md):
+  the raw captures.
+
+## 1. What Policywright does, and where it can go wrong
+
+Policywright turns a transaction a user already performed into an
+OpenZeppelin smart-account _context rule_ with policies attached. A delegate
+key, such as an agent's, can then repeat that flow and nothing broader. The
+pipeline is:
+
+```mermaid
+flowchart TB
+  RPC["Soroban RPC (public or --rpc-url)"] -->|transactions by hash| REC[record]
+  REC -->|RecordedTx| SYN["synthesize (pure)"]
+  SYN -->|"spec + context-rule.json + generated Rust"| SIM["simulate (pure, offline)"]
+  SIM -->|permit / deny / flag table| HUMAN{{"human review"}}
+  HUMAN -->|"install (owner key signs, testnet only)"| SA["OZ smart account on-chain"]
+  SA -->|"get_context_rule*, read-only"| VER[verify]
+  DEL["delegate key (agent)"] -->|"calls through the account"| SA
+  AGENT["agent via MCP"] -.->|"record / synthesize / simulate / verify only"| REC
+```
+
+Trust boundaries:
+
+1. **Chain data entering the recorder** (RPC responses).
+2. **Artifacts crossing to a human** (spec, notes, simulation table).
+3. **The install signature**, the one step that changes on-chain
+   authority.
+4. **The smart account's `__check_auth` and policies**, which enforce the
+   rule on every later call.
+5. **The MCP boundary**, where an agent can propose but cannot sign.
+
+## 2. Assets
+
+| Asset                                                 | Where it lives                                         | Why it matters                                                  |
+| ----------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------- |
+| Funds and claimable rewards held by the smart account | On-chain                                               | The rule decides what a delegate can move or redirect           |
+| Owner key (signer on the account's `Default` rule)    | User's wallet or `.env` (testnet)                      | Full authority over the account, including installing rules     |
+| Delegate key (signer on the synthesized rule only)    | Agent's environment                                    | Bounded authority: only what the rule and its policies admit    |
+| The reviewed artifact (`context-rule.json`)           | User's disk                                            | What the human approved; install reads it                       |
+| Generated `FrequencyLimitPolicy`                      | `contracts/frequency-limit-policy`, testnet deployment | Enforces call frequency; a defect widens or blocks the delegate |
+
+## 3. Actors and assumptions
+
+- **Owner (trusted).** Reviews the simulation, signs the install, holds the
+  key on the `Default` rule.
+- **Delegate (semi-trusted).** May be an automated agent, and may be
+  compromised or manipulated. Policywright's purpose is to bound what it can
+  do.
+- **Agent through MCP (untrusted input source).** May be steered by prompt
+  injection. It can only read chain data and run pure functions.
+- **RPC provider (trusted for integrity, not authority).** Policywright does
+  not verify RPC responses against ledger headers. A lying RPC changes what
+  gets recorded, but cannot install anything.
+- **OpenZeppelin `stellar-accounts` 0.7.3 and the Soroban host (trusted).**
+  Enforcement is theirs. Policywright composes their stock policies and adds
+  one generated policy.
+- **Dependencies (trusted, pinned).** `@stellar/stellar-sdk` exactly
+  `15.1.0`, `@modelcontextprotocol/sdk` `^1.30.0`; Rust crates locked by
+  `Cargo.lock` and built `--locked` in CI.
+
+## 4. What the chain is shown to enforce
+
+On testnet, a rule synthesized from a recorded 2 XLM outflow was installed
+with a separate delegate signer. The delegate's calls then gave these results
+(FACTS §7.10). Every rejection is decoded from the transaction's own
+diagnostic events and re-asserted by `test/prove.test.ts`.
+
+| Property                                          | Result                                           |
+| ------------------------------------------------- | ------------------------------------------------ |
+| In-scope call within limits succeeds              | SUCCESS (`127af230…`)                            |
+| Amount above the spend cap is refused             | FAILED, `spending_limit` #3221 (`a32eeb7b…`)     |
+| A different contract is refused                   | FAILED, smart account #3002 (`2e67f4f5…`)        |
+| A non-`transfer` function on the token is refused | FAILED, `spending_limit` #3223 (`f6e4f6d0…`)     |
+| A call beyond the frequency limit is refused      | FAILED, FrequencyLimitPolicy #3231 (`cc9dbecf…`) |
+| The delegate cannot borrow the owner's rule       | rejected in simulation, #3002                    |
+
+These results hold for a **token rule with `spending_limit` attached**.
+TM-2 and TM-3 describe the rules that lack it.
+
+## 5. Threats
+
+Severity is judged for a mainnet user who installs a synthesized rule as
+emitted:
+
+- **High:** a delegate can move or redirect value beyond what the recording
+  showed.
+- **Medium:** this needs operator error or a second failure.
+- **Low:** defence in depth, or testnet-only.
+
+### TM-1 Hostile or wrong recording source — Medium
+
+**Threat.** The RPC returns fabricated transactions, or the user records the
+wrong hash or the wrong subject. The synthesized rule then authorizes the
+wrong flow.
+
+**In place.**
+
+- The recorder decodes only what the transaction carries (`src/sources/`).
+- `--account` must appear in the transaction, or the recorder refuses with
+  `BAD_INPUT` (REALITY-CHECK F4).
+- It warns when the subject appears but moved nothing (`1143868`).
+- Every input hash is echoed in the artifact's `source`.
+- The simulation table and notes go to the human before install.
+
+**Residual.** RPC responses are not checked against ledger headers. A user
+who records through a malicious `--rpc-url` and approves without reading gets
+a malicious rule. Cross-check hashes on an explorer before installing.
+
+### TM-2 Rules on protocol contracts admit every function — High
+
+**Threat.** OZ context rules match at contract level:
+`CallContract(address)` admits any function on that contract
+(`storage.rs:289-304`). The synthesizer records the observed functions as
+`observedFns`, but that field is advisory and nothing on-chain enforces it.
+
+**In place.**
+
+- On **token** rules, the stock `spending_limit` rejects every function
+  except `transfer` (`spending_limit.rs:240-292`). The on-chain proof shows
+  `approve` refused (#3223).
+- The synthesizer binds `spending_limit` only to rules whose observed
+  function is `transfer` (`test/oz-context-rules.test.ts`).
+- Each rule's notes say that function names are not enforced.
+
+**Residual.** Rules on **protocol** contracts carry only the
+FrequencyLimitPolicy, for example the Blend pool (`harvest`/`claim`) or the
+Soroswap router (`swap_exact_tokens_for_tokens`). On those rules a delegate
+can call any function of the contract, up to the frequency limit. Any token
+the call pulls from the account still needs a token rule, so it is capped
+there (TM-4). Functions that move value without pulling from the account are
+not capped: see TM-3.
+
+**Recommendation.** A function-allow-list policy (generated) for protocol
+rules is the planned fix. Until then, review the target contract's full
+interface before installing.
+
+### TM-3 Arguments are unconstrained; recipient redirection is uncapped — High
+
+**Threat.** The synthesizer does not constrain arguments, except the swap
+path when `--constrain-arguments` is on (`docs/argument-scope.md`). In the
+recorded flow, `swap_exact_tokens_for_tokens(…, to, …)` and `harvest(to)` both
+take a recipient.
+
+- A delegate can set `to` to its own address. For the swap, the input is
+  pulled from the account under the token rule's cap, so the loss is bounded
+  by the cap.
+- For `harvest` and Blend's `claim(from, reserve_token_ids, to)`
+  (FACTS §3.4), rewards go to `to` without any transfer authorized by the
+  account. No spending limit meters them. The delegate can redirect all
+  claimable rewards, limited only by call frequency.
+
+**In place.**
+
+- A DELTA note in every artifact says the arguments are UNCONSTRAINED
+  (`449e3ce`).
+- The `--constrain-arguments` swap-path check (D2.3).
+- The frequency limit.
+
+**Residual.** Real, and present in the recorded Blend/Soroswap flow.
+
+**Recommendation.** Pin recipient arguments to the account in a generated
+argument policy. Until then, do not delegate reward-claiming functions to an
+untrusted key.
+
+### TM-4 Cap sizing and time basis — Medium
+
+**Threat.** The cap is the observed gross outflow × 1.1, per window. The
+window is measured in ledgers, and seconds are converted at an estimated 5 s
+per ledger (`spending_limit.rs:88-94`; OZ `DAY_IN_LEDGERS`). If ledgers close
+faster, the window is shorter in wall time; if slower, longer. A delegate
+spends up to the cap every window.
+
+**In place.**
+
+- The conversion is stated in the notes.
+- Gross (not net) outflow is capped, so claim-in plus swap-out cannot net to
+  zero (`test/oz-context-rules.test.ts`).
+- Inflow-only assets get no rule.
+
+**Residual.** The cap is per window, not per lifetime, so total exposure is
+cap × windows in the rule's lifetime. Choose `--lifetime` and
+`--cap-multiplier` accordingly.
+
+### TM-5 Lifetime and expiry drift — Low
+
+**Threat.** `valid_until` is a ledger sequence computed from the recording
+ledger plus an estimated lifetime. Rules expire silently, and an expired rule
+stops authorizing without any error to the owner.
+
+**In place.**
+
+- `prepare-install` recomputes `valid_until` from the live ledger head.
+- `verify` reports expired rules against the ledger it read at (`8fb35f7`).
+
+**Residual.** Expiry is fail-closed: the delegate loses authority, not the
+owner.
+
+### TM-6 Signers on the `Default` rule bypass every synthesized limit — Medium
+
+**Threat.** A signer on the account's `Default` rule (id 0) satisfies any
+context with that rule's policies, which are usually none. If the delegate
+key is also on `Default`, the synthesized rule constrains nothing. Also,
+`install` defaults `--signer` to the operator's own key, so omitting
+`--signer` puts the owner key on the new rule and gives the delegate nothing.
+
+**In place.**
+
+- The on-chain proof shows a delegate not on rule 0 cannot cite it (#3002).
+- The install guide uses an explicit `--signer`.
+
+**Residual.** `install` does not check that the delegate key is absent from
+other rules.
+
+**Recommendation.** Have `prepare-install` read the account's rules and
+refuse a signer already present on a broader rule.
+
+### TM-7 The installed artifact may differ from the reviewed one — Medium
+
+**Threat.** `install` reads `context-rule.json` from disk. Nothing binds the
+file to the simulation the human reviewed. An edit between review and
+install, by a person, a tool or an agent with file access, goes unnoticed.
+
+**In place.**
+
+- `verify` after install compares the chain with a given artifact file.
+- Install prints the rule set and submits only what the plan contains.
+
+**Residual.** If both the installed file and the verified file are the edited
+one, verify passes.
+
+**Recommendation.** Have `simulate` print a sha256 of the artifact and
+`install` require it (`--expect-sha256`).
+
+### TM-8 Agent manipulation through MCP — Medium
+
+**Threat.** An agent steered by injected content proposes a policy wider than
+the user wants, or proposes recording a hash the user did not make.
+
+**In place.**
+
+- The MCP server exposes exactly four tools: `record`, `synthesize`,
+  `simulate` and `verify`. It has no install, deploy or sign tool
+  (`test/mcp-stdio.test.ts`: "lists exactly the four tools and never
+  install/deploy/prepare_install").
+- It holds no secrets. Live `verify` reads with a random public source and no
+  key (`72e5ba6`).
+- Tool descriptions and the skill require the agent to show notes, warnings
+  and the simulation, and to ask before widening caps or lifetimes.
+- Installation is a separate CLI step a human runs.
+
+**Residual.** A human who approves without reading.
+
+### TM-9 Key handling on the operator's machine — Medium
+
+**Threat.** Testnet keys sit in a plaintext, gitignored `.env`. A process
+running as the same user can read them. The CLI passes a secret to
+stellar-cli through the `STELLAR_ACCOUNT` environment variable, never through
+argv.
+
+**In place.**
+
+- Secrets are never printed or written to artifacts.
+  `test/secret-scan.test.ts` fails CI if any tracked file contains a valid
+  Stellar secret seed.
+- `prove` names its key by variable (`--signer-key-env`), not by value.
+- Install, prove and `account:create` refuse every network except testnet.
+- The preferred signing path is a wallet (Freighter `signAuthEntry`). The
+  local signer is labelled as a fallback.
+
+**Residual.** Local-machine compromise is out of scope. Do not put mainnet
+keys in `.env`.
+
+### TM-10 Defects in the generated FrequencyLimitPolicy — Medium (testnet only)
+
+**Threat.** A bug in the generated contract could admit more calls than
+configured, or block the delegate. Storage is keyed `(smart_account,
+context_rule_id)`. History is bounded by `MAX_HISTORY_ENTRIES`. The window
+uses the ledger timestamp.
+
+**In place.**
+
+- 26 Rust tests against the real OZ `Policy` trait.
+- The generator output equals the committed crate source
+  (`test/rust-policy.test.ts`).
+- Reproducible build: wasm `45c946eb…`, asserted in CI and equal to the
+  deployed `CAHJ2VL7…`.
+- The banner in every generated file.
+- No Policywright-authored contract is deployed to mainnet (FACTS mainnet
+  rules).
+
+**Residual.** Not independently reviewed. The OpenZeppelin review package
+(D3.2) asks for exactly this.
+
+### TM-11 Authorization digest and library-version coupling — Low
+
+**Threat.** The Delegated(G) signer computes the 0.7.x digest
+`sha256(signature_payload ‖ XDR(context_rule_ids))`. OZ 0.8.0 changes the
+preimage. Separately, OZ advisory GHSA-jpg9-m7w4-c7wc let a Delegated signer
+authorize without a signature when it was the context contract or looped back
+to the account.
+
+**In place.**
+
+- Pinned to `stellar-accounts = "=0.7.3"`, which fixes the advisory
+  (FACTS §7.2).
+- Policywright's signers are G-addresses, which are never the context
+  contract or the account.
+- A digest mismatch fails closed: the account rejects the signature.
+- `test/prove.test.ts` locks the digest construction.
+
+**Residual.** None known at 0.7.3.
+
+### TM-12 Replay of an authorization — Low
+
+**Threat.** A captured signed authorization is resubmitted, or re-pointed at
+other rules.
+
+**In place.**
+
+- Soroban nonces are single-use.
+- Each signature expires 1000 ledgers after the simulation's ledger
+  (`sign-delegated.ts`).
+- The digest includes the context rule ids, so a signature cannot be reused
+  for different rule ids.
+
+**Residual.** None beyond the host's guarantees.
+
+### TM-13 Network confusion — Low
+
+**Threat.** A command meant for testnet acts on mainnet, or the reverse.
+
+**In place.**
+
+- `install`, `prepare-install`, `account:create` and `prove` refuse every
+  network except testnet.
+- `record` and `verify` read mainnet only with an explicit `--network
+mainnet`.
+- The default is testnet.
+
+**Residual.** A transaction looked up on the wrong network reports
+`TX_NOT_FOUND` rather than "wrong network". This is a usability gap, not an
+authority gap.
+
+### TM-14 Supply chain — Medium (wallet page), Low (CLI)
+
+**Threat.** A compromised dependency alters what gets signed.
+
+**In place.**
+
+- The core SDK is pinned exactly; `npm ci` runs from the lockfile.
+- Rust crates are locked, and CI builds `--locked`.
+- The wasm hash is asserted in CI.
+
+**Residual.** The browser wallet page (`wallet/main.js`) imports
+`@stellar/freighter-api@3.0.0` and `@stellar/stellar-sdk@13.1.0` from
+`esm.sh` without subresource integrity. A compromised CDN response could
+change the transaction shown for signing.
+
+**Recommendation.** Vendor or SRI-pin these imports.
+
+### TM-15 Deliberately submitted failing transactions (`prove --footprint-from`) — Low
+
+**Threat.** `prove` can submit a call the account rejects, so the rejection
+is recorded on-chain.
+
+**In place.**
+
+- Testnet only.
+- The transaction fails inside `__check_auth` and changes no state except the
+  fee.
+- The command is never exposed through MCP.
+
+**Residual.** Fee cost only.
+
+## 6. Out of scope
+
+- The correctness of OpenZeppelin `stellar-accounts`, the Soroban host, RPC
+  software and wallets.
+- Compromise of the owner's machine or wallet.
+- Economic attacks on the protocols a rule targets (Blend, Soroswap).
+
+## 7. Open items, by severity
+
+| Item                                                        | Severity | Tracked as                           |
+| ----------------------------------------------------------- | -------- | ------------------------------------ |
+| Rewards redirected through `to` on protocol rules           | High     | TM-3: argument policy for recipients |
+| Protocol rules admit every function                         | High     | TM-2: function-allow-list policy     |
+| No artifact integrity binding between review and install    | Medium   | TM-7: `--expect-sha256`              |
+| No check that the delegate key is absent from broader rules | Medium   | TM-6: install-time refusal           |
+| Wallet page CDN imports lack SRI                            | Medium   | TM-14                                |
+| Generated policy not independently reviewed                 | Medium   | TM-10, D3.2 review package           |
+
+Reporting a security issue: [BLOCKER: enable private vulnerability reporting
+on NectarLabsio/policywright (Settings → Code security). As of 2026-12-08 it
+is disabled, and so are Issues.] Once it is on, report privately at
+<https://github.com/NectarLabsio/policywright/security/advisories/new>.

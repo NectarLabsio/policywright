@@ -1,6 +1,6 @@
 ---
 title: Security
-description: Threat model, protections that exist today, and the T3 Audit Bank commitment.
+description: Threat model summary, what the chain is shown to enforce, open risks, and the coverage behind it.
 ---
 
 import StatusBadge from '../../components/StatusBadge.astro';
@@ -8,53 +8,72 @@ import UnauditedBanner from '../../components/UnauditedBanner.astro';
 
 <StatusBadge
   status="shipped"
-  proofHref="https://github.com/kunal-drall/policywright/blob/main/src/rust-policy.ts"
-  proofLabel="unaudited stamp"
+  proofHref="https://github.com/NectarLabsio/policywright/blob/main/docs/THREAT-MODEL.md"
+  proofLabel="threat model"
 />
 
 <UnauditedBanner />
 
-Policywright generates artefacts that, once installed, run as authorization
-logic over user funds. This page separates what is **in the code today** from
-what is **Planned** (T3 Audit Bank).
+Policywright produces authorization rules that, once installed, decide what
+a delegate key can do with a smart account's funds. Policywright has **not**
+been independently reviewed or audited. This page summarizes the
+[threat model](https://github.com/NectarLabsio/policywright/blob/main/docs/THREAT-MODEL.md)
+and the
+[coverage report](https://github.com/NectarLabsio/policywright/blob/main/docs/COVERAGE-REPORT.md).
+Both documents carry the detail and the source references.
 
-## Protections today
+## What the chain is shown to enforce
 
-- **No key custody in the synthesis / MCP path.** MCP and the record→synthesize→simulate→verify
-  pipeline never ask for or use a secret
-  ([`src/mcp/`](https://github.com/kunal-drall/policywright/tree/main/src/mcp)).
-- **Install is testnet-only and human-signed.** CLI `account:create` /
-  `install` refuse non-testnet networks; Freighter preferred; local-signer
-  fallback is **labeled**
-  ([docs/smart-account-install.md](https://github.com/kunal-drall/policywright/blob/main/docs/smart-account-install.md)).
-  The opt-in deploy script
-  ([scripts/deploy-testnet.sh](https://github.com/kunal-drall/policywright/blob/main/scripts/deploy-testnet.sh))
-  likewise refuses non-testnet.
-- **Deny-case verification.** Dry-run harness with auto-generated deny/flag
-  cases ([src/simulate.ts](https://github.com/kunal-drall/policywright/blob/main/src/simulate.ts)).
-- **Unaudited output is stamped.** Every generated Rust file carries
-  `ILLUSTRATIVE / UNAUDITED — NOT DEPLOY-READY`
-  ([src/rust-policy.ts](https://github.com/kunal-drall/policywright/blob/main/src/rust-policy.ts)).
-- **Storage segregation.** Generated policy keys state by
-  `(smart_account, context_rule_id)`.
-- **Defensive input handling.** Typed `RecorderError` / MCP error codes.
-- **Agents cannot install via MCP.** Exactly four tools; no install tool —
-  [MCP tools](/reference/mcp-tools/).
+On testnet, a rule synthesized from a recorded 2 XLM outflow was installed
+with a separate delegate signer. The delegate's calls then gave these
+results. Each rejection is decoded from the transaction's own diagnostic
+events
+([captures](https://github.com/NectarLabsio/policywright/tree/main/examples/live/2026-12-08/prove)).
 
-## Threat model
+| Delegate's call | Outcome |
+| --- | --- |
+| In-scope transfer within the cap | **SUCCESS** |
+| Transfer above the spend cap | **FAILED** — `spending_limit` #3221 |
+| Transfer on a different token contract | **FAILED** — smart account #3002 |
+| `approve` on the in-scope token | **FAILED** — `spending_limit` #3223 |
+| Third call inside the frequency window | **FAILED** — FrequencyLimitPolicy #3231 |
+| Citing the owner's rule | rejected in simulation — #3002 |
 
-| Threat | Mitigation today | Planned audit focus (T3) |
-| ------ | ---------------- | ------------------------ |
-| Malicious / malformed input | Defensive decode + typed errors | Adversarial corpus |
-| Over-broad scope inference | Exact `(contract, fn)`; gross-outflow caps | Review of every inference rule |
-| Storage collisions | `(smart_account, context_rule_id)` keys | Verify generated storage patterns |
-| Policy bypass | Fixed-order dry-run + deny cases | Bypass hunting |
-| Incorrect lifecycle | Real OZ `Policy` trait, unit-tested | Conformance review |
+## Boundaries the code keeps
 
-## Audit commitment
+- **Agents cannot install.** The MCP server has exactly four tools
+  (`record`, `synthesize`, `simulate`, `verify`) and holds no keys. Live
+  `verify` reads chain state without any key.
+- **Installing is a human step, on testnet only.** `install`,
+  `prepare-install`, `account:create` and `prove` refuse every network except
+  testnet.
+- **No Policywright-authored contract goes to mainnet.** The generated
+  FrequencyLimitPolicy carries the banner above and runs on testnet only.
+- **Secrets stay local.** Keys come from a gitignored `.env` and are never
+  printed. A CI test fails if any committed file contains a Stellar secret
+  seed.
+- **Signatures are bound to rules.** The Delegated signer's digest includes
+  the context rule ids. Signatures expire after 1000 ledgers and nonces are
+  single-use.
 
-**A third-party audit of the synthesizer and generated policy templates via the
-SCF Audit Bank at Tranche 3** — target 30 Nov 2026 on the
-[Roadmap](/roadmap/). That audit has **not** happened. Until it has, every
-generated contract remains illustrative and unaudited, and this site carries
-the banner above on pages that show generated Rust.
+## Open risks
+
+These open risks apply to a rule installed as emitted:
+
+| Risk | Severity | What to do today |
+| --- | --- | --- |
+| A rule on a protocol contract (Blend pool, Soroswap router) admits **every** function on that contract; only the frequency limit applies | High | Review the target contract's full interface before delegating |
+| Recipient arguments are unconstrained. `harvest(to)` / `claim(…, to)` can redirect rewards with no spending cap involved | High | Do not delegate reward-claiming functions to an untrusted key |
+| The installed `context-rule.json` is not bound to the reviewed simulation | Medium | Run `verify` after install against the file you reviewed |
+| `install` does not check that the delegate key is absent from broader rules, such as the account's `Default` rule | Medium | Never add a delegate key to the `Default` rule |
+| The generated FrequencyLimitPolicy is not independently reviewed | Medium | Testnet only; part of the OpenZeppelin review package |
+
+The full list (TM-1 to TM-15) is in the threat model.
+
+## Coverage
+
+- **Synthesizer and simulator:** about 97% of lines, with CI floors of 90%.
+- **Generated FrequencyLimitPolicy:** 96.94% of lines under 26 Rust tests.
+- **CLI, MCP server and signer:** these run in subprocess and live testnet
+  tests, which v8 coverage does not count. The report lists how each one is
+  exercised.
