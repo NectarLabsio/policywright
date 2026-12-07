@@ -48,3 +48,41 @@ Blocked on human-run sessions. Session prompts + rubrics:
   a hash is known on another network (Phase 4 documents the current reuse; F6).
 - Full end-to-end walkthroughs with Freighter-preferred signing (preferred over
   local-signer fallback).
+
+## Carried from the old line (reconciled 2026-12-08)
+
+Parked on the line that diverged after the Tranche 1 merge
+([RECONCILIATION-T3.md §0](RECONCILIATION-T3.md)); its audit is
+[evidence/REALITY-CHECK-2026-09-11.md](../evidence/REALITY-CHECK-2026-09-11.md),
+whose R-ids are cited below.
+
+- **Threat-model input: the rule-bound digest and the delegated nested entry.**
+  OZ v0.7.2 binds `context_rule_ids` into the signed digest
+  (`sha256(signature_payload ‖ context_rule_ids XDR)`) to stop rule-selection
+  downgrades, and a `Delegated(G)` signer authorizes through a hand-built
+  `account.__check_auth(auth_digest)` entry that simulation never returns.
+  Both belong in the threat model: replay across accounts, expiration-ledger
+  handling of the nested entry, source-account credentials.
+- **Mainnet verifier and policy addresses.** The OpenZeppelin Wizard tells
+  deployers to take verifier and policy contracts "you trust from the Stellar
+  Registry" (`https://stellar.rgstry.xyz` for mainnet). Vetting and pinning
+  mainnet addresses is mainnet work.
+- **Dependency line upgrades tied to packaging.** `@stellar/stellar-sdk` 17.x
+  (required by stellar-wallets-kit 2.6.0), stellar-cli 28.x+ and any OZ 0.8
+  (CAP-71-aware) adoption: decided in the Tranche 3 staleness pass (FACTS.md).
+- **R-12: prove enforcement on-chain.** No installed policy has authorized or
+  denied a real operation. OZ semantics do not block it: the account has
+  `execute` (`smart_account/mod.rs:495-515`), out-of-scope is gated by
+  `get_validated_context_by_id` and the caps by the `enforce` loop in
+  `do_check_auth`. What is missing is a caller that builds `context_rule_ids`
+  aligned index-by-index with `auth_contexts` (`storage.rs:462-475`); this
+  line's signer builds only the single-context payload for `add_context_rule`.
+- **R-11: evidence that outlives RPC retention.** Public nodes keep about 7
+  days; transactions cited as evidence vanish. Needs a strategy: committed raw
+  captures for every cited hash, an archival source, or citing ledger entries.
+- **R-13 / R-14: versioned packaging.** An npx-able entry point and a
+  registration snippet that does not assume a git clone.
+- **R-17: make the install refusal structural.** The skill's "never install,
+  deploy, sign, or submit" rests on the absence of an MCP tool and on prose;
+  the same session still has a shell. A structural guarantee (permission
+  scoping, or a refusal the harness enforces) belongs in the threat model.

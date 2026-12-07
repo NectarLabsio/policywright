@@ -8,6 +8,13 @@ Severity: `BLOCKER` | `BUG` | `DOC-GAP` | `UX-FRICTION` | `DESIGN-QUESTION` (→
 
 ---
 
+> **Companion audit.** A second, independent reality check ran on the line that
+> diverged after Tranche 1 and found defects this one did not (an expired rule
+> verifying PASS, an uncapped grant with no warning, a self-contradicting dry
+> run). It is kept as
+> [REALITY-CHECK-2026-09-11.md](REALITY-CHECK-2026-09-11.md); its fixes were
+> ported here on 2026-12-08 ([docs/RECONCILIATION-T3.md §0](../docs/RECONCILIATION-T3.md)).
+
 ## Scorecard
 
 | Scenario                     | Status              | Notes                                                                                                       |
