@@ -69,9 +69,12 @@ Usage:
   npm run cli -- prove --smart-account <C…> --rule-ids <n[,n…]> --id <C…>
                  --expect success|reject [--signer-key-env <VAR>]
                  [--footprint-from <capture.json>] [--out <file>]
+                 [--empty-signer-set]
                  -- <fn> [--arg value …]
                                           run one call as a Delegated(G) signer
-                                          and capture the on-chain outcome
+                                          and capture the on-chain outcome;
+                                          --empty-signer-set authorizes with no
+                                          signer (the key only pays the fee)
 
 Record flags:
   --network <n>            testnet|mainnet|futurenet (testnet)
@@ -555,6 +558,7 @@ async function cmdProve(rest: readonly string[]): Promise<void> {
     fnArgs,
     expect: expect satisfies ProveExpectation,
     ...(footprintTemplate !== undefined ? { footprintTemplate } : {}),
+    ...(flags.get('empty-signer-set') === 'true' ? { emptySignerSet: true } : {}),
   });
   const json = `${JSON.stringify(capture, null, 2)}\n`;
   const outPath = flags.get('out');

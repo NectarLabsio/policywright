@@ -94,6 +94,15 @@ describe('Delegated(G) auth helpers', () => {
     expect(Address.fromScVal(signerKey[1]!).toString()).toBe(g);
     expect(keys[0]!.val().bytes().length).toBe(0);
   });
+
+  it('an empty signer set keeps the rule ids and carries no signer', () => {
+    const payload = buildAuthPayload(null, [5]);
+    const entries = payload.map()!;
+    const ids = entries.find((e) => e.key().sym().toString() === 'context_rule_ids')!;
+    expect(scValToNative(ids.val())).toEqual([5]);
+    const signers = entries.find((e) => e.key().sym().toString() === 'signers')!;
+    expect(signers.val().map()).toHaveLength(0);
+  });
 });
 
 describe('mergeTransactionData (submit-on-reject footprint)', () => {

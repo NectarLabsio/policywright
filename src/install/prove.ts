@@ -34,6 +34,11 @@ export interface ProveInput {
    * is recorded on-chain.
    */
   readonly footprintTemplate?: string;
+  /**
+   * Authorize with an empty signer set. The key named by `signerSecret` then
+   * only pays the fee and is recorded as `feePayer`; `signer` is null.
+   */
+  readonly emptySignerSet?: boolean;
 }
 
 export interface ProveCapture {
@@ -41,7 +46,10 @@ export interface ProveCapture {
   readonly network: 'testnet';
   readonly capturedAt: string;
   readonly smartAccount: string;
-  readonly signer: string;
+  /** The Delegated(G) signer in the AuthPayload; null for an empty signer set. */
+  readonly signer: string | null;
+  /** Present only for an empty signer set: the key that paid the fee. */
+  readonly feePayer?: string;
   readonly contextRuleIds: readonly number[];
   readonly call: { readonly contract: string; readonly fnArgs: readonly string[] };
   readonly expect: ProveExpectation;
@@ -112,6 +120,7 @@ export async function prove(input: ProveInput): Promise<ProveCapture> {
     signerSecret: input.signerSecret,
     hostFunction,
     contextRuleIds: input.contextRuleIds,
+    ...(input.emptySignerSet === true ? { emptySignerSet: true } : {}),
     ...(input.footprintTemplate !== undefined
       ? {
           submitOnReject: {
@@ -142,7 +151,9 @@ export async function prove(input: ProveInput): Promise<ProveCapture> {
     network: 'testnet',
     capturedAt: new Date().toISOString(),
     smartAccount: input.smartAccount,
-    signer: Keypair.fromSecret(input.signerSecret).publicKey(),
+    ...(input.emptySignerSet === true
+      ? { signer: null, feePayer: Keypair.fromSecret(input.signerSecret).publicKey() }
+      : { signer: Keypair.fromSecret(input.signerSecret).publicKey() }),
     contextRuleIds: input.contextRuleIds,
     call: { contract: input.contract, fnArgs: input.fnArgs },
     expect: input.expect,

@@ -64,12 +64,26 @@ export function buildAuthDigest(
   return hash(Buffer.concat([signaturePayload, ruleIdsXdr]));
 }
 
-/** OZ `AuthPayload` with one Delegated(G) signer (empty signature bytes). */
-export function buildAuthPayload(delegatedG: string, contextRuleIds: readonly number[]): xdr.ScVal {
-  const signerKey = xdr.ScVal.scvVec([
-    xdr.ScVal.scvSymbol('Delegated'),
-    Address.fromString(delegatedG).toScVal(),
-  ]);
+/**
+ * OZ `AuthPayload` with one Delegated(G) signer (empty signature bytes), or
+ * with an empty signer set when `delegatedG` is null.
+ */
+export function buildAuthPayload(
+  delegatedG: string | null,
+  contextRuleIds: readonly number[],
+): xdr.ScVal {
+  const signers =
+    delegatedG === null
+      ? []
+      : [
+          new xdr.ScMapEntry({
+            key: xdr.ScVal.scvVec([
+              xdr.ScVal.scvSymbol('Delegated'),
+              Address.fromString(delegatedG).toScVal(),
+            ]),
+            val: xdr.ScVal.scvBytes(Buffer.alloc(0)),
+          }),
+        ];
   return xdr.ScVal.scvMap([
     new xdr.ScMapEntry({
       key: xdr.ScVal.scvSymbol('context_rule_ids'),
@@ -77,9 +91,7 @@ export function buildAuthPayload(delegatedG: string, contextRuleIds: readonly nu
     }),
     new xdr.ScMapEntry({
       key: xdr.ScVal.scvSymbol('signers'),
-      val: xdr.ScVal.scvMap([
-        new xdr.ScMapEntry({ key: signerKey, val: xdr.ScVal.scvBytes(Buffer.alloc(0)) }),
-      ]),
+      val: xdr.ScVal.scvMap(signers),
     }),
   ]);
 }
@@ -189,6 +201,12 @@ export interface DelegatedSubmitInput {
   readonly contextRuleIds: readonly number[];
   /** Submit even when the authorized simulation rejects the call. */
   readonly submitOnReject?: { readonly footprintTemplate: xdr.SorobanTransactionData };
+  /**
+   * Authorize with an empty signer set: no Delegated signer in the AuthPayload
+   * and no nested G entry. The key only pays the fee. This tests whether a
+   * rule's policies refuse a call that no rule signer authenticated.
+   */
+  readonly emptySignerSet?: boolean;
 }
 
 export type DelegatedSubmitStatus =
@@ -290,7 +308,8 @@ export async function submitDelegated(input: DelegatedSubmitInput): Promise<Dele
     ),
     input.contextRuleIds,
   );
-  accountCreds.signature(buildAuthPayload(signer, input.contextRuleIds));
+  const emptySignerSet = input.emptySignerSet === true;
+  accountCreds.signature(buildAuthPayload(emptySignerSet ? null : signer, input.contextRuleIds));
 
   const delegatedNonce = randomNonce();
   const delegatedInvocation = new xdr.SorobanAuthorizedInvocation({
@@ -320,7 +339,7 @@ export async function submitDelegated(input: DelegatedSubmitInput): Promise<Dele
     rootInvocation: delegatedInvocation,
   });
   // accountEntry was mutated in place, so `entries` already carries its signature.
-  const auth = [...entries, delegatedEntry];
+  const auth = emptySignerSet ? entries : [...entries, delegatedEntry];
 
   // 4. Enforcing simulation: signer check and policies run here.
   const enforced = await simulate(auth);
