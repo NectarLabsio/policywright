@@ -9,12 +9,16 @@
  * Registration: see docs/mcp-reference-session.md and FACTS.md Gate 5.
  */
 
+import { createRequire } from 'node:module';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { toMcpError } from './errors.js';
 import { MCP_SCHEMA_VERSION, TOOL_INPUT_SCHEMAS } from './schemas.js';
 import { toolRecord, toolSimulate, toolSynthesize, toolVerify } from './tools.js';
+
+// src/mcp/ under tsx and dist/mcp/ when built: package.json is two levels up.
+const { version } = createRequire(import.meta.url)('../../package.json') as { version: string };
 
 const TOOL_DESCRIPTIONS = {
   record:
@@ -55,7 +59,7 @@ const TOOLS = TOOL_NAMES.map((name) => ({
 
 async function main(): Promise<void> {
   const server = new Server(
-    { name: 'policywright', version: '0.1.0' },
+    { name: 'policywright', version },
     {
       capabilities: { tools: {} },
       instructions:

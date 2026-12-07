@@ -58,6 +58,11 @@ describe('MCP stdio server (four tools, network-free)', () => {
     await transport.close();
   });
 
+  it('reports the package version as its server version', () => {
+    const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
+    expect(client.getServerVersion()).toMatchObject({ name: 'policywright', version: pkg.version });
+  });
+
   it('lists exactly the four tools and never install/deploy/prepare_install', async () => {
     const listed = await client.listTools();
     const names = listed.tools.map((t) => t.name).sort();

@@ -1,0 +1,69 @@
+# Changelog
+
+All notable changes to this project. Versions follow
+[Semantic Versioning](https://semver.org/). Built in response to the SCF 'OZ
+accounts policy builder' RFP (Q2 2026), funded in round SCF #44 as the awarded
+submission 'Record-to-Policy MCP + Agent skill.'
+
+## [1.0.0] — unreleased
+
+First versioned release: the CLI (`policywright`), the MCP server
+(`policywright-mcp`), the library entry point and the agent skill, all at
+1.0.0. Targets OpenZeppelin `stellar-accounts` 0.7.3 and `soroban-sdk` 26.1.0.
+
+### Added
+
+- `prove`: runs one call through a smart account as a Delegated(G) signer and
+  captures the on-chain outcome. A rejection names the contract and error
+  code, decoded from diagnostic events. CLI only, testnet only.
+- On-chain enforcement proof on testnet. A synthesized rule permitted the
+  in-scope transfer and rejected an over-cap, an out-of-scope, a
+  non-`transfer` and an over-frequency call
+  (`examples/live/2026-12-08/prove/`).
+- Library entry point (`import … from 'policywright'`) exposing the same
+  record, synthesize, simulate and verify functions the CLI and MCP server
+  use.
+- `docs/THREAT-MODEL.md` and `docs/COVERAGE-REPORT.md`, plus CI coverage
+  floors and a secret-seed scan over every tracked file.
+- `simulate` lists deviations: scenarios that missed their expected decision.
+  It exits 2 when there are any, and the MCP tool returns them as
+  `deviations`.
+
+### Changed
+
+- `stellar-accounts` 0.7.2 → 0.7.3 for GHSA-jpg9-m7w4-c7wc. The generated
+  FrequencyLimitPolicy rebuilds reproducibly to wasm `45c946eb…6b7f`,
+  deployed on testnet as `CAHJ2VL7…6FTH`.
+- The Delegated(G) signer authorizes any host function with per-context rule
+  ids, not only `add_context_rule`. The account sequence comes from RPC, not
+  Horizon.
+- Live `verify` needs no key. It reads with a random public source account.
+- The generated-code banner reads "Generated contracts are illustrative and
+  unaudited — not for production deployment until independently reviewed."
+- The MCP server reports the package version.
+
+### Fixed
+
+- `verify` reports rules whose `valid_until` ledger has passed. Before, an
+  expired rule compared as a match.
+- `verify` finds rules after removed ones. OZ rule ids have gaps; the old walk
+  read ids 0..count-1.
+- `record` warns when the subject appears in a transaction but moved nothing.
+- `synthesize` notes when no argument constraints or no spend cap were
+  derived. The `simulate` permit reason no longer names checks that do not
+  exist.
+
+## [0.1.0] — 2026-09-16
+
+Pre-release, never tagged. Tranches 1 and 2 of the funded plan:
+
+- recording layer (fixture, live RPC, simulation);
+- least-privilege synthesizer emitting installable OZ context rules;
+- dry-run harness with optional argument constraints;
+- generated FrequencyLimitPolicy (compiled against the OZ `Policy` trait,
+  reproducible build, testnet deployment);
+- four-tool MCP stdio server;
+- agent skill;
+- testnet `account:create`, `install` and live `verify`.
+
+History: <https://github.com/NectarLabsio/policywright/commits/main>.

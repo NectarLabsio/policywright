@@ -5,7 +5,7 @@ members = ["frequency-limit-policy", "oz-smart-account", "spending-limit-policy"
 [workspace.package]
 edition = "2021"
 license = "Apache-2.0"
-repository = "https://github.com/kunal-drall/policywright"
+repository = "https://github.com/NectarLabsio/policywright"
 version = "0.1.0"
 
 [workspace.dependencies]

@@ -1,11 +1,36 @@
 {
   "name": "policywright",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Synthesize a least-privilege OpenZeppelin smart-account authorization from a recorded Soroban transaction, with a dry-run verifier.",
   "license": "MIT",
+  "author": "Kunal Drall",
+  "homepage": "https://nectarlabs.io/policywright/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NectarLabsio/policywright.git"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "openzeppelin",
+    "smart-account",
+    "least-privilege",
+    "policy",
+    "mcp",
+    "agent"
+  ],
   "type": "module",
   "engines": {
     "node": ">=22"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
   },
   "scripts": {
     "demo": "tsx src/demo.ts",
@@ -32,9 +57,16 @@
   "files": [
     "dist",
     "fixtures",
-    "examples",
+    "examples/*.json",
+    "examples/*.md",
+    "examples/*.rs",
+    "examples/*.txt",
+    "examples/live/*.json",
+    "examples/live/*.md",
     "docs",
+    "skills",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE",
     ".env.example"
   ],

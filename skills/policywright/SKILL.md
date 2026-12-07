@@ -6,6 +6,9 @@ description: >
   it, and reconcile against an on-chain (or fixture) snapshot. Use when the user
   asks to draft a delegate policy from transactions, tighten Blend/Soroswap
   permissions, or review a synthesized rule before a human-signed install.
+license: MIT
+metadata:
+  version: '1.0.0'
 ---
 
 # policywright skill
