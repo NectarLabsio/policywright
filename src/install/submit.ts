@@ -13,10 +13,16 @@
 import { writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { runStellarCli, TESTNET_EXPLORER_TX, type TestnetIdentity } from '../cli-env.js';
+import {
+  EXPLORER_TX,
+  type InstallIdentity,
+  type InstallNetwork,
+  runStellarCli,
+  stellarCliNetworkArgs,
+} from '../cli-env.js';
 import { badInput } from '../sources/errors.js';
 import type { InstallPlan, InstallRuleInvocation } from './prepare.js';
-import { submitAddContextRuleDelegated } from './sign-delegated.js';
+import { type SubmitFeeEstimate, submitAddContextRuleDelegated } from './sign-delegated.js';
 
 export const LOCAL_SIGNER_REASON =
   'local-signer fallback: no browser Freighter in this environment; signing with .env STELLAR_SECRET_KEY via OZ Delegated AuthPayload path (FACTS.md §5.3)';
@@ -36,7 +42,7 @@ export interface InstallRuleResult {
 export interface InstallSubmitResult {
   readonly schemaVersion: 1;
   readonly smartAccount: string;
-  readonly network: 'testnet';
+  readonly network: InstallNetwork;
   readonly signing: {
     readonly mode: 'local-signer-fallback';
     readonly reason: string;
@@ -49,7 +55,7 @@ export interface InstallSubmitResult {
 }
 
 function simulateAddContextRule(
-  identity: TestnetIdentity,
+  identity: InstallIdentity,
   smartAccount: string,
   rule: InstallRuleInvocation,
 ): { ok: boolean; stdout: string; stderr: string; error: string | null } {
@@ -73,8 +79,7 @@ function simulateAddContextRule(
       'invoke',
       '--id',
       smartAccount,
-      '--network',
-      'testnet',
+      ...stellarCliNetworkArgs(identity.network),
       '--send=no',
       '--',
       'add_context_rule',
@@ -106,8 +111,13 @@ function simulateAddContextRule(
 
 export interface SubmitInstallInput {
   readonly plan: InstallPlan;
-  readonly identity: TestnetIdentity;
+  readonly identity: InstallIdentity;
   readonly dryRun?: boolean;
+  /**
+   * Shown the simulated fee of each rule before it is signed; false skips the
+   * submit. Required on mainnet (cost estimate and confirmation first).
+   */
+  readonly confirmSend?: (rule: string, fee: SubmitFeeEstimate) => Promise<boolean>;
   /** Install only these rule names (subset). Default: all ready rules. */
   readonly onlyNames?: readonly string[];
   /** Stop after first failure (default true). */
@@ -121,8 +131,14 @@ export interface SubmitInstallInput {
 export async function submitInstall(input: SubmitInstallInput): Promise<InstallSubmitResult> {
   const dryRun = input.dryRun === true;
   const stopOnError = input.stopOnError !== false;
-  if (input.plan.network !== 'testnet') {
-    throw badInput('install submits to testnet only');
+  const network = input.identity.network;
+  if (input.plan.network !== network) {
+    throw badInput(
+      `install plan is for ${input.plan.network} but the signing identity is for ${network}`,
+    );
+  }
+  if (network === 'mainnet' && !dryRun && input.confirmSend === undefined) {
+    throw badInput('a mainnet install needs a confirmation step before each submit');
   }
   if (!input.plan.smartAccount.startsWith('C')) {
     throw badInput('--smart-account must be a C… address');
@@ -192,6 +208,10 @@ export async function submitInstall(input: SubmitInstallInput): Promise<InstallS
       smartAccount: input.plan.smartAccount,
       secretKey: input.identity.secretKey,
       callArgs: rule.callArgs,
+      network,
+      ...(input.confirmSend !== undefined
+        ? { beforeSend: (fee: SubmitFeeEstimate) => input.confirmSend!(rule.name, fee) }
+        : {}),
     });
     if (!sent.ok) {
       results.push({
@@ -200,7 +220,7 @@ export async function submitInstall(input: SubmitInstallInput): Promise<InstallS
         dryRun: false,
         simulated: true,
         txHash: sent.txHash,
-        explorerUrl: sent.txHash !== null ? `${TESTNET_EXPLORER_TX}${sent.txHash}` : null,
+        explorerUrl: sent.txHash !== null ? `${EXPLORER_TX[network]}${sent.txHash}` : null,
         stdout: sent.stdout,
         stderr: sent.stderr,
         error: sent.error,
@@ -214,7 +234,7 @@ export async function submitInstall(input: SubmitInstallInput): Promise<InstallS
       dryRun: false,
       simulated: true,
       txHash: sent.txHash,
-      explorerUrl: sent.txHash !== null ? `${TESTNET_EXPLORER_TX}${sent.txHash}` : null,
+      explorerUrl: sent.txHash !== null ? `${EXPLORER_TX[network]}${sent.txHash}` : null,
       stdout: sent.stdout,
       stderr: sent.stderr,
       error: null,
@@ -224,7 +244,7 @@ export async function submitInstall(input: SubmitInstallInput): Promise<InstallS
   return {
     schemaVersion: 1,
     smartAccount: input.plan.smartAccount,
-    network: 'testnet',
+    network,
     signing: {
       mode: 'local-signer-fallback',
       reason: LOCAL_SIGNER_REASON,

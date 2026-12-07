@@ -33,7 +33,7 @@ import {
   hash,
   xdr,
 } from '@stellar/stellar-sdk';
-import { runStellarCli } from '../cli-env.js';
+import { type InstallNetwork, runStellarCli, stellarCliNetworkArgs } from '../cli-env.js';
 import {
   NETWORK_PASSPHRASES,
   fetchAccountSequence,
@@ -207,12 +207,25 @@ export interface DelegatedSubmitInput {
    * rule's policies refuse a call that no rule signer authenticated.
    */
   readonly emptySignerSet?: boolean;
+  /**
+   * Called with the simulated fee after the enforcing simulation and before
+   * the transaction is signed. Returning false stops the submit (DECLINED).
+   * The mainnet install path requires it, to show the cost and ask first.
+   */
+  readonly beforeSend?: (fee: SubmitFeeEstimate) => Promise<boolean>;
+}
+
+export interface SubmitFeeEstimate {
+  /** Inclusion fee plus resource fee, in stroops: the fee the transaction carries. */
+  readonly totalStroops: bigint;
+  readonly resourceStroops: bigint;
 }
 
 export type DelegatedSubmitStatus =
   | 'SUCCESS'
   | 'FAILED'
   | 'REJECTED_IN_SIMULATION'
+  | 'DECLINED'
   | 'SEND_ERROR'
   | 'TIMEOUT';
 
@@ -361,7 +374,15 @@ export async function submitDelegated(input: DelegatedSubmitInput): Promise<Dele
     );
   }
 
-  const fee = (BigInt(BASE_FEE) + BigInt(sorobanData.resourceFee().toString())).toString();
+  const resourceStroops = BigInt(sorobanData.resourceFee().toString());
+  const totalStroops = BigInt(BASE_FEE) + resourceStroops;
+  if (
+    input.beforeSend !== undefined &&
+    !(await input.beforeSend({ totalStroops, resourceStroops }))
+  ) {
+    return fail('DECLINED', { simulationError, raw: '' });
+  }
+  const fee = totalStroops.toString();
   const finalTx = buildTx(auth, fee, sorobanData);
   finalTx.sign(keypair);
   const transactionData = sorobanData.toXDR('base64');
@@ -408,6 +429,10 @@ export interface DelegatedInstallInput {
   readonly callArgs: AddContextRuleArgs;
   /** Context rule id that authorizes the mutation (constructor Default = 0). */
   readonly authContextRuleId?: number;
+  /** Default testnet. */
+  readonly network?: InstallNetwork;
+  /** Passed to {@link submitDelegated}; required by the mainnet install path. */
+  readonly beforeSend?: (fee: SubmitFeeEstimate) => Promise<boolean>;
 }
 
 export interface DelegatedInstallResult {
@@ -421,13 +446,13 @@ export interface DelegatedInstallResult {
 /**
  * Encode one contract call with stellar-cli `--build-only` (it reads the
  * contract spec, so arguments are given as CLI flags) and return its host
- * function. Testnet only; the secret goes to stellar-cli via STELLAR_ACCOUNT,
- * never argv.
+ * function. The secret goes to stellar-cli via STELLAR_ACCOUNT, never argv.
  */
 export function buildHostFunction(
   contractId: string,
   fnArgs: readonly string[],
   secretKey: string,
+  network: InstallNetwork = 'testnet',
 ): xdr.HostFunction {
   const build = runStellarCli(
     [
@@ -435,8 +460,7 @@ export function buildHostFunction(
       'invoke',
       '--id',
       contractId,
-      '--network',
-      'testnet',
+      ...stellarCliNetworkArgs(network),
       '--build-only',
       '--',
       ...fnArgs,
@@ -449,7 +473,7 @@ export function buildHostFunction(
       `stellar contract invoke --build-only failed: ${build.ok ? 'no transaction XDR' : build.stderr.trim() || 'unknown error'}`,
     );
   }
-  const op = TransactionBuilder.fromXDR(unsignedXdr, NETWORK_PASSPHRASES.testnet).operations[0];
+  const op = TransactionBuilder.fromXDR(unsignedXdr, NETWORK_PASSPHRASES[network]).operations[0];
   if (op === undefined || op.type !== 'invokeHostFunction') {
     throw badInput('expected invokeHostFunction operation from build-only');
   }
@@ -458,11 +482,15 @@ export function buildHostFunction(
 
 /**
  * Build one `add_context_rule` invocation and authorize and submit it through
- * {@link submitDelegated}. Testnet only, like every install path.
+ * {@link submitDelegated}. Mainnet only with a `beforeSend` confirmation.
  */
 export async function submitAddContextRuleDelegated(
   input: DelegatedInstallInput,
 ): Promise<DelegatedInstallResult> {
+  const network = input.network ?? 'testnet';
+  if (network === 'mainnet' && input.beforeSend === undefined) {
+    throw badInput('a mainnet install needs a beforeSend confirmation');
+  }
   const policiesPath = join(tmpdir(), `pw-pol-${Date.now()}.json`);
   writeFileSync(policiesPath, input.callArgs.policies);
   let hostFunction: xdr.HostFunction;
@@ -483,17 +511,19 @@ export async function submitAddContextRuleDelegated(
         policiesPath,
       ],
       input.secretKey,
+      network,
     );
   } catch (error) {
     return { ok: false, txHash: null, stdout: '', stderr: '', error: (error as Error).message };
   }
 
   const sent = await submitDelegated({
-    network: 'testnet',
+    network,
     smartAccount: input.smartAccount,
     signerSecret: input.secretKey,
     hostFunction,
     contextRuleIds: [input.authContextRuleId ?? 0],
+    ...(input.beforeSend !== undefined ? { beforeSend: input.beforeSend } : {}),
   });
   return {
     ok: sent.ok,

@@ -12,7 +12,7 @@
  *                        (fixture file or live --smart-account fetch)
  *   account:create       deploy OZ smart account on testnet (Delegated signer)
  *   prepare-install      emit Freighter/local install-plan.json (no submit)
- *   install              add_context_rule from emitted context-rule.json (testnet)
+ *   install              add_context_rule from emitted context-rule.json (testnet default; mainnet gated)
  *
  * synth and simulate accept SynthConfig overrides as flags (see USAGE); any
  * flag left out keeps its documented default from DEFAULT_SYNTH_CONFIG.
@@ -21,15 +21,18 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { createSmartAccount } from './account/create.js';
+import { createInterface } from 'node:readline/promises';
 import {
   DEFAULT_FREQUENCY_POLICY,
+  EXPLORER_CONTRACT,
+  formatXlm,
   loadDotEnv,
-  requireTestnetIdentity,
-  TESTNET_EXPLORER_CONTRACT,
+  requireInstallIdentity,
 } from './cli-env.js';
 import { runDemo } from './demo.js';
 import { prepareInstall } from './install/prepare.js';
 import { prove, type ProveExpectation } from './install/prove.js';
+import type { SubmitFeeEstimate } from './install/sign-delegated.js';
 import { LOCAL_SIGNER_REASON, submitInstall } from './install/submit.js';
 import {
   pipelineRecord,
@@ -60,11 +63,11 @@ Usage:
                                           deploy OZ smart account (TESTNET ONLY)
   npm run cli -- prepare-install --smart-account <C…> --context-rule <file>
                  [--frequency-policy <C…>] [--spending-limit-policy <C…>]
-                 [--signer <G…>] [--out <file>] [--network testnet]
+                 [--signer <G…>] [--out <file>] [--network testnet|mainnet]
                                           emit install-plan.json (no submit; for Freighter UI)
   npm run cli -- install --smart-account <C…> --context-rule <file>
                  [--frequency-policy <C…>] [--spending-limit-policy <C…>]
-                 [--signer <G…>] [--dry-run] [--network testnet] [--only <name>]
+                 [--signer <G…>] [--dry-run] [--network testnet|mainnet] [--only <name>]
                                           simulate then submit add_context_rule
   npm run cli -- prove --smart-account <C…> --rule-ids <n[,n…]> --id <C…>
                  --expect success|reject [--signer-key-env <VAR>]
@@ -109,7 +112,11 @@ Verify flags:
   --spending-limit-policy <C…> classify spending_limit wrapper on live fetch
   --network <n>              testnet|mainnet|futurenet (testnet)
 
-Install / prepare-install / account:create / prove are TESTNET ONLY. MCP: npm run mcp
+account:create and prove are testnet only. install and prepare-install default to
+testnet. Mainnet needs an explicit --network mainnet and its own
+POLICYWRIGHT_MAINNET_SECRET_KEY / POLICYWRIGHT_MAINNET_PUBLIC_KEY in .env; it refuses
+--frequency-policy (no Policywright contract on mainnet), prints each rule's simulated
+fee and submits only after you type "mainnet". MCP: npm run mcp
 (stdio; exactly four tools — record / synthesize / simulate / verify; never install).`;
 
 /** Minimal `--key value` / `--key=value` flag parser. */
@@ -362,32 +369,58 @@ async function buildInstallPlan(rest: readonly string[]) {
       'prepare-install / install require --smart-account <C…> and --context-rule <file>',
     );
   }
-  const network = parseNetwork(flags.get('network'));
-  if (network !== 'testnet') {
-    throw badInput('prepare-install / install are TESTNET ONLY');
-  }
-  const identity = requireTestnetIdentity(flags.get('network'));
+  const identity = requireInstallIdentity(flags.get('network'), loadDotEnv());
+  const network = identity.network;
+  // No Policywright-authored contract runs on mainnet, so a mainnet plan has no
+  // FrequencyLimitPolicy: rules that need it stay blocked.
+  const frequencyPolicyAddress =
+    network === 'mainnet'
+      ? refuseOnMainnet(flags.get('frequency-policy'))
+      : (flags.get('frequency-policy') ?? DEFAULT_FREQUENCY_POLICY);
   const signer = flags.get('signer') ?? identity.publicKey;
   const spendingLimitPolicyAddress = flags.get('spending-limit-policy');
-  const plan = await prepareInstall(
-    spendingLimitPolicyAddress !== undefined
-      ? {
-          contextRulePath,
-          smartAccount,
-          network: 'testnet',
-          frequencyPolicyAddress: flags.get('frequency-policy') ?? DEFAULT_FREQUENCY_POLICY,
-          spendingLimitPolicyAddress,
-          signers: [signer],
-        }
-      : {
-          contextRulePath,
-          smartAccount,
-          network: 'testnet',
-          frequencyPolicyAddress: flags.get('frequency-policy') ?? DEFAULT_FREQUENCY_POLICY,
-          signers: [signer],
-        },
-  );
+  const plan = await prepareInstall({
+    contextRulePath,
+    smartAccount,
+    network,
+    ...(frequencyPolicyAddress !== undefined ? { frequencyPolicyAddress } : {}),
+    ...(spendingLimitPolicyAddress !== undefined ? { spendingLimitPolicyAddress } : {}),
+    signers: [signer],
+  });
   return { flags, smartAccount, contextRulePath, identity, plan };
+}
+
+function refuseOnMainnet(frequencyPolicy: string | undefined): undefined {
+  if (frequencyPolicy !== undefined) {
+    throw badInput(
+      '--frequency-policy is refused on mainnet: FrequencyLimitPolicy is Policywright-generated and stays on testnet',
+    );
+  }
+  return undefined;
+}
+
+/**
+ * Mainnet confirmation: print the simulated fee, then require the operator to
+ * type "mainnet" on an interactive terminal. Never auto-confirms.
+ */
+async function confirmMainnetSend(rule: string, fee: SubmitFeeEstimate): Promise<boolean> {
+  process.stdout.write(
+    [
+      `MAINNET submit: add_context_rule "${rule}"`,
+      `  estimated fee: ${formatXlm(fee.totalStroops)} XLM (${fee.totalStroops} stroops; resource ${fee.resourceStroops})`,
+    ].join('\n') + '\n',
+  );
+  if (!process.stdin.isTTY) {
+    process.stderr.write('refusing: mainnet confirmation needs an interactive terminal\n');
+    return false;
+  }
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    const answer = await rl.question('Type "mainnet" to sign and submit, anything else to skip: ');
+    return answer.trim() === 'mainnet';
+  } finally {
+    rl.close();
+  }
 }
 
 async function cmdPrepareInstall(rest: readonly string[]): Promise<void> {
@@ -460,6 +493,7 @@ async function cmdInstall(rest: readonly string[]): Promise<void> {
     identity,
     dryRun,
     ...(onlyNames !== undefined ? { onlyNames } : {}),
+    ...(identity.network === 'mainnet' ? { confirmSend: confirmMainnetSend } : {}),
   });
 
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
@@ -500,7 +534,9 @@ async function cmdInstall(rest: readonly string[]): Promise<void> {
     } catch {
       // non-fatal
     }
-    process.stdout.write(`explorer.account: ${TESTNET_EXPLORER_CONTRACT}${smartAccount}\n`);
+    process.stdout.write(
+      `explorer.account: ${EXPLORER_CONTRACT[identity.network]}${smartAccount}\n`,
+    );
   }
 }
 

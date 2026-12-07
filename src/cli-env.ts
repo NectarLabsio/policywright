@@ -6,6 +6,8 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { Keypair } from '@stellar/stellar-sdk';
+import { NETWORK_PASSPHRASES, RPC_URLS } from './network.js';
 import { badInput, networkError } from './sources/errors.js';
 
 // FrequencyLimitPolicy with the authenticated-signer check (wasm 6d5e844e…),
@@ -15,6 +17,28 @@ export const DEFAULT_FREQUENCY_POLICY = 'CASHG63RQLMP436SKVSXSAKMRU2OQQN4ZBVYGSM
 
 export const TESTNET_EXPLORER_TX = 'https://stellar.expert/explorer/testnet/tx/';
 export const TESTNET_EXPLORER_CONTRACT = 'https://stellar.expert/explorer/testnet/contract/';
+
+/** Networks the install path can submit to. */
+export type InstallNetwork = 'testnet' | 'mainnet';
+
+export const EXPLORER_TX: Readonly<Record<InstallNetwork, string>> = {
+  testnet: TESTNET_EXPLORER_TX,
+  mainnet: 'https://stellar.expert/explorer/public/tx/',
+};
+
+export const EXPLORER_CONTRACT: Readonly<Record<InstallNetwork, string>> = {
+  testnet: TESTNET_EXPLORER_CONTRACT,
+  mainnet: 'https://stellar.expert/explorer/public/contract/',
+};
+
+/** Stroops (1e-7 XLM) as a decimal XLM string, without float rounding. */
+export function formatXlm(stroops: bigint): string {
+  const sign = stroops < 0n ? '-' : '';
+  const abs = stroops < 0n ? -stroops : stroops;
+  const whole = abs / 10_000_000n;
+  const frac = (abs % 10_000_000n).toString().padStart(7, '0').replace(/0+$/, '');
+  return `${sign}${whole}${frac.length > 0 ? `.${frac}` : ''}`;
+}
 
 /** Load `.env` key/value pairs without printing secrets. */
 export function loadDotEnv(cwd: string = process.cwd()): Record<string, string> {
@@ -42,7 +66,7 @@ export interface TestnetIdentity {
   readonly network: 'testnet';
 }
 
-/** Resolve the funded testnet identity; refuses any non-testnet network. */
+/** Resolve the funded testnet identity for account:create; refuses any other network. */
 export function requireTestnetIdentity(
   networkFlag: string | undefined,
   cwd?: string,
@@ -50,8 +74,76 @@ export function requireTestnetIdentity(
   const env = loadDotEnv(cwd);
   const network = networkFlag ?? env['STELLAR_NETWORK'] ?? 'testnet';
   if (network !== 'testnet') {
-    throw badInput(`account:create / install are TESTNET ONLY (refusing network=${network})`);
+    throw badInput(
+      `account:create is testnet only: it deploys the repository's smart-account wasm, and no Policywright-built contract is deployed to mainnet (refusing network=${network})`,
+    );
   }
+  return { ...requireTestnetKeys(env), network: 'testnet' };
+}
+
+export interface InstallIdentity {
+  readonly secretKey: string;
+  readonly publicKey: string;
+  readonly network: InstallNetwork;
+}
+
+/**
+ * Resolve the identity for `install`. Testnet is the default and uses
+ * STELLAR_SECRET_KEY / STELLAR_PUBLIC_KEY. Mainnet needs all of:
+ * - an explicit `--network mainnet` flag (STELLAR_NETWORK in .env alone is
+ *   refused, so a stray env value cannot point a run at mainnet);
+ * - its own POLICYWRIGHT_MAINNET_SECRET_KEY / POLICYWRIGHT_MAINNET_PUBLIC_KEY,
+ *   which must differ from the testnet key and match each other.
+ */
+export function requireInstallIdentity(
+  networkFlag: string | undefined,
+  env: Record<string, string>,
+): InstallIdentity {
+  if (networkFlag === undefined) {
+    const fromEnv = env['STELLAR_NETWORK'];
+    if (fromEnv !== undefined && fromEnv !== 'testnet') {
+      throw badInput(
+        `STELLAR_NETWORK=${fromEnv} in .env is ignored for install; pass --network ${fromEnv} explicitly`,
+      );
+    }
+    const id = requireTestnetKeys(env);
+    return { ...id, network: 'testnet' };
+  }
+  if (networkFlag === 'testnet') {
+    return { ...requireTestnetKeys(env), network: 'testnet' };
+  }
+  if (networkFlag !== 'mainnet') {
+    throw badInput(`install supports --network testnet or mainnet (got ${networkFlag})`);
+  }
+  const secretKey = env['POLICYWRIGHT_MAINNET_SECRET_KEY'];
+  const publicKey = env['POLICYWRIGHT_MAINNET_PUBLIC_KEY'];
+  if (secretKey === undefined || secretKey.length === 0) {
+    throw badInput('POLICYWRIGHT_MAINNET_SECRET_KEY missing from .env (mainnet uses its own key)');
+  }
+  if (publicKey === undefined || publicKey.length === 0) {
+    throw badInput('POLICYWRIGHT_MAINNET_PUBLIC_KEY missing from .env');
+  }
+  if (secretKey === env['STELLAR_SECRET_KEY']) {
+    throw badInput('the mainnet key must differ from the testnet STELLAR_SECRET_KEY');
+  }
+  let derived: string;
+  try {
+    derived = Keypair.fromSecret(secretKey).publicKey();
+  } catch {
+    throw badInput('POLICYWRIGHT_MAINNET_SECRET_KEY is not a valid Stellar secret');
+  }
+  if (derived !== publicKey) {
+    throw badInput(
+      'POLICYWRIGHT_MAINNET_PUBLIC_KEY does not match POLICYWRIGHT_MAINNET_SECRET_KEY',
+    );
+  }
+  return { secretKey, publicKey, network: 'mainnet' };
+}
+
+function requireTestnetKeys(env: Record<string, string>): {
+  secretKey: string;
+  publicKey: string;
+} {
   const secretKey = env['STELLAR_SECRET_KEY'];
   const publicKey = env['STELLAR_PUBLIC_KEY'];
   if (secretKey === undefined || secretKey.length === 0) {
@@ -60,7 +152,18 @@ export function requireTestnetIdentity(
   if (publicKey === undefined || publicKey.length === 0) {
     throw badInput('STELLAR_PUBLIC_KEY missing from .env');
   }
-  return { secretKey, publicKey, network: 'testnet' };
+  return { secretKey, publicKey };
+}
+
+/**
+ * stellar-cli network arguments. Testnet uses the built-in alias. Mainnet
+ * names the RPC and passphrase explicitly (FACTS.md §7.4), because stellar-cli
+ * ships no default mainnet RPC.
+ */
+export function stellarCliNetworkArgs(network: InstallNetwork): readonly string[] {
+  return network === 'testnet'
+    ? ['--network', 'testnet']
+    : ['--rpc-url', RPC_URLS.mainnet, '--network-passphrase', NETWORK_PASSPHRASES.mainnet];
 }
 
 export interface StellarCliResult {
