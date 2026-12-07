@@ -15,14 +15,14 @@ preferred path remains **BLOCKED-honest** for unpacked extension bridge —
 
 **Honest gate summary:**
 
-| Beat                  | Surface                           | Status (2026-09-17)                                                                                                                |
-| --------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| 0 Cold open           | repo, CI, docs                    | Recorded (narrated) — docs live (`policywright.lemmalabs.space`, Shipped)                                                          |
-| 1 Agent asks          | MCP + Claude skill                | Recorded — transcripts + narrated deck / live CLI synth                                                                            |
-| 2 Deny table          | dry-run + `--constrain-arguments` | Recorded (narrated)                                                                                                                |
-| 3 Artefacts           | compose + generate                | Recorded (narrated)                                                                                                                |
-| 4 Install / Freighter | wallet + verify                   | Verify green on camera (local-signer); Freighter popup **BLOCKED-honest**. **Omit chain kill-shot** (S3 BLOCKED).                  |
-| 5 Proof wall          | EVIDENCE + close                  | Recorded (narrated)                                                                                                                |
+| Beat                  | Surface                           | Status (2026-09-17)                                                                                               |
+| --------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 0 Cold open           | repo, CI, docs                    | Recorded (narrated) — docs live (`policywright.lemmalabs.space`, Shipped)                                         |
+| 1 Agent asks          | MCP + Claude skill                | Recorded — transcripts + narrated deck / live CLI synth                                                           |
+| 2 Deny table          | dry-run + `--constrain-arguments` | Recorded (narrated)                                                                                               |
+| 3 Artefacts           | compose + generate                | Recorded (narrated)                                                                                               |
+| 4 Install / Freighter | wallet + verify                   | Verify green on camera (local-signer); Freighter popup **BLOCKED-honest**. **Omit chain kill-shot** (S3 BLOCKED). |
+| 5 Proof wall          | EVIDENCE + close                  | Recorded (narrated)                                                                                               |
 
 S3 chain enforcement through the C-account was **BLOCKED-honest**
 ([evidence/REALITY-CHECK.md](../evidence/REALITY-CHECK.md)). Do **not** film

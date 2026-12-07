@@ -6,14 +6,8 @@
 import freighterApi from 'https://esm.sh/@stellar/freighter-api@3.0.0';
 import * as StellarSdk from 'https://esm.sh/@stellar/stellar-sdk@13.1.0';
 
-const {
-  isConnected,
-  isAllowed,
-  requestAccess,
-  getAddress,
-  getNetwork,
-  signTransaction,
-} = freighterApi;
+const { isConnected, isAllowed, requestAccess, getAddress, getNetwork, signTransaction } =
+  freighterApi;
 
 const { Account, BASE_FEE, Contract, TransactionBuilder, rpc, Address, nativeToScVal, xdr } =
   StellarSdk;
@@ -258,9 +252,7 @@ function buildAddContextRuleOp(smartAccount, rule) {
 async function waitForSuccess(server, sent, ruleName) {
   if (sent.status === 'ERROR') {
     const detail =
-      sent.errorResultXdr ??
-      sent.errorResult?.toXDR?.('base64') ??
-      JSON.stringify(sent);
+      sent.errorResultXdr ?? sent.errorResult?.toXDR?.('base64') ?? JSON.stringify(sent);
     throw new Error(`send ${ruleName} ERROR: ${detail}`);
   }
   if (sent.status === 'SUCCESS') {
@@ -295,10 +287,13 @@ signBtn.addEventListener('click', async () => {
     const results = [];
 
     for (const rule of plan.rules) {
-      const tx = new TransactionBuilder(new Account(account.accountId(), account.sequenceNumber()), {
-        fee: BASE_FEE,
-        networkPassphrase: passphrase,
-      })
+      const tx = new TransactionBuilder(
+        new Account(account.accountId(), account.sequenceNumber()),
+        {
+          fee: BASE_FEE,
+          networkPassphrase: passphrase,
+        },
+      )
         .addOperation(buildAddContextRuleOp(plan.smartAccount, rule))
         .setTimeout(180)
         .build();

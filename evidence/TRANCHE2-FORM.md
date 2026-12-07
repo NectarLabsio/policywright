@@ -62,10 +62,10 @@ https://policywright.lemmalabs.space
 
 **Criterion:** Skill packaged; a demo shows "grant permission to do X from this transaction" producing a reviewed policy.
 
-| Proof       | Link                                                                                                              |
-| ----------- | ----------------------------------------------------------------------------------------------------------------- |
-| Skill       | https://github.com/kunaldrall29/policywright/blob/cursor/t2-complete-production-93d7/skills/policywright/SKILL.md |
-| Demo script | https://github.com/kunaldrall29/policywright/blob/cursor/t2-complete-production-93d7/docs/skill-demo-script.md    |
+| Proof       | Link                                                                                                                                         |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Skill       | https://github.com/kunaldrall29/policywright/blob/cursor/t2-complete-production-93d7/skills/policywright/SKILL.md                            |
+| Demo script | https://github.com/kunaldrall29/policywright/blob/cursor/t2-complete-production-93d7/docs/skill-demo-script.md                               |
 | Recording   | https://github.com/kunaldrall29/policywright/blob/cursor/t2-complete-production-93d7/evidence/sessions/skill-demo-conversation-2026-09-17.md |
 
 **Status:** COMPLETE — packaged + recorded skill conversation (2026-09-17).
@@ -203,38 +203,38 @@ Yes
 Tranche 2 (Pre-Launch #2 — Testnet) deliverables for Policywright (SCF #44,
 “Record-to-Policy MCP + Agent skill”), matching the approved award plan:
 
-1) MCP server — Local stdio MCP exposing exactly four tools: record,
-synthesize, simulate, verify (no install/deploy tool by design). Deterministic
-structured I/O; CI stdio tests green. Reference session recorded.
-Proof: https://github.com/kunaldrall29/policywright/blob/cursor/t2-complete-production-93d7/src/mcp/server.ts
-Session: https://github.com/kunaldrall29/policywright/blob/cursor/t2-complete-production-93d7/evidence/sessions/mcp-reference-session-latest.md
+1. MCP server — Local stdio MCP exposing exactly four tools: record,
+   synthesize, simulate, verify (no install/deploy tool by design). Deterministic
+   structured I/O; CI stdio tests green. Reference session recorded.
+   Proof: https://github.com/kunaldrall29/policywright/blob/cursor/t2-complete-production-93d7/src/mcp/server.ts
+   Session: https://github.com/kunaldrall29/policywright/blob/cursor/t2-complete-production-93d7/evidence/sessions/mcp-reference-session-latest.md
 
-2) Agent skill — Packaged Claude/Agent skill (`skills/policywright/SKILL.md`)
-wrapping the MCP with clarification prompts (cap / lifetime / argument
-constraints), UNAUDITED banner, and install refused as an agent action.
-Conversation recording: https://github.com/kunaldrall29/policywright/blob/cursor/t2-complete-production-93d7/evidence/sessions/skill-demo-conversation-2026-09-17.md
+2. Agent skill — Packaged Claude/Agent skill (`skills/policywright/SKILL.md`)
+   wrapping the MCP with clarification prompts (cap / lifetime / argument
+   constraints), UNAUDITED banner, and install refused as an agent action.
+   Conversation recording: https://github.com/kunaldrall29/policywright/blob/cursor/t2-complete-production-93d7/evidence/sessions/skill-demo-conversation-2026-09-17.md
 
-3) Dry-run harness + argument-level scope — Permit/deny/flag report for the
-recorded Blend claim→Soroswap flow; BLND→XLM is a flag with constraints off
-and a deny with `--constrain-arguments`. Tests green.
-Reports: https://github.com/kunaldrall29/policywright/blob/cursor/t2-complete-production-93d7/examples/live/simulation-report-args-off.md
-https://github.com/kunaldrall29/policywright/blob/cursor/t2-complete-production-93d7/examples/live/simulation-report-args-on.md
+3. Dry-run harness + argument-level scope — Permit/deny/flag report for the
+   recorded Blend claim→Soroswap flow; BLND→XLM is a flag with constraints off
+   and a deny with `--constrain-arguments`. Tests green.
+   Reports: https://github.com/kunaldrall29/policywright/blob/cursor/t2-complete-production-93d7/examples/live/simulation-report-args-off.md
+   https://github.com/kunaldrall29/policywright/blob/cursor/t2-complete-production-93d7/examples/live/simulation-report-args-on.md
 
-4) Net-new policy codegen with storage segregation (compose-first) — Emits
-stock OZ `spending_limit` where it fits and a generated
-`FrequencyLimitPolicy` (storage keyed by smart_account + context_rule_id)
-where it does not. Both compile and pass simulation; FrequencyLimitPolicy
-live on testnet.
-Contract: https://stellar.expert/explorer/testnet/contract/CDSVPSTSKMJ2EEP4FOJ3NNIJZY5DKVA3VV5BM453AOYIWCLD4NMG2ZPP
-Wasm: 42227f2b6150c95a7084bb7c5ff2e7a40793eae39bf0c5dc95bd752d18ee6eed
+4. Net-new policy codegen with storage segregation (compose-first) — Emits
+   stock OZ `spending_limit` where it fits and a generated
+   `FrequencyLimitPolicy` (storage keyed by smart_account + context_rule_id)
+   where it does not. Both compile and pass simulation; FrequencyLimitPolicy
+   live on testnet.
+   Contract: https://stellar.expert/explorer/testnet/contract/CDSVPSTSKMJ2EEP4FOJ3NNIJZY5DKVA3VV5BM453AOYIWCLD4NMG2ZPP
+   Wasm: 42227f2b6150c95a7084bb7c5ff2e7a40793eae39bf0c5dc95bd752d18ee6eed
 
-5) Wallet / smart-account install (testnet E2E) — Testnet OZ smart account
-with three installed context rules (swap / harvest / native transfer), live
-on-chain verify green. Signing path: labeled local-signer fallback (FACTS);
-Freighter preferred path attempted and documented honestly when the browser
-bridge was unavailable. Narrated E2E demo recorded.
-Smart account: https://stellar.expert/explorer/testnet/contract/CAXBVHXP4QCWFNWW223JC6DAZHRXDUS5NDRSZMFSEYKCX4C3C5U4ERXT
-Install txs: https://stellar.expert/explorer/testnet/tx/5907ecbf76be7738fc1468dbfb4023a4833fe63a011dbe73b85268ce9b6fe8da · https://stellar.expert/explorer/testnet/tx/589faaad0a4ff19fed88b5fe9714f21d930b4b541b9b24469d34868bb54b30aa · https://stellar.expert/explorer/testnet/tx/36791fe400463f32654ed8b003c7d7c776e5fe9775bc3631ff835e1a41a44654
+5. Wallet / smart-account install (testnet E2E) — Testnet OZ smart account
+   with three installed context rules (swap / harvest / native transfer), live
+   on-chain verify green. Signing path: labeled local-signer fallback (FACTS);
+   Freighter preferred path attempted and documented honestly when the browser
+   bridge was unavailable. Narrated E2E demo recorded.
+   Smart account: https://stellar.expert/explorer/testnet/contract/CAXBVHXP4QCWFNWW223JC6DAZHRXDUS5NDRSZMFSEYKCX4C3C5U4ERXT
+   Install txs: https://stellar.expert/explorer/testnet/tx/5907ecbf76be7738fc1468dbfb4023a4833fe63a011dbe73b85268ce9b6fe8da · https://stellar.expert/explorer/testnet/tx/589faaad0a4ff19fed88b5fe9714f21d930b4b541b9b24469d34868bb54b30aa · https://stellar.expert/explorer/testnet/tx/36791fe400463f32654ed8b003c7d7c776e5fe9775bc3631ff835e1a41a44654
 
 Bonus generality: novel sample-vault deposit→withdraw (no Blend/Soroswap
 assumptions) with same-day hashes for agent sessions.
@@ -295,6 +295,7 @@ Policywright is local-first — no hosted login, no API keys, no PII, no
 custodied secrets. Testers run on their machine against Soroban **testnet**.
 
 How to try it:
+
 1. Clone https://github.com/kunaldrall29/policywright (branch
    `cursor/t2-complete-production-93d7` or merged `main` once landed).
 2. `npm ci` then `npm test` and `npm run demo`.

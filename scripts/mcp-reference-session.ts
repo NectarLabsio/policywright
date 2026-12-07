@@ -18,11 +18,7 @@ function log(s: string): void {
   process.stdout.write(`${s}\n`);
 }
 
-async function call(
-  client: Client,
-  name: string,
-  args: Record<string, unknown>,
-): Promise<unknown> {
+async function call(client: Client, name: string, args: Record<string, unknown>): Promise<unknown> {
   log(`\n### tool: ${name}`);
   log('```json');
   log(JSON.stringify(args, null, 2));
@@ -40,9 +36,16 @@ async function call(
     }
   })();
   const pretty = JSON.stringify(parsed, null, 2);
-  log(pretty.length > 4000 ? `${pretty.slice(0, 4000)}\n… [truncated ${pretty.length} chars]` : pretty);
+  log(
+    pretty.length > 4000
+      ? `${pretty.slice(0, 4000)}\n… [truncated ${pretty.length} chars]`
+      : pretty,
+  );
   log('```');
-  if ((result as { isError?: boolean }).isError && !(args as { __allowError?: boolean }).__allowError) {
+  if (
+    (result as { isError?: boolean }).isError &&
+    !(args as { __allowError?: boolean }).__allowError
+  ) {
     throw new Error(`tool ${name} returned isError`);
   }
   return parsed;
@@ -56,7 +59,7 @@ async function main(): Promise<void> {
   log('Fixtures: sample-vault 2026-09-17 recording + verify fixtures');
   log('');
   log(
-    'Built in response to the SCF \'OZ accounts policy builder\' RFP (Q2 2026), funded in round SCF #44 as the awarded submission \'Record-to-Policy MCP + Agent skill.\'',
+    "Built in response to the SCF 'OZ accounts policy builder' RFP (Q2 2026), funded in round SCF #44 as the awarded submission 'Record-to-Policy MCP + Agent skill.'",
   );
 
   const transport = new StdioClientTransport({
@@ -69,7 +72,9 @@ async function main(): Promise<void> {
 
   const listed = await client.listTools();
   log('\n## tools/list');
-  log((listed.tools ?? []).map((t) => `- \`${t.name}\`: ${t.description?.slice(0, 120)}…`).join('\n'));
+  log(
+    (listed.tools ?? []).map((t) => `- \`${t.name}\`: ${t.description?.slice(0, 120)}…`).join('\n'),
+  );
   const names = (listed.tools ?? []).map((t) => t.name).sort();
   if (JSON.stringify(names) !== JSON.stringify(['record', 'simulate', 'synthesize', 'verify'])) {
     throw new Error(`unexpected tools: ${names.join(',')}`);
@@ -108,7 +113,11 @@ async function main(): Promise<void> {
       name: string;
       contextType: { type: string; contract: string };
       validUntilLedger: number | null;
-      policies: { policy: string; address: string | null; installParams: Record<string, unknown> }[];
+      policies: {
+        policy: string;
+        address: string | null;
+        installParams: Record<string, unknown>;
+      }[];
     }[];
   };
   const matchSnap = {
@@ -144,6 +153,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((e: unknown) => {
-  process.stderr.write(`${(e as Error).stack ?? e}\n`);
+  process.stderr.write(`${e instanceof Error ? (e.stack ?? e.message) : String(e)}\n`);
   process.exit(1);
 });

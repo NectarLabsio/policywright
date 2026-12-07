@@ -62,9 +62,7 @@ describe('verify/diff (on-chain vs emitted)', () => {
     });
     const result = diffEmittedVsOnChain(emitted, stripped);
     expect(result.ok).toBe(false);
-    const unverifiable = result.diffs.filter((d) =>
-      /install params unverifiable/i.test(d.message),
-    );
+    const unverifiable = result.diffs.filter((d) => /install params unverifiable/i.test(d.message));
     expect(unverifiable.length).toBeGreaterThan(0);
   });
 

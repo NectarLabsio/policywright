@@ -34,5 +34,12 @@ export default tseslint.config(
     files: ['eslint.config.js'],
     extends: [tseslint.configs.disableTypeChecked],
   },
+  // wallet/ is static browser ESM served as-is (CDN imports, DOM globals); it is
+  // not part of the TypeScript program, so it gets the untyped JS rules only.
+  {
+    files: ['wallet/**/*.js'],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { globals: { document: 'readonly', setTimeout: 'readonly' } },
+  },
   prettier,
 );

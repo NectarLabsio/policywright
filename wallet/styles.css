@@ -7,8 +7,8 @@
   --accent: #3d9cf0;
   --danger: #f07178;
   --ok: #7fd99a;
-  --mono: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
-  --sans: "IBM Plex Sans", "Segoe UI", sans-serif;
+  --mono: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+  --sans: 'IBM Plex Sans', 'Segoe UI', sans-serif;
 }
 
 * {
@@ -21,8 +21,7 @@ body {
   font-family: var(--sans);
   background:
     radial-gradient(1200px 600px at 10% -10%, #1b3a57 0%, transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, #243024 0%, transparent 50%),
-    var(--bg);
+    radial-gradient(900px 500px at 100% 0%, #243024 0%, transparent 50%), var(--bg);
   color: var(--ink);
 }
 

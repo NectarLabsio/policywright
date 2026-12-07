@@ -653,20 +653,20 @@ SCF form paste remains human (`TRANCHE2-FORM.md`). Cohort-wallet track → T3.
 
 Stated plainly so no reviewer has to infer it.
 
-| Item                                                       | Tranche | Status                                                                      |
-| ---------------------------------------------------------- | ------- | --------------------------------------------------------------------------- |
-| Simulated-transaction recording path                       | T1      | **Delivered** (D1.1, 2026-08-03)                                            |
-| Compile the generated policy                               | T1      | **Delivered** (D1.3, 2026-08-03)                                            |
-| Deploy a generated policy to testnet                       | T1      | **Delivered** (D1.3, 2026-08-03)                                            |
-| Resolve `valid_until` ledger-sequence mismatch             | T1      | **Delivered** (D1.2, 2026-08-03)                                            |
-| Resolve context-rule scope granularity                     | T1      | **Delivered** (D1.2, 2026-08-03)                                            |
-| MCP server (4 tools) + stdio tests                         | T2      | **Delivered** — D2.1 + recorded stdio session                               |
-| Claude skill packaged                                      | T2      | **Delivered** — D2.2 + recorded skill conversation                          |
-| Dry-run + argument-level scope                             | T2      | **Delivered** — D2.3                                                        |
-| Net-new policy codegen with storage segregation            | T2      | **Delivered** — D2.4                                                        |
-| Wallet / testnet smart-account install (local-signer path) | T2      | **Delivered** — D2.5 fallback; Freighter preferred **BLOCKED-honest**       |
-| End-to-end demo video                                      | T2      | **Delivered** — narrated cuts in [evidence/demo/](./demo/)                  |
-| Audit, mainnet, OZ validation, walkthroughs                | T3      | Not started                                                                 |
+| Item                                                       | Tranche | Status                                                                |
+| ---------------------------------------------------------- | ------- | --------------------------------------------------------------------- |
+| Simulated-transaction recording path                       | T1      | **Delivered** (D1.1, 2026-08-03)                                      |
+| Compile the generated policy                               | T1      | **Delivered** (D1.3, 2026-08-03)                                      |
+| Deploy a generated policy to testnet                       | T1      | **Delivered** (D1.3, 2026-08-03)                                      |
+| Resolve `valid_until` ledger-sequence mismatch             | T1      | **Delivered** (D1.2, 2026-08-03)                                      |
+| Resolve context-rule scope granularity                     | T1      | **Delivered** (D1.2, 2026-08-03)                                      |
+| MCP server (4 tools) + stdio tests                         | T2      | **Delivered** — D2.1 + recorded stdio session                         |
+| Claude skill packaged                                      | T2      | **Delivered** — D2.2 + recorded skill conversation                    |
+| Dry-run + argument-level scope                             | T2      | **Delivered** — D2.3                                                  |
+| Net-new policy codegen with storage segregation            | T2      | **Delivered** — D2.4                                                  |
+| Wallet / testnet smart-account install (local-signer path) | T2      | **Delivered** — D2.5 fallback; Freighter preferred **BLOCKED-honest** |
+| End-to-end demo video                                      | T2      | **Delivered** — narrated cuts in [evidence/demo/](./demo/)            |
+| Audit, mainnet, OZ validation, walkthroughs                | T3      | Not started                                                           |
 
 ---
 
@@ -695,7 +695,7 @@ with no credentials at all.
 | 2026-08-03 | D1.3 delivered: the generated policy as a compiled crate against the real OZ `Policy` trait (25 Rust tests; emitter byte-equality locked in CI), reproducible wasm build, and a hash-verified testnet deployment (`CDSVPSTS…2ZPP`); deploy script + deployment log added; FACTS §1.4–1.6 and §5 record the toolchain, CLI-surface, and deployment facts.                                                                                                                   |
 | 2026-08-03 | D1.2 delivered: versioned `context-rule.json` (schema v1) with installable OZ rules and real stock `spending_limit` params, emitted and committed for the real recorded sequence; field-by-field install-signature cross-check kept as a CI test; 28 new network-free tests (86 total). Closed the §4.1/§4.2 divergences.                                                                                                                                                  |
 | 2026-08-03 | D1.4 delivered: license switched Apache-2.0 → MIT per the funded plan; CI gains Rust caching and a pinned stellar-cli wasm build with hash reporting; README corrected (SCF #44 / "Record-to-Policy MCP + Agent skill" — the #43 / "OZ accounts policy builder" attribution was wrong — and the CI badge now points at this repo); completion criteria recorded per D1.x; demo script with really-executed expected outputs; `.env.example`, CONTRIBUTING.md, repo topics. |
-| 2026-09-17 | T2 blockers clearance: MCP + skill sessions committed; docs site redeployed to production (`policywright.lemmalabs.space`); Freighter preferred path documented BLOCKED-honest; fresh sample-vault hashes; partial demo capture.
+| 2026-09-17 | T2 blockers clearance: MCP + skill sessions committed; docs site redeployed to production (`policywright.lemmalabs.space`); Freighter preferred path documented BLOCKED-honest; fresh sample-vault hashes; partial demo capture.                                                                                                                                                                                                                                           |
 | 2026-09-16 | T2 D2.1–D2.5 evidence sections added (MCP four-tool stdio, Claude skill, dual argument-scope reports, compose+generate, testnet SA install + live verify). Human-recording blockers listed; reality-check + sample-vault S2 linked. Paste-ready form: [TRANCHE2-FORM.md](./TRANCHE2-FORM.md).                                                                                                                                                                              |
 
 ## Deployment log
