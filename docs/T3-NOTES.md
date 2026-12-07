@@ -5,6 +5,12 @@ belongs in Tranche 3 validation / walkthroughs.
 
 ## S3 — On-chain enforcement through the smart account
 
+**Status 2026-12-07: resolved.** `src/install/sign-delegated.ts` `submitDelegated`
+authorizes any call with per-context rule ids; `npm run cli -- prove` ran (a)–(e)
+on testnet. Outcomes and raw captures:
+[examples/live/2026-12-08/prove/](../examples/live/2026-12-08/prove/README.md);
+facts: FACTS.md §7.10. The notes below are the 2026-09 record.
+
 **Account (verify-green):**
 `CAXBVHXP4QCWFNWW223JC6DAZHRXDUS5NDRSZMFSEYKCX4C3C5U4ERXT`
 (see `evidence/demo-addresses.md`).
@@ -70,7 +76,7 @@ whose R-ids are cited below.
 - **Dependency line upgrades tied to packaging.** `@stellar/stellar-sdk` 17.x
   (required by stellar-wallets-kit 2.6.0), stellar-cli 28.x+ and any OZ 0.8
   (CAP-71-aware) adoption: decided in the Tranche 3 staleness pass (FACTS.md).
-- **R-12: prove enforcement on-chain.** No installed policy has authorized or
+- **R-12: prove enforcement on-chain.** _Resolved 2026-12-07 (FACTS.md §7.10)._ No installed policy has authorized or
   denied a real operation. OZ semantics do not block it: the account has
   `execute` (`smart_account/mod.rs:495-515`), out-of-scope is gated by
   `get_validated_context_by_id` and the caps by the `enforce` loop in

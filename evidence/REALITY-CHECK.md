@@ -17,14 +17,14 @@ Severity: `BLOCKER` | `BUG` | `DOC-GAP` | `UX-FRICTION` | `DESIGN-QUESTION` (→
 
 ## Scorecard
 
-| Scenario                     | Status              | Notes                                                                                                       |
-| ---------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------- |
-| S1 Cold developer, docs-only | **PASS**            | Clone path + `npm pack` → `npx policywright synth` on golden recording                                      |
-| S2 Novel flow (sample-vault) | **PASS**            | Original deposit→withdraw; pipeline clean; no Blend/Soroswap leak                                           |
-| S3 Chain enforcement         | **BLOCKED-honest**  | Verify green; user calls through C-account blocked on AuthPayload signing                                   |
-| S4 Agent session             | **PASS** (scripted) | [evidence/sessions/mcp-reference-session-latest.md](./sessions/mcp-reference-session-latest.md)             |
-| S5 Skill session             | **PASS** (scripted) | [evidence/sessions/skill-demo-conversation-2026-09-17.md](./sessions/skill-demo-conversation-2026-09-17.md) |
-| S6 Hostile inputs            | **PASS**            | All cases typed + actionable; zero-involvement fixed                                                        |
+| Scenario                     | Status                           | Notes                                                                                                                   |
+| ---------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| S1 Cold developer, docs-only | **PASS**                         | Clone path + `npm pack` → `npx policywright synth` on golden recording                                                  |
+| S2 Novel flow (sample-vault) | **PASS**                         | Original deposit→withdraw; pipeline clean; no Blend/Soroswap leak                                                       |
+| S3 Chain enforcement         | **PASS** (2026-12-07, Tranche 3) | Was BLOCKED-honest on AuthPayload signing; (a)–(e) now on-chain — [prove/](../examples/live/2026-12-08/prove/README.md) |
+| S4 Agent session             | **PASS** (scripted)              | [evidence/sessions/mcp-reference-session-latest.md](./sessions/mcp-reference-session-latest.md)                         |
+| S5 Skill session             | **PASS** (scripted)              | [evidence/sessions/skill-demo-conversation-2026-09-17.md](./sessions/skill-demo-conversation-2026-09-17.md)             |
+| S6 Hostile inputs            | **PASS**                         | All cases typed + actionable; zero-involvement fixed                                                                    |
 
 **Verdict:** S1, S2, S6 green; S3 honestly BLOCKED (named cause); S4/S5 human blockers documented. Gate met.
 
@@ -96,6 +96,13 @@ Simulate report: permit / over-cap deny / unseen fn deny / lifetime deny / frequ
 ---
 
 ## S3 — Chain enforcement
+
+> **Update 2026-12-07 (Tranche 3): PASS.** The Delegated(G) signer now authorizes any call
+> (`submitDelegated`, `npm run cli -- prove`). On smart account `CA5PHZEK…WZ4D`, a synthesized rule
+> permitted the in-scope transfer and rejected over-cap (#3221), out-of-scope (#3002),
+> non-`transfer` (#3223) and over-frequency (#3231) calls on-chain:
+> [examples/live/2026-12-08/prove/](../examples/live/2026-12-08/prove/README.md). The record below is
+> the 2026-09 state, kept as written.
 
 **Account:** `CAXBVHXP4QCWFNWW223JC6DAZHRXDUS5NDRSZMFSEYKCX4C3C5U4ERXT`  
 **Live verify:** green vs `examples/live/context-rule.json` (3 rules).

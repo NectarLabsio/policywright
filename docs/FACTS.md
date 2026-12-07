@@ -1020,12 +1020,69 @@ established (getLedgerEntries on every `ConfigSettingId`, testnet ledger
   5231400–5231427; chain at 6129209 on 2026-12-08
   (`examples/live/2026-12-08/`). Its "live verify green" no longer holds.
 
+### 7.10 On-chain enforcement through a smart account (testnet, 2026-12-07 UTC)
+
+Source: live testnet runs. Raw captures and per-case table in
+[`examples/live/2026-12-08/prove/`](../examples/live/2026-12-08/prove/README.md);
+the codes are re-asserted from the captured diagnostic events by
+`test/prove.test.ts`.
+
+- **Testnet IDs (stellar-accounts 0.7.3, stellar-cli 27.1.0 builds):**
+
+  | Role                                                   | ID                                                         | Wasm sha256     | Deploy tx                                        |
+  | ------------------------------------------------------ | ---------------------------------------------------------- | --------------- | ------------------------------------------------ |
+  | Smart account                                          | `CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D` | `4bf6ab60…7737` | `f4639506…32be`                                  |
+  | Stock `spending_limit` wrapper                         | `CD7YKYHDTNLDNQXITEYMECZN7C5THXIJNAJ6NYYTY3OGG2MELFGWHHRA` | `b8131a83…fd49` | upload `15058441…65d8`, deploy `168f0dec…4f5b3e` |
+  | PWT test-asset SAC (owner-issued; out-of-scope target) | `CDAWH4G7EXIMH5D3INO3DBXYBAQCWW6NXQ3OFVLR66XMQRAR3TFI2S42` | SAC             | `824f91c2…2a5f`                                  |
+
+  Delegate signer key: `GCXAF7QJDM36X6JVO6VF25S66D6RJDQ7OLZLYURHEBHJKU3PYLX3ZYFQ`
+  (testnet; secret in the gitignored `.env` as
+  `POLICYWRIGHT_DELEGATE_SECRET_KEY`).
+
+- **The rule:** synthesized from the owner's recorded 2 XLM outflow
+  (`3024e157…9e8d`). Installed as rule 1 (`pw:transfer`, CallContract(XLM
+  SAC), policies `[CAHJ2VL7… FrequencyLimitPolicy ≤2/3600 s, CD7YKYHD…
+spending_limit 22000000 per 17280 ledgers]`, signer Delegated(delegate)) by
+  tx `025b4d67…68b3`. Live verify returns `ok`.
+- **Outcomes (delegate signing):**
+  - (a) 1 XLM SUCCESS;
+  - (b) 3 XLM FAILED, `spending_limit` #3221 `SpendingLimitExceeded`;
+  - (c) PWT `transfer` FAILED, smart account #3002 `UnvalidatedContext`;
+  - (e) XLM `approve` FAILED, `spending_limit` #3223 `NotAllowed`;
+  - (d1) 1 XLM SUCCESS;
+  - (d2) third call FAILED, FrequencyLimitPolicy #3231 `CallLimitExceeded`;
+  - (c2) citing rule 0, where the delegate is not a signer: rejected in
+    simulation, #3002.
+- **Policy order is the install order.** Rule 1 lists FrequencyLimitPolicy
+  first. In (b), the transaction's events show
+  `frequency_limit_enforced {calls_in_window: 2}` before `spending_limit`
+  trapped. A rejected transaction rolls back the frequency count.
+- **Function scoping is enforced by the stock policy, not the rule.** A
+  CallContract rule admits any function on its contract (`storage.rs:289-304`;
+  RECONCILIATION rows 13-14).
+  `spending_limit::enforce` rejects any context that is not `transfer`
+  (`spending_limit.rs:240-292` at 0.7.3), so on this rule `approve` fails.
+  A rule without `spending_limit` would admit `approve`; the threat model
+  records this.
+- **The signer generalizes.**
+  - `src/install/sign-delegated.ts` `submitDelegated` authorizes any host
+    function with per-context rule ids, on any network the caller passes.
+  - `add_context_rule` installs and `prove` both use it.
+  - The digest is sha256(signature_payload ‖ XDR(Vec<u32>)), unchanged from
+    §7.2 at 0.7.3.
+- **Rejected calls can be submitted.** Simulation of a rejected call returns
+  no transaction data. A footprint merged from a passing template, the
+  unauthorized recording simulation and both nonce keys lets the transaction
+  land and fail inside `__check_auth`. The cause is then readable from
+  `getTransaction.diagnosticEventsXdr`.
+
 ---
 
 ## Changelog
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-08 | §7.10: on-chain enforcement proven on testnet through smart account `CA5PHZEK…WZ4D`. A synthesized rule installed with a separate delegate signer: in-scope transfer SUCCESS; over-cap (#3221), out-of-scope contract (#3002), non-`transfer` function (#3223) and over-frequency (#3231) FAILED on-chain, each with its rejecting contract decoded from diagnostic events. New testnet IDs: `spending_limit` wrapper `CD7YKYHD…`, PWT SAC `CDAWH4G7…`.                                                                                                                                                                                                                                                              |
 | 2026-12-08 | Gate 7 added (Tranche 3 re-verification): version table and decisions; `stellar-accounts` upgraded 0.7.2→0.7.3 for GHSA-jpg9-m7w4-c7wc (policies/ byte-identical; FrequencyLimitPolicy wasm now `45c946eb…`, redeployed to testnet as `CAHJ2VL7…6FTH`); Agent Skills format; mainnet RPC list and retention; Circle USDC issuer pinned; OZ mainnet deployments surveyed → **D3.4 BLOCKER** (no OZ-deployed policy); external-clock register; expired D2.5 rules.                                                                                                                                                                                                                                                     |
 | 2026-09-16 | D2.5: oz-smart-account + spending-limit-policy crates; CLI `account:create` / `install` / live `verify --smart-account`; testnet smart account `CAXBVHXP…` with three installed generated rules (FrequencyLimitPolicy ×2 + spending_limit wrapper); Delegated AuthPayload local-signer path documented.                                                                                                                                                                                                                                                                                                                                                                                                              |
 | 2026-09-16 | Gate 5 added (MCP SDK 1.30.0 + Claude Desktop/Code stdio registration; Agent Skills format moved to platform.claude.com/agentskills.io; stellar-wallets-kit 2.6.0 Freighter `signAuthEntry` supported; OZ v0.7.2 create/add_context_rule/add_policy re-check; RPC retention expiry for T1 tx hashes; policy contract still live; stellar-cli latest is v28.0.0 while repo pin stays 27.1.0). Phase 0 audit: [t2-state-audit.md](t2-state-audit.md), [RECONCILIATION-T2.md](RECONCILIATION-T2.md).                                                                                                                                                                                                                    |
