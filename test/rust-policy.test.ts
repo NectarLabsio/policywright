@@ -31,9 +31,9 @@ describe('renderFrequencyLimitPolicy', () => {
   it('keeps the unaudited banner verbatim at the top of the output', () => {
     expect(ILLUSTRATIVE_HEADER).toContain('ILLUSTRATIVE / UNAUDITED — NOT DEPLOY-READY');
     expect(ILLUSTRATIVE_HEADER).toContain(
-      'Generated contracts are illustrative and unaudited — not for production\n' +
-        '//  deployment until the Audit Bank audit.',
+      '//  Generated contracts are illustrative and unaudited — not for production deployment until independently reviewed.\n',
     );
+    expect(ILLUSTRATIVE_HEADER).not.toMatch(/audit bank/i);
     expect(renderFrequencyLimitPolicy(freq(1, 1)).startsWith(ILLUSTRATIVE_HEADER)).toBe(true);
   });
 

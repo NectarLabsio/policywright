@@ -171,4 +171,4 @@ export const TOOL_OUTPUT_FIELDS = {
 
 /** UNAUDITED banner string carried on synthesize outputs that include generated code. */
 export const UNAUDITED_BANNER =
-  'ILLUSTRATIVE / UNAUDITED — NOT DEPLOY-READY. Generated FrequencyLimitPolicy Rust is a starting point until the Tranche 3 Audit Bank audit.';
+  'ILLUSTRATIVE / UNAUDITED — NOT DEPLOY-READY. Generated contracts are illustrative and unaudited — not for production deployment until independently reviewed.';

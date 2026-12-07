@@ -10,8 +10,7 @@
 # exported as STELLAR_ACCOUNT for stellar-cli (which accepts a raw secret key
 # and signs with it) and is never printed.
 #
-# TESTNET ONLY. The generated contract is illustrative and unaudited — not
-# for production deployment until the Audit Bank audit.
+# TESTNET ONLY. Generated contracts are illustrative and unaudited — not for production deployment until independently reviewed.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
