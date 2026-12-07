@@ -21,6 +21,8 @@ import { RecorderError } from '../src/sources/errors.js';
 import { recordFromHashes, validateAccount, validateHash } from '../src/sources/rpc.js';
 import { ingestSimulation } from '../src/sources/simulation.js';
 import { loadFixture } from '../src/sources/fixture.js';
+import { parseRecordedJson } from '../src/sources/recorded.js';
+import { recordedTxToJson } from '../src/pipeline.js';
 import type { RecordedTx, TokenRef } from '../src/types.js';
 
 // ---------------------------------------------------------------------------
@@ -513,5 +515,35 @@ describe('fixture path (unchanged behaviour)', () => {
       expect(call.sourceHash).toBe(tx.hash);
       expect(call.authorizations).toEqual([]);
     }
+  });
+});
+
+describe('fresh Tranche 1 claim → swap (2026-08-08 captures)', () => {
+  const FRESH_CLAIM = '9fff676c46c5b00afb124cd4f59f63d76177c7b4585bde31a518acf923f0a0b6';
+  const FRESH_SWAP = 'ae943f998fd07dfd17536d8c25b714146f467ea222a6314f23cf7032cdc67c46';
+
+  it('re-decoding the raw captures reproduces the committed merged recording', async () => {
+    const committed = parseRecordedJson(
+      JSON.parse(
+        readFileSync(
+          new URL('../examples/live/recorded-claim-swap-fresh.json', import.meta.url),
+          'utf8',
+        ),
+      ),
+    );
+    // Token metadata was resolved live at capture time; replay it from the file.
+    const tokens = new Map(committed.flows.map((f) => [f.asset.contractId, f.asset]));
+    const decoded = [FRESH_CLAIM, FRESH_SWAP].map((h) =>
+      decodeTx(decodedTxInputFromCapture(loadCapture(h))),
+    );
+    const assembled = await assembleRecording(decoded, {
+      network: 'testnet',
+      source: 'rpc',
+      ...(committed.subject === null ? {} : { subject: committed.subject }),
+      resolveToken: (id) => Promise.resolve(tokens.get(id) ?? stubToken(id)),
+    });
+
+    // Compare in the serialised form a recording is stored in (bigint args → strings).
+    expect(parseRecordedJson(JSON.parse(recordedTxToJson(assembled)))).toEqual(committed);
   });
 });
