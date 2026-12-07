@@ -158,7 +158,7 @@ export const TOOL_OUTPUT_FIELDS = {
     'config',
     'unauditedBanner',
   ] as const,
-  simulate: ['schemaVersion', 'report', 'results', 'constrainArguments'] as const,
+  simulate: ['schemaVersion', 'report', 'results', 'deviations', 'constrainArguments'] as const,
   verify: [
     'schemaVersion',
     'ok',

@@ -10,8 +10,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import {
   pipelineRecord,
-  pipelineSimulate,
   pipelineSynthesize,
+  pipelineVerifyScenarios,
   recordedTxToJson,
   type RecordPipelineInput,
   type SynthPipelineInput,
@@ -160,11 +160,12 @@ export function toolSynthesize(args: Record<string, unknown>): unknown {
 
 /** MCP `simulate`. */
 export function toolSimulate(args: Record<string, unknown>): unknown {
-  const result = pipelineSimulate(synthInputFromArgs(args));
+  const result = pipelineVerifyScenarios(synthInputFromArgs(args));
   return {
     schemaVersion: MCP_SCHEMA_VERSION,
     report: result.report,
     results: result.results,
+    deviations: result.failures,
     constrainArguments: result.config.constrainArguments,
   };
 }

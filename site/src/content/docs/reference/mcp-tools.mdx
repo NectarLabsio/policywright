@@ -86,7 +86,9 @@ self-check (`npm run demo`). Map:
 
 ### `simulate` output fields
 
-`report`, `results`, `constrainArguments`.
+`report`, `results`, `deviations`, `constrainArguments`. `deviations` lists any
+scenario that did not reach its expected decision; it must be empty before the
+report is read as a review (the CLI `simulate` exits 2 in that case).
 
 ### `verify` input / output
 

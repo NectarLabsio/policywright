@@ -116,6 +116,8 @@ describe('MCP stdio server (four tools, network-free)', () => {
     const results = body['results'] as { decision: string }[];
     expect(results.length).toBeGreaterThan(0);
     expect(results.some((r) => r.decision === 'permit')).toBe(true);
+    // The harness self-check: every scenario reached its expected decision.
+    expect(body['deviations']).toEqual([]);
   });
 
   it('verify passes against the committed matching on-chain snapshot', async () => {

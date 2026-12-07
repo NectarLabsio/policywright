@@ -34,7 +34,8 @@ const TOOL_DESCRIPTIONS = {
     'Dry-run the built-in scenario suite against a synthesized spec (permit / deny / flag). ' +
     'Pure given the recording + SynthConfig. Use constrainArguments=true to show the ' +
     'argument-constraint deny (e.g. BLND→XLM) after showing the flag with it off. ' +
-    'Always dry-run before concluding a policy is safe to install.',
+    '`deviations` lists scenarios that did not reach their expected decision; it must be empty ' +
+    'before the report is read as a review. Always dry-run before concluding a policy is safe to install.',
   verify:
     'Diff emitted context-rule.json (+ attached policy install params) against an ' +
     'on-chain smart-account snapshot (fixture path or live smartAccount fetch). ' +

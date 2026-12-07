@@ -31,8 +31,8 @@ import { prepareInstall } from './install/prepare.js';
 import { LOCAL_SIGNER_REASON, submitInstall } from './install/submit.js';
 import {
   pipelineRecord,
-  pipelineSimulate,
   pipelineSynthesize,
+  pipelineVerifyScenarios,
   recordedTxToJson,
 } from './pipeline.js';
 import { renderReport } from './simulate.js';
@@ -182,7 +182,11 @@ function cmdSynth(config: SynthConfig, inputPath: string | undefined): void {
 }
 
 function cmdSimulate(config: SynthConfig, inputPath: string | undefined): void {
-  const { results, config: used } = pipelineSimulate({
+  const {
+    results,
+    failures,
+    config: used,
+  } = pipelineVerifyScenarios({
     ...(inputPath === undefined ? {} : { inputPath }),
     config,
   });
@@ -192,6 +196,19 @@ function cmdSimulate(config: SynthConfig, inputPath: string | undefined): void {
       constrainArguments: used.constrainArguments,
     })}\n`,
   );
+
+  // Each scenario carries the decision it should reach; a mismatch means the
+  // report contradicts itself (e.g. a row labelled "call to an unseen
+  // function" that the spec permits because the recording contains that
+  // function). `demo` fails on these, so `simulate` must not drop them.
+  if (failures.length > 0) {
+    process.stdout.write(
+      `\n${failures.length} scenario(s) did not behave as the harness expected — ` +
+        `the report above contradicts itself and must not be read as a review:\n` +
+        `${failures.map((f) => `  - ${f}`).join('\n')}\n`,
+    );
+    process.exitCode = 2;
+  }
 }
 
 /** Positional (non-flag) arguments, skipping each flag's value token. */
