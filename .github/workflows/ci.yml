@@ -32,6 +32,11 @@ jobs:
       - name: Test
         run: npm test
 
+      # The published entry points (CLI, MCP server) compile under the build
+      # config, not only under tsx.
+      - name: Build (tsc, dist/)
+        run: npm run build
+
       - name: Demo (offline smoke test)
         run: npm run demo
 
