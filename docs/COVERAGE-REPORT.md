@@ -1,7 +1,8 @@
 # Coverage report
 
-Measured 2026-12-08 (UTC 2026-12-07) after the TM-10 fix and the mainnet
-rails: 206 TypeScript tests in 16 files and 34 Rust tests, all passing. This report states what the tests
+Measured 2026-12-08 after the TM-10 fix, the mainnet rails and the D3.4
+rehearsal tooling: 223 TypeScript tests in 18 files and 34 Rust tests, all
+passing. This report states what the tests
 exercise, what they do not, and which threats in
 [THREAT-MODEL.md](THREAT-MODEL.md) each gap touches.
 
@@ -19,8 +20,8 @@ profile merge fails.
 
 ## TypeScript (Vitest, v8)
 
-Totals: statements and lines **53.94%** (2797/5185), branches **70.70%**
-(642/908), functions **82.58%** (147/178).
+Totals: statements and lines **54.57%** (3036/5563), branches **69.34%**
+(683/985), functions **80.30%** (159/198).
 
 ### Pure core (synthesis and dry-run)
 
@@ -31,7 +32,7 @@ These modules decide what a rule permits. Coverage floors are enforced in CI.
 | `src/synthesizer.ts`     | 97.50% | 94.48%   | 100%      | 90 / 85                  |
 | `src/simulate.ts`        | 97.61% | 94.59%   | 100%      | 90 / 85                  |
 | `src/rust-policy.ts`     | 100%   | 100%     | 100%      | 100 / 100                |
-| `src/emitter.ts`         | 90.66% | 72.72%   | 100%      | 85 / 58                  |
+| `src/emitter.ts`         | 90.86% | 74.46%   | 100%      | 85 / 58                  |
 | `src/sources/decode.ts`  | 81.69% | 72.10%   | 100%      | 80 / 70                  |
 | `src/install/args.ts`    | 75.86% | 42.42%   | 100%      | 75 / 40                  |
 | `src/install/prepare.ts` | 84.93% | 50.00%   | 100%      | 84 / 45                  |
@@ -51,15 +52,16 @@ These modules decide what a rule permits. Coverage floors are enforced in CI.
 These modules run in a subprocess or against the live chain, so v8 reports
 little or no coverage for them. Each is exercised as follows.
 
-| File                                             | v8 lines  | How it is exercised                                                                                                                                                      |
-| ------------------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/mcp/server.ts`, `tools.ts`, `errors.ts`     | 0%        | `test/mcp-stdio.test.ts` spawns the server over stdio: four-tool listing, each tool, error envelopes                                                                     |
-| `src/cli.ts`                                     | 0%        | `test/cli-simulate.test.ts` (subprocess, exit codes); `npm run demo` in CI; the live runs below                                                                          |
-| `src/install/sign-delegated.ts`                  | 22.07%    | Pure helpers unit-tested (`test/prove.test.ts`), including the empty signer set. The signing path ran live: installs and every `prove` transaction (FACTS §7.10–§7.12)   |
-| `src/install/prove.ts`                           | 28.40%    | Rejection decoder unit-tested; every committed capture re-decoded (`test/prove.test.ts`, `test/walkthroughs.test.ts`); command ran live                                  |
-| `src/verify/fetch.ts`                            | 49.36%    | Rule walk and keyless reads tested with a stubbed stellar-cli (`test/verify-fetch.test.ts`); live verify on `CA5PHZEK…WZ4D` returned `ok`                                |
-| `src/install/submit.ts`, `src/account/create.ts` | 11% / 0%  | Mainnet guards unit-tested before any simulation (`test/install-network.test.ts`); live testnet only otherwise: `account:create` deploy `f4639506…`, install `025b4d67…` |
-| `src/network.ts`, `src/cli-env.ts`               | 19% / 47% | Identity rules, network arguments and fee formatting unit-tested (`test/install-network.test.ts`); RPC calls run on every live path above                                |
+| File                                                  | v8 lines  | How it is exercised                                                                                                                                                                                                                                                                                                |
+| ----------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/mcp/server.ts`, `tools.ts`, `errors.ts`          | 0%        | `test/mcp-stdio.test.ts` spawns the server over stdio: four-tool listing, each tool, error envelopes                                                                                                                                                                                                               |
+| `src/cli.ts`                                          | 0%        | `test/cli-simulate.test.ts` (subprocess, exit codes); `npm run demo` in CI; the live runs below                                                                                                                                                                                                                    |
+| `src/install/sign-delegated.ts`                       | 22.16%    | Pure helpers unit-tested (`test/prove.test.ts`), including the empty signer set. The signing path ran live: installs and every `prove` transaction (FACTS §7.10–§7.13)                                                                                                                                             |
+| `src/install/prove.ts`                                | 65.87%    | Rejection decoder and mainnet key rules unit-tested; every committed capture re-decoded (`test/prove.test.ts`, `test/walkthroughs.test.ts`, `test/mainnet-rehearsal.test.ts`); command ran live                                                                                                                    |
+| `src/install/submit-source.ts`, `src/account/fund.ts` | 45% / 65% | Mainnet refusals and the source-only auth check unit-tested (`test/account-mainnet.test.ts`); ran live in the D3.4 rehearsal (FACTS §7.13)                                                                                                                                                                         |
+| `src/verify/fetch.ts`                                 | 49.36%    | Rule walk and keyless reads tested with a stubbed stellar-cli (`test/verify-fetch.test.ts`); live verify on `CA5PHZEK…WZ4D` returned `ok`                                                                                                                                                                          |
+| `src/install/submit.ts`, `src/account/create.ts`      | 11% / 42% | Mainnet guards, the account-wasm allowlist, the deploy encoding and contract-ID derivation (checked against the Smart Account Kit's published salts) unit-tested (`test/install-network.test.ts`, `test/account-mainnet.test.ts`); live: deploys `f4639506…` and `08d53ec9…`, installs `025b4d67…` and `19a2b976…` |
+| `src/network.ts`, `src/cli-env.ts`                    | 19% / 47% | Identity rules, network arguments and fee formatting unit-tested (`test/install-network.test.ts`); RPC calls run on every live path above                                                                                                                                                                          |
 
 ## Rust (cargo-llvm-cov, host target)
 

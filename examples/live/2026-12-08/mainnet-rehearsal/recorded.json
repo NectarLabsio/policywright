@@ -1,0 +1,53 @@
+{
+  "hash": "ab8620d809d1a473a02a739176bc5dcb6b05138e21a7520b646e65cb285dd520",
+  "network": "testnet",
+  "source": "rpc",
+  "ledger": 6138070,
+  "timestamp": 1796713999,
+  "subject": "CBFAS2ZROJOXOAYD3UCJWNS5FSVU7PDC2NCPVZDRMKTZFM4PZH75E6Y7",
+  "calls": [
+    {
+      "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "fnName": "transfer",
+      "args": [
+        "CBFAS2ZROJOXOAYD3UCJWNS5FSVU7PDC2NCPVZDRMKTZFM4PZH75E6Y7",
+        "GATUKCIMLZTQHNW3IFRNJWJZ5YDT5S2VFSTYMW3EXCKNPYVAYQCKKS3W",
+        "1000000"
+      ],
+      "sourceHash": "ab8620d809d1a473a02a739176bc5dcb6b05138e21a7520b646e65cb285dd520",
+      "authorizations": [
+        {
+          "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "fnName": "transfer",
+          "args": [
+            "CBFAS2ZROJOXOAYD3UCJWNS5FSVU7PDC2NCPVZDRMKTZFM4PZH75E6Y7",
+            "GATUKCIMLZTQHNW3IFRNJWJZ5YDT5S2VFSTYMW3EXCKNPYVAYQCKKS3W",
+            "1000000"
+          ],
+          "subInvocations": []
+        },
+        {
+          "contract": "CBFAS2ZROJOXOAYD3UCJWNS5FSVU7PDC2NCPVZDRMKTZFM4PZH75E6Y7",
+          "fnName": "__check_auth",
+          "args": [
+            "hex:d5a2307065208f72e6c15c1b392359f9536d022c9840bb1110a144d1c9ef2c4e"
+          ],
+          "subInvocations": []
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "asset": {
+        "contractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "symbol": "native",
+        "decimals": 7,
+        "resolved": true
+      },
+      "direction": "out",
+      "amount": "1000000"
+    }
+  ],
+  "warnings": []
+}

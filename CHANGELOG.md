@@ -15,7 +15,8 @@ First versioned release: the CLI (`policywright`), the MCP server
 
 - `prove`: runs one call through a smart account as a Delegated(G) signer and
   captures the on-chain outcome. A rejection names the contract and error
-  code, decoded from diagnostic events. CLI only, testnet only.
+  code, decoded from diagnostic events. CLI only; testnet by default, mainnet
+  gated as below.
 - On-chain enforcement proof on testnet. A synthesized rule permitted the
   in-scope transfer and rejected an over-cap, an out-of-scope, a
   non-`transfer` and an over-frequency call
@@ -38,6 +39,18 @@ First versioned release: the CLI (`policywright`), the MCP server
   simulated fee shown before a typed `mainnet` confirmation on an interactive
   terminal. `--frequency-policy` is refused on mainnet. Nothing has been
   installed on mainnet (`docs/mainnet-demo.md`).
+- `account:create --wasm-hash` deploys an instance of an already-uploaded
+  account wasm and uploads nothing. On mainnet it accepts only allow-listed
+  OpenZeppelin builds (today the v0.7.3 `multisig-account-example`,
+  `203e2970…`, rebuilt byte for byte). `account:fund` moves native XLM into a
+  smart account (mainnet cap 5 XLM). `prove --network mainnet` signs only
+  with `POLICYWRIGHT_MAINNET_*` keys. All three show the fee and wait for a
+  typed `mainnet`.
+- D3.4 path decided (FACTS §7.13) and rehearsed on testnet with the same
+  OpenZeppelin wasms as the mainnet run: account created, rule synthesized in
+  compose-only mode, installed against the stock v0.8.0 `spending_limit`,
+  verified, in-scope payment accepted and over-cap payment refused on-chain
+  with #3221 (`examples/live/2026-12-08/mainnet-rehearsal/`).
 - `synth` / `simulate --compose-only` (MCP `composeOnly`): stock OpenZeppelin
   policies only, no generated FrequencyLimitPolicy. A rule left with no stock
   policy is signer-only, with a warning.
@@ -57,6 +70,9 @@ First versioned release: the CLI (`policywright`), the MCP server
   default. THREAT-MODEL TM-10, FACTS §7.12.
 
 ### Changed
+
+- In compose-only mode the `synth` summary no longer mentions generated Rust;
+  it says every policy is a stock OpenZeppelin policy.
 
 - `stellar-accounts` 0.7.2 → 0.7.3 for GHSA-jpg9-m7w4-c7wc. The generated
   FrequencyLimitPolicy rebuilt reproducibly to wasm `45c946eb…6b7f`,

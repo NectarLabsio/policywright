@@ -1,0 +1,6 @@
+status: FAILED
+expected: reject → as expected
+tx: https://stellar.expert/explorer/testnet/tx/a287f5daab31ae8c276bab1352ddaf39e290daff36d9345886648c69783cecc1
+rejected on-chain by: CC3CEYQAP6NPNFIYSWL5MVZRCPJZGWX4XO7WDEJOUVGO2FZX5OONYPA5 contract error #3221
+simulation: HostError: Error(Auth, InvalidAction)
+wrote: examples/live/2026-12-08/mainnet-rehearsal/05-delegate-over-cap.json

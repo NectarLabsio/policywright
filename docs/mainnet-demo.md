@@ -1,8 +1,9 @@
-# D3.4 mainnet demonstration — prepared, stopped at the path decision
+# D3.4 mainnet demonstration
 
-Status (2026-12-07 UTC): **STOPPED.** `docs/FACTS.md` has no dated "D3.4 PATH
-DECISION" entry, so nothing has run on mainnet. This page records what is
-built, what blocks the run, and the choice that only the maintainer can make.
+Status (2026-12-08 UTC): **path decided** (`docs/FACTS.md` §7.13, "D3.4 PATH
+DECISION"), **rehearsed end to end on testnet**. The mainnet run is the
+maintainer's step: fund the mainnet key, then run the commands below at an
+interactive terminal, confirming each transaction.
 
 Built in response to the SCF 'OZ accounts policy builder' RFP (Q2 2026), funded
 in round SCF #44 as the awarded submission 'Record-to-Policy MCP + Agent skill.'
@@ -15,105 +16,166 @@ in round SCF #44 as the awarded submission 'Record-to-Policy MCP + Agent skill.'
 > links).
 
 Our proposed reading (7 Dec amendment to SCF, answer pending, FACTS §7.7 #1):
-the mainnet policy is one that Policywright **composes** from OpenZeppelin's own
-deployed contracts. No Policywright-authored contract is deployed to mainnet.
-That excludes the generated `FrequencyLimitPolicy`,
-`contracts/spending-limit-policy` and `contracts/oz-smart-account`.
+the mainnet policy is one Policywright **composes** from OpenZeppelin
+contracts that are already deployed. No Policywright-authored contract is
+deployed to mainnet: not the generated `FrequencyLimitPolicy`, not
+`contracts/spending-limit-policy`, not `contracts/oz-smart-account`.
 
-## What blocks the run
+## The path
 
-| #   | Blocker                                                                                                                                                                                                                     | Source            |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| 1   | No "D3.4 PATH DECISION" in FACTS.md.                                                                                                                                                                                        | Tranche 3 rule 3a |
-| 2   | **No OZ-deployed policy contract on mainnet.** OpenZeppelin publishes no deployed addresses and no release wasm. The Stellar Registry lists `unverified/sak-*` policies from an unidentified account.                       | FACTS §7.6        |
-| 3   | **No OZ-published smart-account wasm on mainnet.** The only account wasm in the registry is `unverified/sak-account@0.1.0` (`1b5f4534…785a`), from the same unidentified account, with no verified build.                   | FACTS §7.6        |
-| 4   | SCF has not answered the amendment.                                                                                                                                                                                         | FACTS §7.7 #1     |
-| 5   | Mainnet cost not yet measured. Testnet fees are a lower bound: mainnet's minimum persistent TTL is about 17 times testnet's, so every new persistent entry (account instance, context rule, policy install) pays more rent. | FACTS §7.8        |
+OpenZeppelin deploys no contracts and publishes no release wasm (FACTS §7.6).
+The Stellar organization's Smart Account Kit has deployed OpenZeppelin's own
+example contracts to mainnet and documents the source commit, toolchain and
+transactions. We rebuilt the two we use from a fresh clone of
+`OpenZeppelin/stellar-contracts` and got the same bytes:
+
+| Role                   | OZ source                                                                  | sha256 (rebuilt = on-chain) | Mainnet                                                    | Testnet twin (rehearsal)                                   |
+| ---------------------- | -------------------------------------------------------------------------- | --------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------- |
+| Smart account wasm     | `multisig-account-example` @ v0.7.3 (`252b35fe`), CLI 27.0.0               | `203e2970…6f`               | uploaded wasm; each demo account is a new instance         | same wasm                                                  |
+| Stock `spending_limit` | `multisig-spending-limit-policy-example` @ v0.8.0 (`ddc327eb`), CLI 28.1.0 | `9bc17db0…89`               | `CDB2CVES2QMAL73US4EEAM43B4V3MBEP4K6I2UM7XZ25O4GGQE5CY3UG` | `CC3CEYQAP6NPNFIYSWL5MVZRCPJZGWX4XO7WDEJOUVGO2FZX5OONYPA5` |
+
+Why these two, and what was rejected, is in FACTS §7.13. In short: the
+v0.7.3 account is the version our signer and verifier target and is patched
+for GHSA-jpg9-m7w4-c7wc; the kit names the v0.8.0 policies for new wallets;
+option (i) (our own wrapper on mainnet) breaks rule 3b; option (iii) (a
+signer-only rule) does not meet the criterion.
+
+The asset is native XLM through its Stellar Asset Contract
+(`CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA` on mainnet). No
+USDC is touched.
 
 ## What is built (testnet-verified, mainnet-gated)
 
-`install` and `prepare-install` take `--network mainnet`:
+| Command                                          | Mainnet behaviour                                                                                                                         |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `account:create --wasm-hash <hex>`               | Deploys an instance of an already-uploaded wasm; uploads nothing. Mainnet accepts only `MAINNET_ACCOUNT_WASMS` (today `203e2970…` alone). |
+| `account:fund --smart-account <C…> --amount <n>` | Native XLM from the mainnet key into the account. Capped at 5 XLM.                                                                        |
+| `prove --network mainnet`                        | One call through the account as a Delegated(G) signer. Keys only from `POLICYWRIGHT_MAINNET_*` entries; `--empty-signer-set` refused.     |
+| `install --network mainnet`                      | Refuses `--frequency-policy`; the spending-limit address must be passed.                                                                  |
+| `record`, `verify`                               | Read-only on any network.                                                                                                                 |
 
-- **Explicit network only.** Mainnet runs only with the flag.
-  `STELLAR_NETWORK=mainnet` in `.env` is refused.
-- **Separate key.** `POLICYWRIGHT_MAINNET_SECRET_KEY` /
-  `POLICYWRIGHT_MAINNET_PUBLIC_KEY`. They must differ from the testnet key and
-  match each other. The secret goes to stellar-cli through `STELLAR_ACCOUNT`,
-  never argv, and is never printed.
-- **Cost, then confirmation.** For each rule the CLI prints the fee of the
-  enforcing simulation in XLM and stroops. It signs only after the operator
-  types `mainnet` on an interactive terminal. A non-interactive run never
-  submits.
-- **Composed policies only.** A mainnet plan refuses `--frequency-policy` and
-  gets no default. Rules that need the generated policy stay blocked. The
-  spending-limit address must be passed explicitly with
-  `--spending-limit-policy`.
-- **Verified endpoints.** stellar-cli gets `--rpc-url
-https://mainnet.sorobanrpc.com` and the passphrase `Public Global Stellar
-Network ; September 2015` (checked with `getNetwork` on three listed RPCs and
-  Horizon, FACTS §7.4). A check from the repository root showed the explicit
-  flags win over `.env`'s `STELLAR_NETWORK=testnet` (mainnet ledger
-  65,877,953).
-- **Compose-only synthesis.** `synth` / `simulate --compose-only` (MCP
-  `composeOnly: true`) emit stock OpenZeppelin policies only. A rule with no
-  stock policy is signer-only, and the warnings say so.
-- **Still testnet only:** `account:create`, which deploys the repository's
-  account wasm, and `prove`.
-- **Read-only on any network:** `record` and `verify` take
-  `--network mainnet`.
+Every mainnet transaction needs `--network mainnet` on the command line
+(`STELLAR_NETWORK=mainnet` in `.env` is refused), uses the
+`POLICYWRIGHT_MAINNET_SECRET_KEY` / `_PUBLIC_KEY` entries (which must differ
+from the testnet key), prints what it will do and its simulated fee, and
+signs only after the operator types `mainnet` on an interactive terminal.
+Secrets go to stellar-cli through `STELLAR_ACCOUNT`, never argv, and are never
+printed. Tests: `test/account-mainnet.test.ts`, `test/install-network.test.ts`.
 
-Tests: `test/install-network.test.ts` (13 tests) and
-`test/compose-only.test.ts` (5 tests). These cover the identity
-rules, the network arguments, the fee formatting, and the refusals that fire
-before simulation: no confirmation step, a plan/identity network mismatch, and
-frequency rules blocked on mainnet.
+## Testnet rehearsal (2026-12-08 UTC)
 
-## The planned flow, once a path is chosen
+The same commands and wasms, on testnet. Captures:
+[`examples/live/2026-12-08/mainnet-rehearsal/`](../examples/live/2026-12-08/mainnet-rehearsal/),
+re-decoded by `test/mainnet-rehearsal.test.ts`.
 
-USDC is Circle's only: `USDC-GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN`,
-SAC `CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75` (FACTS §7.5).
+| Step                                                                                    | Outcome                   | Transaction                                                                                                                    |
+| --------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Create account `CBFAS2ZR…E6Y7` from wasm `203e2970…`                                    | SUCCESS                   | [`08d53ec9…d4ed`](https://stellar.expert/explorer/testnet/tx/08d53ec9258d42bf09089161e49f8a91094e664481c27659acefb9dbf9dbd4ed) |
+| Fund 5 XLM                                                                              | SUCCESS                   | [`ee3fe924…097f`](https://stellar.expert/explorer/testnet/tx/ee3fe92479e60e03ea7b1ccb6c005b7776cdec5265f56fb88fc908d85056097f) |
+| Owner pays 0.1 XLM through rule 0 (recorded)                                            | SUCCESS                   | [`ab8620d8…d520`](https://stellar.expert/explorer/testnet/tx/ab8620d809d1a473a02a739176bc5dcb6b05138e21a7520b646e65cb285dd520) |
+| Synthesize `--compose-only`: one rule, stock `spending_limit` 0.11 XLM / 17,280 ledgers | —                         | `synth.txt`, `simulate.txt`                                                                                                    |
+| Install the rule for the delegate against `CC3CEYQA…`                                   | SUCCESS                   | [`19a2b976…6068`](https://stellar.expert/explorer/testnet/tx/19a2b9767e3709920c5b3f382ebf309cb4dc46855a5f9f8424071343bcce6068) |
+| Verify                                                                                  | 1 rule matches on-chain   | `verify.txt`                                                                                                                   |
+| Delegate pays 0.1 XLM                                                                   | SUCCESS                   | [`78ac3fc1…b512`](https://stellar.expert/explorer/testnet/tx/78ac3fc13e899bd0698033a3c3bc11aa6f9cff189e9e4bd39bb25b63d677b512) |
+| Delegate pays 0.05 XLM (over the cap)                                                   | FAILED, `CC3CEYQA…` #3221 | [`a287f5da…ecc1`](https://stellar.expert/explorer/testnet/tx/a287f5daab31ae8c276bab1352ddaf39e290daff36d9345886648c69783cecc1) |
 
-1. Record the path decision in FACTS.md, dated, with the option chosen.
-2. Fund the mainnet key with a minimal XLM balance. Print the amount before
-   sending it.
-3. Smart account: per the chosen option (see below). There is no
-   OZ-published account wasm to deploy.
-4. From the account, make one small USDC payment to a second address. Record
-   it:
-   `npm run record -- <tx> --network mainnet --account <C…> > recorded.json`.
-5. Synthesize in compose-only mode, then dry-run, and show the
-   permit/deny/flag table. Save the `context-rule.json` section of the synth
-   output as `context-rule.json`:
-   `npm run cli -- synth --input recorded.json --compose-only`.
-   `npm run cli -- simulate --input recorded.json --compose-only`.
-   For a USDC payment this gives one rule on the USDC SAC carrying only the
-   stock `spending_limit`. Without `--compose-only` every rule also carries the
-   generated FrequencyLimitPolicy, and the mainnet install blocks it.
-6. Install the composed rule for a delegate key:
-   `npm run cli -- install --network mainnet --smart-account <C…> --context-rule context-rule.json --spending-limit-policy <C…> --signer <G…>`.
-   The CLI prints the fee and waits for `mainnet`.
-7. Check the installed rule against the artifact:
-   `npm run cli -- verify --network mainnet --smart-account <C…> --context-rule context-rule.json --spending-limit-policy <C…>`.
-8. Evidence: the account contract ID, the install transaction, and the verify
-   output, with stellar.expert links (`/explorer/public/`).
+## Cost
 
-Signing: the local-signer fallback above, the same path used for every
-testnet install. A Freighter signing surface for smart accounts is not built
-(FACTS §5.3).
+- Testnet, all six transactions: 2,029,697 stroops (0.203 XLM) in fees.
+- Mainnet, account deploy, measured by simulation: 1,676,772 stroops
+  (0.168 XLM), about 8× its testnet fee (FACTS §7.8). Expect the rest to scale
+  similarly: roughly 2 XLM in fees for the whole run. Each command prints its
+  exact fee before you confirm.
+- Suggested funding: **8 XLM** on the owner key (1 XLM minimum balance, 1 XLM
+  moved into the smart account, the rest for fees). Optional step 7 needs
+  **3 XLM** on the delegate key, which pays its own fees.
 
-## The choice (not made here)
+## Mainnet runbook
 
-Blocker 2 applies, so the Tranche 3 plan presents three options and picks
-none:
+Prerequisites, in the gitignored `.env`:
 
-| Option                                                         | What it gives                                                      | Consequence                                                                                                                                                                                                         |
-| -------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| (i) Deploy our thin `spending-limit-policy` wrapper to mainnet | An installed policy on mainnet this week                           | Contradicts rule 3b and the 7 Dec statement to SCF that no Policywright contract is deployed. SCF must be told first. The account wasm (blocker 3) still needs a separate decision.                                 |
-| (ii) Ask OpenZeppelin or the registry for a deployment         | A policy deployed by OZ itself: the reading the amendment proposes | Depends on another party's timeline. A useful fact for this request: OZ could confirm or reject the `unverified/sak-*` hashes as builds of its code. A reproducible build from OZ source would show the same thing. |
-| (iii) A smart account with a signer-only rule (no policy)      | A mainnet account and an installed context rule                    | Does **not** meet "installed generated policy". It would be reported as partial.                                                                                                                                    |
+- `POLICYWRIGHT_MAINNET_SECRET_KEY` / `POLICYWRIGHT_MAINNET_PUBLIC_KEY`: a new
+  keypair used only for this demo (the owner). Fund it with 8 XLM.
+- Optional, for step 7: `POLICYWRIGHT_MAINNET_DELEGATE_SECRET_KEY` /
+  `POLICYWRIGHT_MAINNET_DELEGATE_PUBLIC_KEY`, funded with 3 XLM.
 
-Whatever the option, the maintainer must also confirm the smart-account
-source (blocker 3) and the SCF reading (blocker 4) before the run.
+Run from the repository root. Each signing command stops at
+`Type "mainnet" to sign and submit`. Output goes through `tee` so the prompt
+stays visible.
 
-[BLOCKER: the maintainer picks an option and records a dated "D3.4 PATH
-DECISION" in docs/FACTS.md. Until then this phase stays stopped.]
+```sh
+stellar --version                                # 27.1.0, the version every testnet run used
+pub() { grep "^$1=" .env | cut -d= -f2; }        # reads public keys only; never source .env
+OWNER=$(pub POLICYWRIGHT_MAINNET_PUBLIC_KEY)
+DELEGATE=$(pub POLICYWRIGHT_MAINNET_DELEGATE_PUBLIC_KEY)   # or any G… address you control
+XLM=CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA
+SL=CDB2CVES2QMAL73US4EEAM43B4V3MBEP4K6I2UM7XZ25O4GGQE5CY3UG
+D=examples/live/$(date -u +%F)/mainnet && mkdir -p $D
+
+# 1. Smart account from the OZ v0.7.3 wasm (no upload)
+npm run --silent cli -- account:create --network mainnet \
+  --wasm-hash 203e2970d9fed24fb5fca2e0aeebb3c1e4648b76dd6601567178e6474c9fec6f \
+  --out $D/01-account-create.json
+SA=<the smartAccount it printed>
+
+# 2. Move 1 XLM into it
+npm run --silent cli -- account:fund --network mainnet --smart-account $SA \
+  --amount 10000000 --out $D/02-fund.json
+
+# 3. The flow to record: the owner pays 0.1 XLM through rule 0
+npm run --silent cli -- prove --network mainnet --smart-account $SA --rule-ids 0 \
+  --id $XLM --expect success --out $D/03-owner-payment.json \
+  -- transfer --from $SA --to $OWNER --amount 1000000
+TX=<the tx hash it printed>
+
+# 4. Record, synthesize (compose-only), dry-run
+npm run --silent record -- $TX --network mainnet --account $SA > $D/recorded.json
+npm run --silent cli -- synth --input $D/recorded.json --compose-only > $D/synth.txt
+awk 'f && /^--- /{exit} f{print} /^--- context-rule.json ---$/{f=1}' $D/synth.txt > $D/context-rule.json
+npm run --silent cli -- simulate --input $D/recorded.json --compose-only > $D/simulate.txt
+
+# 5. Install the generated rule for the delegate against OZ's spending_limit
+npm run --silent cli -- install --network mainnet --smart-account $SA \
+  --context-rule $D/context-rule.json --spending-limit-policy $SL --signer $DELEGATE \
+  2>&1 | tee $D/install.txt
+
+# 6. Check the installed rule against the artifact
+npm run --silent cli -- verify --network mainnet --smart-account $SA \
+  --context-rule $D/context-rule.json --spending-limit-policy $SL | tee $D/verify.txt
+
+# 7. Optional: enforcement on mainnet, signed by the delegate (rule 1)
+npm run --silent cli -- prove --network mainnet --smart-account $SA --rule-ids 1 --id $XLM \
+  --signer-key-env POLICYWRIGHT_MAINNET_DELEGATE_SECRET_KEY --expect success \
+  --out $D/04-delegate-in-scope.json -- transfer --from $SA --to $OWNER --amount 1000000
+npm run --silent cli -- prove --network mainnet --smart-account $SA --rule-ids 1 --id $XLM \
+  --signer-key-env POLICYWRIGHT_MAINNET_DELEGATE_SECRET_KEY --expect reject \
+  --footprint-from $D/04-delegate-in-scope.json --out $D/05-delegate-over-cap.json \
+  -- transfer --from $SA --to $OWNER --amount 500000
+```
+
+Steps 1–6 meet the criterion: a mainnet smart account, an installed generated
+rule carrying a stock OpenZeppelin policy, and a verify that matches it.
+Step 7 shows the policy enforcing on mainnet, as the rehearsal did on testnet.
+
+Evidence to collect: the account C-address, the policy contract
+`CDB2CVES…`, and every transaction from `$D` with a
+`https://stellar.expert/explorer/public/tx/<hash>` link. Commit `$D`.
+
+## Disclosures
+
+- The account and policy code are OpenZeppelin's. The contracts were deployed
+  by the Stellar Smart Account Kit, not by OpenZeppelin. The kit's README says
+  they use source revisions later than OpenZeppelin's v0.7.0 audit scope, so
+  nothing here is described as audited.
+- The demo account holds minimal XLM and only `Delegated(G…)` signers.
+- Signing is the CLI's local signer, the same path as every testnet install.
+  A Freighter signing surface for smart accounts is not built (FACTS §5.3), so
+  "via the integrated wallet" is met by the CLI, not a browser wallet.
+
+## Blockers
+
+1. [BLOCKER: the maintainer creates and funds the mainnet key(s), then runs
+   steps 1–6 (and 7) above, confirming each transaction.]
+2. [BLOCKER: SCF's answer to the 7 Dec amendment (FACTS §7.7 #1). The run
+   proceeds under the stated reading and is disclosed as such.]
+3. [BLOCKER: screen recording of the mainnet run (human).]

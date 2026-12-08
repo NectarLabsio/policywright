@@ -1,0 +1,3 @@
+status: SUCCESS
+amount: 5 XLM → CBFAS2ZROJOXOAYD3UCJWNS5FSVU7PDC2NCPVZDRMKTZFM4PZH75E6Y7
+tx: https://stellar.expert/explorer/testnet/tx/ee3fe92479e60e03ea7b1ccb6c005b7776cdec5265f56fb88fc908d85056097f

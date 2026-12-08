@@ -13,8 +13,10 @@ import UnauditedBanner from '../../../components/UnauditedBanner.astro';
 />
 
 :::caution
-**Testnet only.** `account:create` and `install` refuse non-testnet networks.
-Do not deploy generated contracts or installed rules to mainnet.
+**Testnet by default.** Mainnet needs `--network mainnet`, a separate key and
+a typed confirmation, and accepts only stock OpenZeppelin policies and
+allow-listed OpenZeppelin account wasms. Never deploy a generated contract to
+mainnet.
 :::
 
 <UnauditedBanner />

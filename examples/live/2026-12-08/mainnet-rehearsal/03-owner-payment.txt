@@ -1,0 +1,4 @@
+status: SUCCESS
+expected: success → as expected
+tx: https://stellar.expert/explorer/testnet/tx/ab8620d809d1a473a02a739176bc5dcb6b05138e21a7520b646e65cb285dd520
+wrote: examples/live/2026-12-08/mainnet-rehearsal/03-owner-payment.json

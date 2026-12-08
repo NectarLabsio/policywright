@@ -45,12 +45,14 @@ events
 - **Agents cannot install.** The MCP server has exactly four tools
   (`record`, `synthesize`, `simulate`, `verify`) and holds no keys. Live
   `verify` reads chain state without any key.
-- **Installing is a human step.** `account:create` and `prove` are testnet
-  only. `install` defaults to testnet; mainnet needs an explicit
-  `--network mainnet`, a separate key, and a typed confirmation after the fee
-  is shown. Nothing has been installed on mainnet.
+- **Installing is a human step.** Every command that signs defaults to
+  testnet. Mainnet needs an explicit `--network mainnet`, a separate key, and
+  a typed confirmation after the fee is shown. Nothing has been installed on
+  mainnet yet.
 - **No Policywright-authored contract goes to mainnet.** The generated
-  FrequencyLimitPolicy carries the banner above and runs on testnet only.
+  FrequencyLimitPolicy carries the banner above and runs on testnet only. A
+  mainnet `account:create` uploads nothing and accepts only allow-listed
+  OpenZeppelin account wasms, rebuilt byte for byte from OZ release tags.
 - **Secrets stay local.** Keys come from a gitignored `.env` and are never
   printed. A CI test fails if any committed file contains a Stellar secret
   seed.
@@ -73,7 +75,7 @@ These open risks apply to a rule installed as emitted:
 | The generated FrequencyLimitPolicy is not independently reviewed | Medium | Testnet only; part of the OpenZeppelin review package |
 | Fixed 2026-12-07: the generated FrequencyLimitPolicy admitted calls that no rule signer authorized, on rules where it was the only policy | Critical (fixed) | Use the fixed instance `CASHG63R…VWLX`, the default since then. Remove rules that point at the earlier `CAHJ2VL7…` |
 
-The full list (TM-1 to TM-15) is in the threat model.
+The full list (TM-1 to TM-16) is in the threat model.
 
 ## Coverage
 

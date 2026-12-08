@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "policywright",
+  "target": {
+    "package": "stellar-accounts (OpenZeppelin/stellar-contracts)",
+    "version": "v0.7.3",
+    "commit": "252b35fe1a39fc524499e97d43cfe4598247a4cd",
+    "installEntryPoint": "SmartAccount::add_context_rule(context_type, name, valid_until, signers, policies: Map<Address, Val>) — packages/accounts/src/smart_account/mod.rs:239-249"
+  },
+  "source": {
+    "network": "testnet",
+    "recordedFrom": "rpc",
+    "subject": "CBFAS2ZROJOXOAYD3UCJWNS5FSVU7PDC2NCPVZDRMKTZFM4PZH75E6Y7",
+    "ledger": 6138070,
+    "sourceHashes": [
+      "ab8620d809d1a473a02a739176bc5dcb6b05138e21a7520b646e65cb285dd520"
+    ]
+  },
+  "ledgerTimeBasis": {
+    "estimatedSecsPerLedger": 5,
+    "note": "every *_ledgers and validUntilLedger value was converted from configured seconds at this estimated rate; recompute validUntilLedger from the live ledger head at install"
+  },
+  "contextRules": [
+    {
+      "contextType": {
+        "type": "CallContract",
+        "contract": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+      },
+      "name": "pw:transfer",
+      "validUntilLedger": 6656470,
+      "signers": [],
+      "observedFns": [
+        "transfer"
+      ],
+      "policies": [
+        {
+          "policy": "stock:spending_limit",
+          "address": null,
+          "installParams": {
+            "spending_limit": "1100000",
+            "period_ledgers": 17280
+          },
+          "paramsSource": "OpenZeppelin/stellar-contracts@v0.7.3 packages/accounts/src/policies/spending_limit.rs:88-94 — SpendingLimitAccountParams { spending_limit: i128, period_ledgers: u32 }; install guards :367-405 (CallContract-only, positive params, AlreadyInstalled)",
+          "derivedFrom": {
+            "asset": {
+              "contractId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+              "symbol": "native",
+              "decimals": 7,
+              "resolved": true
+            },
+            "observedGrossOut": "1000000",
+            "spendWindowSecs": 86400
+          }
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "spend windows are measured in LEDGERS on-chain: 86400s → 17280 ledgers at an estimated 5s/ledger (spending_limit.rs:88-94; OZ's own DAY_IN_LEDGERS = 17280 = 86400s at this rate).",
+    "spending_limit is asset-blind: it meters whatever transfer amounts pass through its rule, so the metered token is the rule's CallContract target (one instance per token rule).",
+    "valid_until is a LEDGER SEQUENCE, not a Unix time (storage.rs:282; RECONCILIATION row 15): emitted 6656470 = recording ledger 6138070 + 518400 ledgers (2592000s at 5s/ledger). Recompute from the live ledger head at install — the recording ledger is in the past.",
+    "context rules cannot carry function names (matching is contract-level — storage.rs:289-304; RECONCILIATION rows 13-14): observedFns is advisory. Function-level narrowing must live in a policy's enforce; that codegen is Tranche 2 (docs/T2-NOTES.md).",
+    "emitted rules carry no signers: attach the smart account's signer(s) at install. add_context_rule requires at least one signer or policy per rule (mod.rs:20-21), and stock spending_limit::enforce rejects when no signers authenticated (spending_limit.rs:232-234).",
+    "DELTA: compose-only — the generated FrequencyLimitPolicy is omitted from every rule and from the dry run, so NO call-frequency bound applies. Only stock OpenZeppelin policies are emitted.",
+    "DELTA: no argument constraints were derived — the arguments of the scoped calls are UNCONSTRAINED. Whatever addresses, recipients or amounts those functions take, any value is permitted within the spend cap and frequency limit. Argument derivation currently recognises swap-path arguments only (docs/argument-scope.md)."
+  ],
+  "config": {
+    "lifetimeSecs": 2592000,
+    "spendWindowSecs": 86400,
+    "capMultiplier": 1.1,
+    "frequencyWindowSecs": 86400,
+    "frequencyMaxCalls": 5,
+    "constrainArguments": false,
+    "composeOnly": true
+  }
+}

@@ -413,11 +413,17 @@ other rules.
 
 **In place.**
 
-- `install`, `prepare-install`, `account:create` and `prove` refuse every
-  network except testnet.
+- Every command that signs (`install`, `account:create --wasm-hash`,
+  `account:fund`, `prove`) defaults to testnet and acts on mainnet only with
+  an explicit `--network mainnet`; `STELLAR_NETWORK=mainnet` in `.env` is
+  refused.
+- Mainnet uses separate `POLICYWRIGHT_MAINNET_*` keys, which must differ from
+  the testnet key, shows each transaction's summary and fee, and signs only
+  after `mainnet` is typed on an interactive terminal.
+- `account:create` without `--wasm-hash` (it uploads the repository's wasm)
+  stays testnet only.
 - `record` and `verify` read mainnet only with an explicit `--network
 mainnet`.
-- The default is testnet.
 
 **Residual.** A transaction looked up on the wrong network reports
 `TX_NOT_FOUND` rather than "wrong network". This is a usability gap, not an
@@ -447,12 +453,39 @@ is recorded on-chain.
 
 **In place.**
 
-- Testnet only.
+- Testnet by default; on mainnet only behind `--network mainnet` and the
+  typed confirmation.
 - The transaction fails inside `__check_auth` and changes no state except the
   fee.
 - The command is never exposed through MCP.
 
-**Residual.** Fee cost only.
+**Residual.** Fee cost only. On mainnet the same option exists behind the
+mainnet confirmation, so a deliberate failure there also costs only its fee.
+
+### TM-16 Mainnet contracts deployed by a third party — Low
+
+**Threat.** The D3.4 mainnet run uses an account wasm and a `spending_limit`
+policy instance that the Stellar Smart Account Kit deployed, not OpenZeppelin
+and not us. If either differed from OpenZeppelin source, or could be changed
+after the rule is installed, the demo would not show what it claims.
+
+**In place.**
+
+- Both rebuilt byte for byte from OpenZeppelin release tags with the kit's
+  documented toolchain: account `203e2970…` from v0.7.3, policy `9bc17db0…`
+  from v0.8.0 (FACTS §7.13). The policy instance's on-chain executable hash
+  was read and matches.
+- A mainnet `account:create` accepts only allow-listed wasm hashes and uploads
+  nothing.
+- The policy contract has no upgrade entry point. The account's `upgrade`
+  requires the account's own authorization, which only the owner's `Default`
+  rule can give; a delegate rule scoped to the XLM contract cannot.
+- `verify --network mainnet` reads the installed rule back and compares it
+  with the artifact.
+
+**Residual.** These builds are outside OpenZeppelin's v0.7.0 audit scope (the
+kit's README). The policy instance is shared with other wallets. Its storage
+is keyed per smart account and rule, as in every stock policy.
 
 ## 6. Out of scope
 
@@ -477,5 +510,5 @@ is recorded on-chain.
 
 Reporting a security issue: [BLOCKER: enable private vulnerability reporting
 on NectarLabsio/policywright (Settings → Code security). As of 2026-12-08 it
-is disabled, and so are Issues.] Once it is on, report privately at
+is disabled; Issues are enabled.] Once it is on, report privately at
 <https://github.com/NectarLabsio/policywright/security/advisories/new>.

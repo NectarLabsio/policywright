@@ -1,0 +1,4 @@
+status: SUCCESS
+expected: success → as expected
+tx: https://stellar.expert/explorer/testnet/tx/78ac3fc13e899bd0698033a3c3bc11aa6f9cff189e9e4bd39bb25b63d677b512
+wrote: examples/live/2026-12-08/mainnet-rehearsal/04-delegate-in-scope.json

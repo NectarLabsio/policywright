@@ -7,9 +7,9 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { StrKey, scValToNative, xdr } from '@stellar/stellar-sdk';
 import { describe, expect, it } from 'vitest';
 import { firstContractError, type ProveCapture } from '../src/install/prove.js';
+import { rawOf, transfers } from './capture-helpers.js';
 
 const BASE = 'examples/live/2026-12-08';
 const SMART_ACCOUNT = 'CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D';
@@ -26,45 +26,6 @@ const BACKSTOP = 'CBDVWXT433PRVTUNM56C3JREF3HIZHRBA64NB2C3B2UNCKIS65ZYCLZA';
 
 function capture(path: string): ProveCapture {
   return JSON.parse(readFileSync(`${BASE}/${path}.json`, 'utf8')) as ProveCapture;
-}
-
-function rawOf(c: ProveCapture): {
-  diagnosticEventsXdr?: string[];
-  events?: string[];
-  resultMetaXdr?: string;
-} {
-  return JSON.parse(c.raw) as ReturnType<typeof rawOf>;
-}
-
-/**
- * `token from -> to amount` for every SEP-41 `transfer` event in the result
- * meta, and `token from -> burn amount` for a `burn` (a Stellar Asset Contract
- * paying the asset's issuer emits `burn`, not `transfer`).
- */
-function transfers(c: ProveCapture): string[] {
-  const metaXdr = rawOf(c).resultMetaXdr;
-  if (metaXdr === undefined) return [];
-  const meta = xdr.TransactionMeta.fromXDR(metaXdr, 'base64');
-  const contractEvents: xdr.ContractEvent[] =
-    meta.switch() === 4
-      ? meta
-          .v4()
-          .operations()
-          .flatMap((op) => op.events())
-      : (meta.v3().sorobanMeta()?.events() ?? []);
-  const out: string[] = [];
-  for (const event of contractEvents) {
-    const body = event.body().v0();
-    const topics = body.topics().map((t) => scValToNative(t) as unknown);
-    if (topics[0] !== 'transfer' && topics[0] !== 'burn') continue;
-    const id = event.contractId();
-    const token =
-      id === null ? '?' : StrKey.encodeContract(Buffer.from(id as unknown as Uint8Array));
-    const amount = String(scValToNative(body.data()) as bigint);
-    const to = topics[0] === 'burn' ? 'burn' : String(topics[2]);
-    out.push(`${token} ${String(topics[1])} -> ${to} ${amount}`);
-  }
-  return out;
 }
 
 function expectRejected(c: ProveCapture, contract: string, code: number): void {

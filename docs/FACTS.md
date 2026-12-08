@@ -1001,18 +1001,34 @@ Sources: <https://stellar.rgstry.xyz/contracts>, `/wasms`; OZ docs
 > Tranche 3 rules nothing is deployed in their place; the human choice is
 > presented in Phase 8 (`docs/mainnet-demo.md`).
 
+- **Source identified (2026-12-08).** The `unverified/sak-*` contracts are
+  the deployments of the Stellar organization's Smart Account Kit
+  (`github.com/stellar/smart-account-kit`). Its manifests record the upstream
+  OpenZeppelin commit, the toolchain and every transaction:
+  `docs/deployments-protocol-27-2026-07-09.md` (at commit `f6d8e196`) and
+  `docs/deployments-stellar-accounts-0.8-2026-10-25.md` (at commit
+  `0efdd609`). The on-chain deployment source of both sets is
+  `GAAH4OT36RRCCAGKARGPN2HLHT2NOBVFHO4GUHA6CF7UKQ4MMV24WQ4N` (Horizon: deploy
+  tx `7a6aa0cd…` and upload `c6c7461f…`, 2026-07-10; upload `eb4181e0…` and
+  deploy `cf81374d…`, 2026-10-25). The registry publisher `GD2GA2JF…` above
+  is a different account and stays unidentified. The kit's README states that
+  the deployed artifacts "use later source revisions than" OpenZeppelin's
+  v0.7.0 audit scope. They are OpenZeppelin source, not audited builds, and
+  not deployed by OpenZeppelin. §7.13 records the D3.4 decision these facts
+  allowed.
+
 ### 7.7 External-clock register (Tranche 3)
 
 Each PENDING item is a standing blocker until resolved here with a date.
 
-| #   | Item                                                                                                                                                                      | Status (2026-12-08)                                                                                                                                                                                                                                                                                               |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | SCF answer on the 7 Dec amendment (D3.4 composed-policy reading; D3.5 threat model + coverage instead of Audit Bank)                                                      | **PENDING** — proposed 2026-12-07                                                                                                                                                                                                                                                                                 |
-| 2   | OpenZeppelin review channel: a comment on issue #858 (frequency_limit) and a new issue (call guard). Discussions are disabled on the repository (§7.12) — URLs and status | **PENDING** — texts prepared in `docs/oz-review/`; posting needs the user's approval                                                                                                                                                                                                                              |
-| 3   | npm publish auth (2FA) for `policywright`                                                                                                                                 | **PENDING** — human step                                                                                                                                                                                                                                                                                          |
-| 4   | `nectar-labs-web` rewrite serving `nectarlabs.io/policywright/`                                                                                                           | **PENDING** — other repo, human step                                                                                                                                                                                                                                                                              |
-| 5   | GitHub Actions on `NectarLabsio/policywright`                                                                                                                             | **RESOLVED 2026-12-07** — run [47909385335](https://github.com/NectarLabsio/policywright/actions/runs/47909385335) on `4f77fbf` (dispatched 20:16Z): build, site, contracts all `success`. Earlier runs on `4f77fbf` hit `startup_failure` during the Actions outage. Commits after `4f77fbf` are not yet pushed. |
-| 6   | Mainnet D3.4 path                                                                                                                                                         | **BLOCKED** — §7.6 blockers (no OZ-deployed policy, no OZ-published account wasm); also waits on #1. Prepared up to the decision on 2026-12-07: gated `install --network mainnet` and `--compose-only` synthesis, no mainnet transaction sent. Options and flow: `docs/mainnet-demo.md`.                          |
+| #   | Item                                                                                                                                                                      | Status (2026-12-08)                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | SCF answer on the 7 Dec amendment (D3.4 composed-policy reading; D3.5 threat model + coverage instead of Audit Bank)                                                      | **PENDING** — proposed 2026-12-07                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 2   | OpenZeppelin review channel: a comment on issue #858 (frequency_limit) and a new issue (call guard). Discussions are disabled on the repository (§7.12) — URLs and status | **POSTED 2026-12-08** — [#858 comment](https://github.com/OpenZeppelin/stellar-contracts/issues/858#issuecomment-7508915286) (06:57:54Z) and [#1016](https://github.com/OpenZeppelin/stellar-contracts/issues/1016) (06:57:56Z), both open. **PENDING:** maintainer response.                                                                                                                                                            |
+| 3   | npm publish auth (2FA) for `policywright`                                                                                                                                 | **PENDING** — human step                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 4   | `nectar-labs-web` rewrite serving `nectarlabs.io/policywright/`                                                                                                           | **PENDING** — other repo, human step                                                                                                                                                                                                                                                                                                                                                                                                     |
+| 5   | GitHub Actions on `NectarLabsio/policywright`                                                                                                                             | **RESOLVED 2026-12-07** — run [47909385335](https://github.com/NectarLabsio/policywright/actions/runs/47909385335) on `4f77fbf`. Push-triggered runs fire (the repository is not a fork): run [48006367134](https://github.com/NectarLabsio/policywright/actions/runs/48006367134) on `e4780d7` (2026-12-08), build, site, contracts all `success`; the contracts job rebuilt the FrequencyLimitPolicy on Linux and matched `6d5e844e…`. |
+| 6   | Mainnet D3.4 path                                                                                                                                                         | **DECIDED 2026-12-08** (§7.13): compose against already-deployed contracts built from OpenZeppelin source; run now and disclose, with #1 pending. Rehearsed end to end on testnet. **PENDING:** the maintainer funds the mainnet key and confirms each mainnet transaction (`docs/mainnet-demo.md`).                                                                                                                                     |
 
 ### 7.8 Mainnet cost of the planned D3.4 flow
 
@@ -1032,6 +1048,12 @@ established (getLedgerEntries on every `ConfigSettingId`, testnet ledger
   rent for a ~17× longer minimum TTL. The mainnet figure must come from a
   mainnet simulation or from testnet resource usage priced at mainnet rates,
   not from testnet fees.
+- **Measured 2026-12-08.** A mainnet `simulateTransaction` of the account
+  deploy (wasm `203e2970…`, one Delegated signer, ledger 65,884,580) returned
+  `minResourceFee` **1,676,772 stroops** (0.1676772 XLM). The same deploy on
+  testnet charged 204,709 stroops (§7.13), so this step costs about 8× more on
+  mainnet. The other steps need the account to exist first. The CLI prints
+  each one's simulated mainnet fee before signing.
 
 ### 7.9 Testnet state carried into Tranche 3
 
@@ -1220,12 +1242,80 @@ re-decoded by `test/walkthroughs.test.ts`. Write-ups: `docs/walkthroughs/`.
     (`has_discussions: false`). Proposals go through issues, per that
     repository's CONTRIBUTING, as #858 notes.
 
+### 7.13 D3.4 PATH DECISION (2026-12-08)
+
+Recorded on the maintainer's instruction ("decide"), 2026-12-08. This entry
+satisfies Tranche 3 rule 3a. It authorizes the mainnet commands below, and
+each one still prints its fee and waits for the operator to type `mainnet`.
+
+- **Decision.** Option (ii) of `docs/mainnet-demo.md`, without waiting on a
+  new deployment: the mainnet demo composes a Policywright rule against
+  contracts that are **already deployed** and **built from OpenZeppelin's own
+  source**. No Policywright-authored contract is uploaded or deployed (rule 3b
+  holds). The run goes ahead under our stated reading and is disclosed, with
+  the SCF answer still pending (§7.7 #1), because of the 10 Dec target.
+- **Rejected.** (i), deploying `contracts/spending-limit-policy`: contradicts
+  rule 3b and the 7 Dec statement to SCF. (iii), a signer-only rule: does not
+  meet "installed generated policy".
+- **The contracts.** Both were rebuilt here byte for byte, on macOS arm64
+  with rustc 1.91.1 and `stellar contract build --locked --optimize=true
+--package <package>`, from a fresh clone of
+  `OpenZeppelin/stellar-contracts`:
+
+  | Role                                                          | Package @ OZ tag (commit)                                      | CLI    | Rebuilt sha256                                                     | Mainnet                                                                                               | Testnet twin                                               |
+  | ------------------------------------------------------------- | -------------------------------------------------------------- | ------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+  | Smart account (uploaded wasm; each account is a new instance) | `multisig-account-example` @ v0.7.3 (`252b35fe`)               | 27.0.0 | `203e2970d9fed24fb5fca2e0aeebb3c1e4648b76dd6601567178e6474c9fec6f` | code entry live until ledger 68,514,034; upload `eb4181e0…`                                           | live until 8,766,158                                       |
+  | Stock `spending_limit` policy                                 | `multisig-spending-limit-policy-example` @ v0.8.0 (`ddc327eb`) | 28.1.0 | `9bc17db0a804d6c82231a268c43bac1413650ea92cac0022e0d0a3b66ddc8189` | `CDB2CVES2QMAL73US4EEAM43B4V3MBEP4K6I2UM7XZ25O4GGQE5CY3UG`, live until 67,205,830; deploy `cf81374d…` | `CC3CEYQAP6NPNFIYSWL5MVZRCPJZGWX4XO7WDEJOUVGO2FZX5OONYPA5` |
+
+  The same rebuild also reproduced the 1e513890 set's `e41b563c…` (mainnet
+  `CBCGTERZ…`) and `1b5f4534…`. That set is not used: the 1e513890 account
+  falls in GHSA-jpg9-m7w4-c7wc's second range (`>= 0.8.0-rc.1, < 0.8.0`), and
+  `CBCGTERZ…` is archived on mainnet (`liveUntilLedgerSeq` 0).
+
+- **Why this pair.** The v0.7.3 account is the version Policywright's
+  signing and verify code targets (§7.2) and is patched for GHSA-jpg9. The
+  kit names the v0.8.0 policies for new wallets and states they work with
+  `203e2970…` wallets. The `spending_limit` public types are identical between
+  v0.7.3 and v0.8.0 (diff of `packages/accounts/src/policies/spending_limit.rs`).
+- **Tooling added for the run.** `account:create --wasm-hash` (deploys an
+  instance; on mainnet only hashes in `MAINNET_ACCOUNT_WASMS`, today
+  `203e2970…` alone), `account:fund` (native XLM into the account; mainnet
+  cap 5 XLM), `prove --network mainnet` (keys from `POLICYWRIGHT_MAINNET_*`
+  entries only). Each mainnet transaction shows a summary and its simulated
+  fee and needs `mainnet` typed on a TTY.
+- **Asset.** Native XLM through its Stellar Asset Contract. No USDC is
+  touched, so rule 3d does not come into play.
+- **Rehearsal on testnet (2026-12-08 UTC, ledgers 6,138,063–6,138,092).** Same
+  commands, same wasms. Captures in
+  `examples/live/2026-12-08/mainnet-rehearsal/`, re-decoded by
+  `test/mainnet-rehearsal.test.ts`.
+
+  | Step                                                                                                | Outcome                   | Tx              | Fee charged (stroops) |
+  | --------------------------------------------------------------------------------------------------- | ------------------------- | --------------- | --------------------: |
+  | `account:create --wasm-hash 203e2970…` → `CBFAS2ZROJOXOAYD3UCJWNS5FSVU7PDC2NCPVZDRMKTZFM4PZH75E6Y7` | SUCCESS                   | `08d53ec9…d4ed` |               204,709 |
+  | `account:fund` 5 XLM                                                                                | SUCCESS                   | `ee3fe924…097f` |               218,229 |
+  | Owner pays 0.1 XLM through rule 0 (the recorded flow)                                               | SUCCESS                   | `ab8620d8…d520` |               382,978 |
+  | `install` the compose-only `pw:transfer` rule for the delegate, `--spending-limit-policy CC3CEYQA…` | SUCCESS                   | `19a2b976…6068` |               336,986 |
+  | `verify`                                                                                            | 1 rule matches on-chain   | —               |                     — |
+  | Delegate pays 0.1 XLM through rule 1                                                                | SUCCESS                   | `78ac3fc1…b512` |               869,021 |
+  | Delegate pays 0.05 XLM through rule 1 (cap 0.11 per 17,280 ledgers, 0.1 spent)                      | FAILED, `CC3CEYQA…` #3221 | `a287f5da…ecc1` |                17,774 |
+
+- **Disclosures that go with the mainnet result.** The policy and account
+  code are OpenZeppelin's, deployed by the Stellar Smart Account Kit, not by
+  OpenZeppelin, and outside OpenZeppelin's audit scope (the kit's README). The
+  demo account holds minimal XLM and only `Delegated(G…)` signers. Signing is
+  the CLI's local signer, not a wallet UI (§5.3).
+- [BLOCKER: the maintainer funds `POLICYWRIGHT_MAINNET_PUBLIC_KEY` and runs
+  the mainnet commands in `docs/mainnet-demo.md` at an interactive terminal,
+  confirming each one.]
+
 ---
 
 ## Changelog
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-08 | §7.13: **D3.4 PATH DECISION** recorded: compose against the Stellar Smart Account Kit's deployments of OpenZeppelin source (account wasm `203e2970…` @ v0.7.3, stock `spending_limit` `CDB2CVES…` @ v0.8.0), both rebuilt byte for byte; testnet rehearsal of the full flow (install SUCCESS, over-cap #3221). §7.6: `unverified/sak-*` source identified. §7.7: OZ posts made (#858 comment, #1016); CI run 48006367134 on `e4780d7`. §7.8: mainnet deploy fee measured by simulation.                                                                                                                                                                                                                              |
 | 2026-12-08 | §7.12: rule 5 (pre-fix policy) admitted an outsider's unsigned collateral withdrawal on-chain (`07304451…`); rules 3 and 5 removed (`a6196a8a…`, `90e1554a…`). §7.6: registry `unverified/sak-account` wasm (same unidentified author), no OZ account wasm. §7.5: mainnet USDC SAC derived and read. §7.7 #6: D3.4 prepared to the decision (gated mainnet install, `--compose-only`).                                                                                                                                                                                                                                                                                                                               |
 | 2026-12-08 | §7.12: generated FrequencyLimitPolicy ignored `authenticated_signers`, so a rule whose only policy it is admitted unsigned calls. Fixed (#3234 `NoSignerAuthenticated`), wasm `6d5e844e…`, redeployed as `CASHG63R…VWLX`. Upstream context: OZ #975/#998 (warning and test harness, v0.9.0-rc.1), #858 (frequency_limit proposal), #1008 `recipient_guard`; Discussions disabled on the OZ repo.                                                                                                                                                                                                                                                                                                                     |
 | 2026-12-08 | §7.11: three walkthroughs executed on testnet (rules 2-5 on `CA5PHZEK…WZ4D`). Soroswap router and Blend pool auth read from source at pinned commits. Shown on-chain: a Blend `claim` rule admits a collateral withdrawal to the delegate through `submit`, a claim to the delegate, a merchant payee other than the merchant, and an unobserved swap route with zero minimum output. Emitted `target` corrected to stellar-accounts v0.7.3 (`252b35fe…`, `mod.rs:239-249`).                                                                                                                                                                                                                                         |

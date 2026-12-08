@@ -1,0 +1,1 @@
+verify ok — 1 context rule(s) match on-chain snapshot (live CBFAS2ZROJOXOAYD3UCJWNS5FSVU7PDC2NCPVZDRMKTZFM4PZH75E6Y7).
