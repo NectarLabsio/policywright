@@ -27,9 +27,14 @@ describe('compose-only synthesis', () => {
     expect(spec.notes.some((n) => n.startsWith('DELTA: compose-only'))).toBe(true);
   });
 
-  it('renders no Rust policy', () => {
+  it('renders no Rust policy, and the summary does not mention one', () => {
     const tx = loadRecordedTx(SUBSCRIPTION);
-    expect(emit(tx, synthesize(tx, COMPOSE_ONLY, 0)).rustPolicy).toBeNull();
+    const artifacts = emit(tx, synthesize(tx, COMPOSE_ONLY, 0));
+    expect(artifacts.rustPolicy).toBeNull();
+    expect(artifacts.summary).not.toContain('FrequencyLimitPolicy Rust');
+    expect(artifacts.summary).toContain('Compose-only: no generated contract.');
+    const generated = emit(tx, synthesize(tx, DEFAULT_SYNTH_CONFIG, 0)).summary;
+    expect(generated).toContain('FrequencyLimitPolicy Rust is ILLUSTRATIVE');
   });
 
   it('warns that a rule left without a stock policy is signer-only', () => {

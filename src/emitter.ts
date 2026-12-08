@@ -245,8 +245,13 @@ export function renderSummary(tx: RecordedTx, spec: SmartAccountSpec): string {
     }
   }
   lines.push('');
-  lines.push('Note: the generated FrequencyLimitPolicy Rust is ILLUSTRATIVE and');
-  lines.push('UNAUDITED — a starting point, not deploy-ready code.');
+  if (spec.policies.some((p) => p.kind === 'frequency-limit')) {
+    lines.push('Note: the generated FrequencyLimitPolicy Rust is ILLUSTRATIVE and');
+    lines.push('UNAUDITED — a starting point, not deploy-ready code.');
+  } else {
+    lines.push('Compose-only: no generated contract. Every policy above is a stock');
+    lines.push('OpenZeppelin policy, installed from an address you pass at install time.');
+  }
   lines.push('');
   return lines.join('\n');
 }
