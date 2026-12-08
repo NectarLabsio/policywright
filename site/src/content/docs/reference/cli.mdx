@@ -18,11 +18,13 @@ defaults in
 (`DEFAULT_SYNTH_CONFIG`).
 
 :::caution
-`account:create` and `prove` are **testnet only**. `install` defaults to
-testnet. A mainnet install needs an explicit `--network mainnet`, its own
-`POLICYWRIGHT_MAINNET_*` keys, and a typed confirmation after the fee is shown
-([D3.4 status](https://github.com/NectarLabsio/policywright/blob/main/docs/mainnet-demo.md)).
-Nothing has been installed on mainnet. MCP never exposes install.
+Every command that signs defaults to **testnet**. Mainnet needs an explicit
+`--network mainnet`, its own `POLICYWRIGHT_MAINNET_*` keys, and a typed
+confirmation after the fee is shown. On mainnet, `account:create` uploads
+nothing and accepts only allow-listed OpenZeppelin account wasms, and
+`install` refuses the generated FrequencyLimitPolicy
+([D3.4 runbook](https://github.com/NectarLabsio/policywright/blob/main/docs/mainnet-demo.md)).
+Nothing has been installed on mainnet yet. MCP never exposes install.
 :::
 
 ## Commands
@@ -35,8 +37,11 @@ Nothing has been installed on mainnet. MCP never exposes install.
 | `npm run record -- <txHash>…` | Fetch/merge live txs as one `RecordedTx` |
 | `npm run record -- --from-simulation <file>` | Ingest saved `simulateTransaction` exchange |
 | `npm run cli -- verify` | Diff emitted context-rule vs snapshot or live `--smart-account` |
-| `npm run cli -- account:create` | Deploy OZ smart account on **testnet** |
-| `npm run cli -- install` | `add_context_rule` from emitted JSON (**testnet**) |
+| `npm run cli -- account:create` | Deploy the repository's account wasm (**testnet only**) |
+| `npm run cli -- account:create --wasm-hash <hex>` | Deploy an instance of an uploaded account wasm (mainnet: allow-listed OZ builds) |
+| `npm run cli -- account:fund --smart-account <C…> --amount <stroops>` | Native XLM from the `.env` key into the account (mainnet cap 5 XLM) |
+| `npm run cli -- install` | `add_context_rule` from emitted JSON (testnet default; mainnet gated) |
+| `npm run cli -- prove … -- <fn> …` | One call through the account, outcome captured (testnet default; mainnet gated) |
 | `npm run mcp` | stdio MCP — four tools; **no install** |
 | `npm run cli -- help` | Usage |
 

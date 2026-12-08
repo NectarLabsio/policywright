@@ -182,7 +182,7 @@ export function mergeTransactionData(
   });
 }
 
-interface SimulationResponse {
+export interface SimulationResponse {
   readonly results?: ReadonlyArray<{ readonly auth?: readonly string[] }>;
   readonly transactionData?: string;
   readonly minResourceFee?: string;
@@ -241,7 +241,7 @@ export interface DelegatedSubmitResult {
   readonly raw: string;
 }
 
-function fail(
+export function fail(
   status: DelegatedSubmitStatus,
   fields: Partial<Omit<DelegatedSubmitResult, 'ok' | 'status'>>,
 ): DelegatedSubmitResult {
@@ -382,17 +382,27 @@ export async function submitDelegated(input: DelegatedSubmitInput): Promise<Dele
   ) {
     return fail('DECLINED', { simulationError, raw: '' });
   }
-  const fee = totalStroops.toString();
-  const finalTx = buildTx(auth, fee, sorobanData);
+  const finalTx = buildTx(auth, totalStroops.toString(), sorobanData);
   finalTx.sign(keypair);
-  const transactionData = sorobanData.toXDR('base64');
+  return sendAndWait(network, finalTx.toXDR(), sorobanData, simulationError, rpcUrl);
+}
 
-  const sent = (await rpcCall(
-    network,
-    'sendTransaction',
-    { transaction: finalTx.toXDR() },
-    rpcUrl,
-  )) as { hash?: string; status?: string };
+/**
+ * Send a signed transaction and poll `getTransaction` until it lands. Shared by
+ * every submit path (delegated smart-account calls and source-signed calls).
+ */
+export async function sendAndWait(
+  network: Network,
+  signedXdr: string,
+  sorobanData: xdr.SorobanTransactionData,
+  simulationError: string | null,
+  rpcUrl?: string,
+): Promise<DelegatedSubmitResult> {
+  const transactionData = sorobanData.toXDR('base64');
+  const sent = (await rpcCall(network, 'sendTransaction', { transaction: signedXdr }, rpcUrl)) as {
+    hash?: string;
+    status?: string;
+  };
   if (sent.status === 'ERROR' || sent.hash === undefined) {
     return fail('SEND_ERROR', {
       txHash: sent.hash ?? null,

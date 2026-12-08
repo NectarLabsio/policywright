@@ -5,18 +5,49 @@
  * over-cap and over-frequency calls are rejected by the account's own
  * `__check_auth` and policies.
  *
- * CLI only and testnet only. The MCP server never gains this (compose-first:
- * nothing that signs or submits is exposed to an agent).
+ * CLI only. Testnet by default; mainnet needs `--network mainnet`, a key from
+ * the POLICYWRIGHT_MAINNET_* entries, and a confirmation after the fee is
+ * shown. The MCP server never gains this (compose-first: nothing that signs or
+ * submits is exposed to an agent).
  */
 
 import { Keypair, StrKey, xdr } from '@stellar/stellar-sdk';
-import { TESTNET_EXPLORER_TX } from '../cli-env.js';
+import { EXPLORER_TX, type InstallNetwork } from '../cli-env.js';
 import { badInput } from '../sources/errors.js';
 import {
   buildHostFunction,
   submitDelegated,
   type DelegatedSubmitStatus,
+  type SubmitFeeEstimate,
 } from './sign-delegated.js';
+
+/** Prefix every mainnet signing key's .env entry must carry. */
+export const MAINNET_KEY_PREFIX = 'POLICYWRIGHT_MAINNET_';
+
+/**
+ * The .env entry `prove` signs with. Testnet defaults to STELLAR_SECRET_KEY.
+ * Mainnet defaults to POLICYWRIGHT_MAINNET_SECRET_KEY, accepts only entries
+ * named POLICYWRIGHT_MAINNET_*, and refuses an empty signer set.
+ */
+export function resolveProveKeyVar(
+  network: InstallNetwork,
+  keyVar: string | undefined,
+  emptySignerSet: boolean,
+): string {
+  if (network === 'testnet') {
+    return keyVar ?? 'STELLAR_SECRET_KEY';
+  }
+  if (emptySignerSet) {
+    throw badInput('--empty-signer-set is testnet only');
+  }
+  const chosen = keyVar ?? `${MAINNET_KEY_PREFIX}SECRET_KEY`;
+  if (!chosen.startsWith(MAINNET_KEY_PREFIX)) {
+    throw badInput(
+      `on mainnet --signer-key-env must name a ${MAINNET_KEY_PREFIX}* entry (got ${chosen})`,
+    );
+  }
+  return chosen;
+}
 
 export type ProveExpectation = 'success' | 'reject';
 
@@ -39,11 +70,15 @@ export interface ProveInput {
    * only pays the fee and is recorded as `feePayer`; `signer` is null.
    */
   readonly emptySignerSet?: boolean;
+  /** Default testnet. */
+  readonly network?: InstallNetwork;
+  /** Summary of the call, then the fee; returns true to sign. Required on mainnet. */
+  readonly confirm?: (summary: readonly string[], fee: SubmitFeeEstimate) => Promise<boolean>;
 }
 
 export interface ProveCapture {
   readonly schemaVersion: 1;
-  readonly network: 'testnet';
+  readonly network: InstallNetwork;
   readonly capturedAt: string;
   readonly smartAccount: string;
   /** The Delegated(G) signer in the AuthPayload; null for an empty signer set. */
@@ -113,9 +148,27 @@ export async function prove(input: ProveInput): Promise<ProveCapture> {
   if (input.contextRuleIds.length === 0) {
     throw badInput('prove needs --rule-ids (one context rule id per auth context)');
   }
-  const hostFunction = buildHostFunction(input.contract, input.fnArgs, input.signerSecret);
+  const network = input.network ?? 'testnet';
+  const confirm = input.confirm;
+  if (network === 'mainnet' && confirm === undefined) {
+    throw badInput('a mainnet prove needs a confirmation step');
+  }
+  const hostFunction = buildHostFunction(input.contract, input.fnArgs, input.signerSecret, network);
   const result = await submitDelegated({
-    network: 'testnet',
+    network,
+    ...(confirm !== undefined
+      ? {
+          beforeSend: (fee: SubmitFeeEstimate) =>
+            confirm(
+              [
+                `call ${input.fnArgs[0] ?? '?'} on ${input.contract}`,
+                `  through smart account ${input.smartAccount}, rule ids ${input.contextRuleIds.join(',')}`,
+                `  args: ${input.fnArgs.slice(1).join(' ')}`,
+              ],
+              fee,
+            ),
+        }
+      : {}),
     smartAccount: input.smartAccount,
     signerSecret: input.signerSecret,
     hostFunction,
@@ -148,7 +201,7 @@ export async function prove(input: ProveInput): Promise<ProveCapture> {
         : null;
   return {
     schemaVersion: 1,
-    network: 'testnet',
+    network,
     capturedAt: new Date().toISOString(),
     smartAccount: input.smartAccount,
     ...(input.emptySignerSet === true
@@ -160,7 +213,7 @@ export async function prove(input: ProveInput): Promise<ProveCapture> {
     status: result.status,
     asExpected: input.expect === 'success' ? result.ok : rejected,
     txHash: result.txHash,
-    explorerUrl: result.txHash !== null ? `${TESTNET_EXPLORER_TX}${result.txHash}` : null,
+    explorerUrl: result.txHash !== null ? `${EXPLORER_TX[network]}${result.txHash}` : null,
     simulationError: result.simulationError,
     rejection,
     transactionData: result.transactionData,

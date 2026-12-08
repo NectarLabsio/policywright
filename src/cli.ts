@@ -10,9 +10,12 @@
  *                        RecordedTx
  *   verify               diff emitted context-rule.json vs on-chain snapshot
  *                        (fixture file or live --smart-account fetch)
- *   account:create       deploy OZ smart account on testnet (Delegated signer)
+ *   account:create       deploy an OZ smart account (Delegated signer); mainnet only
+ *                        from an allow-listed, already-uploaded wasm
+ *   account:fund         move native XLM from the .env key into a smart account
  *   prepare-install      emit Freighter/local install-plan.json (no submit)
  *   install              add_context_rule from emitted context-rule.json (testnet default; mainnet gated)
+ *   prove                one call through a smart account, outcome captured (mainnet gated)
  *
  * synth and simulate accept SynthConfig overrides as flags (see USAGE); any
  * flag left out keeps its documented default from DEFAULT_SYNTH_CONFIG.
@@ -20,7 +23,8 @@
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { createSmartAccount } from './account/create.js';
+import { createSmartAccount, createSmartAccountFromWasm } from './account/create.js';
+import { fundSmartAccount, parseFundAmount } from './account/fund.js';
 import { createInterface } from 'node:readline/promises';
 import {
   DEFAULT_FREQUENCY_POLICY,
@@ -31,7 +35,7 @@ import {
 } from './cli-env.js';
 import { runDemo } from './demo.js';
 import { prepareInstall } from './install/prepare.js';
-import { prove, type ProveExpectation } from './install/prove.js';
+import { prove, resolveProveKeyVar, type ProveExpectation } from './install/prove.js';
 import type { SubmitFeeEstimate } from './install/sign-delegated.js';
 import { LOCAL_SIGNER_REASON, submitInstall } from './install/submit.js';
 import {
@@ -60,7 +64,14 @@ Usage:
   npm run cli -- verify --context-rule <file> --smart-account <C…> [--network testnet]
                                           live fetch + diff (ignores validUntil drift)
   npm run cli -- account:create [--network testnet]
-                                          deploy OZ smart account (TESTNET ONLY)
+                                          deploy the repository's account wasm (testnet only)
+  npm run cli -- account:create --wasm-hash <hex> [--network testnet|mainnet] [--out <file>]
+                                          deploy an instance of an already-uploaded
+                                          account wasm (mainnet: allow-listed OZ builds only)
+  npm run cli -- account:fund --smart-account <C…> --amount <stroops>
+                 [--network testnet|mainnet] [--out <file>]
+                                          native XLM from the .env key to the account
+                                          (mainnet capped at 5 XLM)
   npm run cli -- prepare-install --smart-account <C…> --context-rule <file>
                  [--frequency-policy <C…>] [--spending-limit-policy <C…>]
                  [--signer <G…>] [--out <file>] [--network testnet|mainnet]
@@ -72,7 +83,7 @@ Usage:
   npm run cli -- prove --smart-account <C…> --rule-ids <n[,n…]> --id <C…>
                  --expect success|reject [--signer-key-env <VAR>]
                  [--footprint-from <capture.json>] [--out <file>]
-                 [--empty-signer-set]
+                 [--empty-signer-set] [--network testnet|mainnet]
                  -- <fn> [--arg value …]
                                           run one call as a Delegated(G) signer
                                           and capture the on-chain outcome;
@@ -114,11 +125,13 @@ Verify flags:
   --spending-limit-policy <C…> classify spending_limit wrapper on live fetch
   --network <n>              testnet|mainnet|futurenet (testnet)
 
-account:create and prove are testnet only. install and prepare-install default to
-testnet. Mainnet needs an explicit --network mainnet and its own
-POLICYWRIGHT_MAINNET_SECRET_KEY / POLICYWRIGHT_MAINNET_PUBLIC_KEY in .env; it refuses
---frequency-policy (no Policywright contract on mainnet), prints each rule's simulated
-fee and submits only after you type "mainnet". MCP: npm run mcp
+Every command that signs defaults to testnet. Mainnet needs an explicit
+--network mainnet and its own POLICYWRIGHT_MAINNET_SECRET_KEY /
+POLICYWRIGHT_MAINNET_PUBLIC_KEY in .env (prove: any POLICYWRIGHT_MAINNET_* entry).
+Each mainnet transaction prints what it does and its simulated fee, and is signed
+only after you type "mainnet" on an interactive terminal. No Policywright contract
+goes to mainnet: install refuses --frequency-policy, account:create uploads nothing
+and accepts only allow-listed OZ account wasms. MCP: npm run mcp
 (stdio; exactly four tools — record / synthesize / simulate / verify; never install).`;
 
 /** Minimal `--key value` / `--key=value` flag parser. */
@@ -344,9 +357,34 @@ async function cmdVerify(rest: readonly string[]): Promise<void> {
   );
 }
 
-function cmdAccountCreate(rest: readonly string[]): void {
+async function cmdAccountCreate(rest: readonly string[]): Promise<void> {
   const flags = parseFlags(rest);
   const networkFlag = flags.get('network');
+  const wasmHash = flags.get('wasm-hash');
+  if (wasmHash !== undefined) {
+    const identity = requireInstallIdentity(networkFlag, loadDotEnv());
+    const result = await createSmartAccountFromWasm({
+      identity,
+      wasmHash,
+      ...(identity.network === 'mainnet' ? { confirm: confirmMainnetSend } : {}),
+    });
+    writeCapture(flags.get('out'), result);
+    process.stdout.write(
+      [
+        `status: ${result.status}`,
+        `smartAccount: ${result.smartAccount}`,
+        `signer: Delegated(${result.signer})`,
+        `wasm: ${result.wasmHash}${result.wasmSource !== null ? ` (${result.wasmSource})` : ''}`,
+        `deployTx: ${result.explorer.deployTx ?? 'none (not submitted)'}`,
+        `explorer: ${result.explorer.contract}`,
+        ...(result.simulationError !== null ? [`simulation: ${result.simulationError}`] : []),
+      ].join('\n') + '\n',
+    );
+    if (result.status !== 'SUCCESS') {
+      process.exitCode = 2;
+    }
+    return;
+  }
   const result =
     networkFlag !== undefined ? createSmartAccount({ network: networkFlag }) : createSmartAccount();
   process.stdout.write(
@@ -361,6 +399,41 @@ function cmdAccountCreate(rest: readonly string[]): void {
       .filter((l) => l !== null)
       .join('\n') + '\n',
   );
+}
+
+async function cmdAccountFund(rest: readonly string[]): Promise<void> {
+  const flags = parseFlags(rest);
+  const smartAccount = flags.get('smart-account');
+  if (smartAccount === undefined) {
+    throw badInput('account:fund requires --smart-account <C…> and --amount <stroops>');
+  }
+  const identity = requireInstallIdentity(flags.get('network'), loadDotEnv());
+  const amount = parseFundAmount(flags.get('amount'), identity.network);
+  const result = await fundSmartAccount({
+    identity,
+    smartAccount,
+    amount,
+    ...(identity.network === 'mainnet' ? { confirm: confirmMainnetSend } : {}),
+  });
+  writeCapture(flags.get('out'), result);
+  process.stdout.write(
+    [
+      `status: ${result.status}`,
+      `amount: ${formatXlm(amount)} XLM → ${smartAccount}`,
+      `tx: ${result.explorerUrl ?? 'none (not submitted)'}`,
+      ...(result.simulationError !== null ? [`simulation: ${result.simulationError}`] : []),
+    ].join('\n') + '\n',
+  );
+  if (result.status !== 'SUCCESS') {
+    process.exitCode = 2;
+  }
+}
+
+function writeCapture(outPath: string | undefined, value: unknown): void {
+  if (outPath !== undefined) {
+    mkdirSync(dirname(outPath), { recursive: true });
+    writeFileSync(outPath, `${JSON.stringify(value, null, 2)}\n`);
+  }
 }
 
 async function buildInstallPlan(rest: readonly string[]) {
@@ -406,10 +479,14 @@ function refuseOnMainnet(frequencyPolicy: string | undefined): undefined {
  * Mainnet confirmation: print the simulated fee, then require the operator to
  * type "mainnet" on an interactive terminal. Never auto-confirms.
  */
-async function confirmMainnetSend(rule: string, fee: SubmitFeeEstimate): Promise<boolean> {
+async function confirmMainnetSend(
+  summary: readonly string[],
+  fee: SubmitFeeEstimate,
+): Promise<boolean> {
   process.stdout.write(
     [
-      `MAINNET submit: add_context_rule "${rule}"`,
+      `MAINNET submit: ${summary[0] ?? ''}`,
+      ...summary.slice(1),
       `  estimated fee: ${formatXlm(fee.totalStroops)} XLM (${fee.totalStroops} stroops; resource ${fee.resourceStroops})`,
     ].join('\n') + '\n',
   );
@@ -496,7 +573,12 @@ async function cmdInstall(rest: readonly string[]): Promise<void> {
     identity,
     dryRun,
     ...(onlyNames !== undefined ? { onlyNames } : {}),
-    ...(identity.network === 'mainnet' ? { confirmSend: confirmMainnetSend } : {}),
+    ...(identity.network === 'mainnet'
+      ? {
+          confirmSend: (rule: string, fee: SubmitFeeEstimate) =>
+            confirmMainnetSend([`add_context_rule "${rule}"`], fee),
+        }
+      : {}),
   });
 
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
@@ -552,9 +634,12 @@ async function cmdProve(rest: readonly string[]): Promise<void> {
   const split = rest.indexOf('--');
   const flags = parseFlags(split === -1 ? rest : rest.slice(0, split));
   const fnArgs = split === -1 ? [] : rest.slice(split + 1);
-  if (parseNetwork(flags.get('network')) !== 'testnet') {
-    throw badInput('prove is TESTNET ONLY');
+  const networkFlag = flags.get('network');
+  if (networkFlag !== undefined && networkFlag !== 'testnet' && networkFlag !== 'mainnet') {
+    throw badInput(`prove supports --network testnet or mainnet (got ${networkFlag})`);
   }
+  const network = networkFlag ?? 'testnet';
+  const emptySignerSet = flags.get('empty-signer-set') === 'true';
   const smartAccount = flags.get('smart-account');
   const contract = flags.get('id');
   const ruleIds = flags.get('rule-ids');
@@ -572,10 +657,14 @@ async function cmdProve(rest: readonly string[]): Promise<void> {
     }
     return id;
   });
-  const keyVar = flags.get('signer-key-env') ?? 'STELLAR_SECRET_KEY';
-  const signerSecret = loadDotEnv()[keyVar];
+  const env = loadDotEnv();
+  const keyVar = resolveProveKeyVar(network, flags.get('signer-key-env'), emptySignerSet);
+  const signerSecret = env[keyVar];
   if (signerSecret === undefined || signerSecret.length === 0) {
     throw badInput(`${keyVar} missing from .env`);
+  }
+  if (network === 'mainnet' && signerSecret === env['STELLAR_SECRET_KEY']) {
+    throw badInput(`${keyVar} must differ from the testnet STELLAR_SECRET_KEY`);
   }
   const templatePath = flags.get('footprint-from');
   let footprintTemplate: string | undefined;
@@ -597,14 +686,11 @@ async function cmdProve(rest: readonly string[]): Promise<void> {
     fnArgs,
     expect: expect satisfies ProveExpectation,
     ...(footprintTemplate !== undefined ? { footprintTemplate } : {}),
-    ...(flags.get('empty-signer-set') === 'true' ? { emptySignerSet: true } : {}),
+    ...(emptySignerSet ? { emptySignerSet: true } : {}),
+    ...(network === 'mainnet' ? { network, confirm: confirmMainnetSend } : {}),
   });
-  const json = `${JSON.stringify(capture, null, 2)}\n`;
   const outPath = flags.get('out');
-  if (outPath !== undefined) {
-    mkdirSync(dirname(outPath), { recursive: true });
-    writeFileSync(outPath, json);
-  }
+  writeCapture(outPath, capture);
   process.stdout.write(
     [
       `status: ${capture.status}`,
@@ -649,7 +735,10 @@ async function main(): Promise<void> {
       await cmdVerify(rest);
       return;
     case 'account:create':
-      cmdAccountCreate(rest);
+      await cmdAccountCreate(rest);
+      return;
+    case 'account:fund':
+      await cmdAccountFund(rest);
       return;
     case 'prepare-install':
       await cmdPrepareInstall(rest);
