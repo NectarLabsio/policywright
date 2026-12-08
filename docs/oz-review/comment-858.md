@@ -1,7 +1,9 @@
 # Comment for OpenZeppelin/stellar-contracts#858
 
 Target: <https://github.com/OpenZeppelin/stellar-contracts/issues/858>.
-Not posted. [BLOCKER: posting needs the user's approval.]
+Posted 2026-12-08 at 06:57:54Z:
+<https://github.com/OpenZeppelin/stellar-contracts/issues/858#issuecomment-7508915286>.
+The text below is what was posted.
 
 ---
 
@@ -44,7 +46,7 @@ is designed to sit alone on non-token rules.
    `spending_limit`. We do not have a strong view.
 2. **History bound of 1000 entries.** Every `enforce` reads and writes the
    whole vector. A much lower cap, or a bucketed counter, may be the better
-   default. #1003's review settled on a cap of 20 for a different list.
+   default. #1003 kept a cap of 20 for a different list.
 
 We are happy to contribute tests or an implementation in the library layout
 if the design lands.

@@ -131,11 +131,10 @@ be checked after RPC retention ends.
 ## Status
 
 - Review package: this file and the linked sources, at the v1.0.0 commit.
-- [BLOCKER: post A as a comment on
-  [#858](https://github.com/OpenZeppelin/stellar-contracts/issues/858) and B
-  as a new issue on OpenZeppelin/stellar-contracts. Posting is public and
-  needs the maintainer's (user's) approval. Record both URLs in FACTS §7.7
-  #2.]
+- Posted 2026-12-08: A as a
+  [comment on #858](https://github.com/OpenZeppelin/stellar-contracts/issues/858#issuecomment-7508915286),
+  B as [#1016](https://github.com/OpenZeppelin/stellar-contracts/issues/1016)
+  (FACTS §7.7 #2).
 - [BLOCKER: OpenZeppelin review notes. Incorporate them here, with dates and
   links, when maintainers respond.]
 - Maintainer guidance already applied, from the public review of #1003

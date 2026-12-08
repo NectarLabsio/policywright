@@ -1,8 +1,8 @@
 # Issue for OpenZeppelin/stellar-contracts: a call guard policy
 
-Target: a new issue on <https://github.com/OpenZeppelin/stellar-contracts/issues>,
-feature-request template. Not posted. [BLOCKER: posting needs the user's
-approval.]
+Posted 2026-12-08 at 06:57:56Z as
+[#1016](https://github.com/OpenZeppelin/stellar-contracts/issues/1016). The text
+below is what was posted.
 
 ---
 
