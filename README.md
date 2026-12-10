@@ -171,8 +171,8 @@ committed dual reports on the live claim→swap sequence are in
 The emitted `FrequencyLimitPolicy.rs` implements OpenZeppelin's real `Policy` trait
 (`install` / `enforce` / `uninstall`, with `enforce` rejecting by panicking) and is
 byte-identical to the compiled-and-tested crate at
-[contracts/frequency-limit-policy](contracts/frequency-limit-policy) (25 Rust tests
-against `stellar-accounts` v0.7.2; equality locked by
+[contracts/frequency-limit-policy](contracts/frequency-limit-policy) (28 Rust tests
+against `stellar-accounts` v0.7.3; equality locked by
 [test/rust-policy.test.ts](test/rust-policy.test.ts)). **It is not audited; deployment is
 TESTNET-only and it must never be deployed to mainnet or used to guard real value** —
 every generated Rust file is stamped with that warning, and the emitted summary carries
