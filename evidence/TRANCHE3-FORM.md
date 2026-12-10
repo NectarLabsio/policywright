@@ -18,12 +18,11 @@ These change what the fields below may say. Do them in this order:
 4. ~~Stellar Docs PR~~: opened 2026-12-10, #3291.
 5. ~~Docs site~~: live at <https://nectarlabs.io/policywright/> since
    2026-12-10.
-6. **Video upload**: the T3 video (`evidence/demo/t3-demo.mp4`, 2:51) and
-   the three D3.1 walkthrough videos (`evidence/demo/d3.1-*.mp4`, silent,
-   made 2026-12-10) are committed. The form needs the submitted video on
-   YouTube, Google Drive, Vimeo or Loom with public sharing; upload it (with
-   the maintainer's narration) and paste its URL. Deadline: 11 December
-   2026, 11:59 pm EST (12 December, 4:59 GMT).
+6. **Recordings**: upload the T3 video (2:51, from
+   `docs/demo-script-t3.md`) with the maintainer's narration to YouTube,
+   Google Drive, Vimeo or Loom with public sharing, and paste its URL. The
+   three D3.1 walkthrough recordings are not published yet. Deadline: 11
+   December 2026, 11:59 pm EST (12 December, 4:59 GMT).
 
 ---
 
@@ -66,19 +65,19 @@ Proposed to SCF on 2026-12-07; no answer as of 2026-12-10.
 
 **Criterion:** "three published, runnable walkthroughs; recorded."
 
-| Proof                       | Link / command                                                                                                                                                                                                                                                                                                       |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Index                       | https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/README.md                                                                                                                                                                                                                                   |
-| SEP-41 subscription         | https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/sep41-subscription.md                                                                                                                                                                                                                       |
-| Bounded Soroswap delegation | https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/soroswap-bounded-delegation.md                                                                                                                                                                                                              |
-| Blend yield claim           | https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/blend-yield-claim.md                                                                                                                                                                                                                        |
-| Smart account (testnet)     | https://stellar.expert/explorer/testnet/contract/CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D                                                                                                                                                                                                            |
-| Enforcement proof           | https://github.com/NectarLabsio/policywright/blob/main/examples/live/2026-12-08/prove/README.md                                                                                                                                                                                                                      |
-| Over-cap refusal (#3221)    | https://stellar.expert/explorer/testnet/tx/a32eeb7ba896ff945d1956f7d7842e0c266dc97fb67f13391ac4706846ab55b0                                                                                                                                                                                                          |
-| Captures re-decoded in CI   | `npx vitest run test/walkthroughs.test.ts test/prove.test.ts`                                                                                                                                                                                                                                                        |
-| Recordings (2026-12-10)     | https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-1-sep41-subscription.mp4 · https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-2-soroswap-bounded-delegation.mp4 · https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-3-blend-yield-claim.mp4 |
+| Proof                       | Link / command                                                                                              |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Index                       | https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/README.md                          |
+| SEP-41 subscription         | https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/sep41-subscription.md              |
+| Bounded Soroswap delegation | https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/soroswap-bounded-delegation.md     |
+| Blend yield claim           | https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/blend-yield-claim.md               |
+| Smart account (testnet)     | https://stellar.expert/explorer/testnet/contract/CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D   |
+| Enforcement proof           | https://github.com/NectarLabsio/policywright/blob/main/examples/live/2026-12-08/prove/README.md             |
+| Over-cap refusal (#3221)    | https://stellar.expert/explorer/testnet/tx/a32eeb7ba896ff945d1956f7d7842e0c266dc97fb67f13391ac4706846ab55b0 |
+| Captures re-decoded in CI   | `npx vitest run test/walkthroughs.test.ts test/prove.test.ts`                                               |
+| Recordings                  | [BLOCKER: three walkthrough recordings]                                                                     |
 
-**Status:** delivered: published, runnable on testnet, and recorded.
+**Status:** published and runnable on testnet; recordings outstanding.
 
 ### D3.2 — OpenZeppelin validation and coordination
 
@@ -191,7 +190,7 @@ Submission: **Policywright** · Round: **SCF #44** · Project stage:
 
 ### Are you ready to submit your next tranche of deliverables?
 
-Yes, once the video is uploaded (step 6 under "Before you paste").
+Yes, once step 6 under "Before you paste" is done.
 
 ### Tranche Deliverables
 
@@ -204,9 +203,7 @@ MCP + Agent skill"):
    OpenZeppelin smart account for a second key, then tested on-chain. Each
    page shows what the chain enforced and what it did not.
    https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/README.md
-   Recordings: https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-1-sep41-subscription.mp4
-   https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-2-soroswap-bounded-delegation.mp4
-   https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-3-blend-yield-claim.mp4
+   Recordings: [BLOCKER: links]
 
 2. OpenZeppelin validation and coordination: a review package for the
    stellar-contracts maintainers with a summary of the validated templates,
@@ -256,8 +253,8 @@ Evidence: https://github.com/NectarLabsio/policywright/blob/main/evidence/EVIDEN
 ### Deliverable Verification — Video
 
 [BLOCKER: upload `evidence/demo/t3-demo.mp4` (2:51, recorded 2026-12-10
-from `docs/demo-script-t3.md`) public or unlisted, then paste only its URL
-here. Until then it is viewable at
+from `docs/demo-script-t3.md`) to YouTube, Google Drive, Vimeo or Loom with
+public sharing, then paste only its URL here. Until then it is viewable at
 https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/t3-demo.mp4.]
 
 ### Additional Deliverable Verification
@@ -274,7 +271,6 @@ https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/t3-demo.mp4
 - Coverage report: https://github.com/NectarLabsio/policywright/blob/main/docs/COVERAGE-REPORT.md
 - CI: https://github.com/NectarLabsio/policywright/actions/workflows/ci.yml
 - Reproduce locally: `git clone https://github.com/NectarLabsio/policywright && cd policywright && npm ci && npm test && npm run demo`
-- Walkthrough recordings: https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-1-sep41-subscription.mp4 · https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-2-soroswap-bounded-delegation.mp4 · https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-3-blend-yield-claim.mp4
 
 Testing (no account, no login, no credentials):
 
@@ -342,9 +338,9 @@ the user's machine; it has no dashboard and no dApp listing.
 
 ## URL check
 
-Run on 2026-12-10, after the mainnet run, the npm publish, the release and
-the D3.1 recordings, with `curl -sL -o /dev/null -w '%{http_code}'`, over
-every URL cited above and in the Tranche 3 section of EVIDENCE.md.
+Run on 2026-12-10, after the mainnet run, the npm publish and the release,
+with `curl -sL -o /dev/null -w '%{http_code}'`, over every URL cited above and
+in the Tranche 3 section of EVIDENCE.md.
 
 | URL                                                                                                         | Status | Note                                                                                                       |
 | ----------------------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------- |
@@ -365,10 +361,6 @@ every URL cited above and in the Tranche 3 section of EVIDENCE.md.
 | https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/sep41-subscription.md              | 200    |                                                                                                            |
 | https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/soroswap-bounded-delegation.md     | 200    |                                                                                                            |
 | https://github.com/NectarLabsio/policywright/blob/main/evidence/EVIDENCE.md                                 | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-1-sep41-subscription.mp4          | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-2-soroswap-bounded-delegation.mp4 | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-3-blend-yield-claim.mp4           | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-narration.txt                     | 200    |                                                                                                            |
 | https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/t3-demo.mp4                            | 200    |                                                                                                            |
 | https://github.com/NectarLabsio/policywright/blob/main/examples/live/2026-12-08/prove/README.md             | 200    |                                                                                                            |
 | https://github.com/NectarLabsio/policywright/blob/main/package.json                                         | 200    |                                                                                                            |

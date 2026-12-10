@@ -46,9 +46,4 @@ policy refuses it on rule 6 (#3234). Rules 3 and 5 were then removed. The
 walkthrough results below stand: every call in them was signed by the rule's
 signer.
 
-Recordings (made 2026-12-10, silent; narration text with timecodes in
-[`evidence/demo/d3.1-narration.txt`](../../evidence/demo/d3.1-narration.txt)):
-[SEP-41 subscription](../../evidence/demo/d3.1-1-sep41-subscription.mp4) (3:49),
-[bounded Soroswap delegation](../../evidence/demo/d3.1-2-soroswap-bounded-delegation.mp4) (3:44),
-[Blend yield claim](../../evidence/demo/d3.1-3-blend-yield-claim.mp4) (3:33). How they were made:
-[`evidence/demo/README.md`](../../evidence/demo/README.md).
+Recordings: [BLOCKER: screen recordings of the three walkthroughs (human).]

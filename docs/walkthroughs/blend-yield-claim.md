@@ -166,6 +166,4 @@ the delegate.
    [`examples/live/2026-12-08/prove/README.md`](../../examples/live/2026-12-08/prove/README.md)
    for why.
 
-Recording: [`evidence/demo/d3.1-3-blend-yield-claim.mp4`](../../evidence/demo/d3.1-3-blend-yield-claim.mp4) (3:33, made
-2026-12-10, silent). Narration text with timecodes:
-[`evidence/demo/d3.1-narration.txt`](../../evidence/demo/d3.1-narration.txt).
+Recording: [BLOCKER: screen recording of this walkthrough (human).]

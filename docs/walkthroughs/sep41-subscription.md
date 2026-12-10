@@ -128,6 +128,4 @@ Follow [blend-yield-claim.md § Run it yourself](blend-yield-claim.md#run-it-you
 with `POLICYWRIGHT_MERCHANT_SECRET_KEY` as the signer variable. The payee needs
 a trustline for a classic-asset token.
 
-Recording: [`evidence/demo/d3.1-1-sep41-subscription.mp4`](../../evidence/demo/d3.1-1-sep41-subscription.mp4) (3:49, made
-2026-12-10, silent). Narration text with timecodes:
-[`evidence/demo/d3.1-narration.txt`](../../evidence/demo/d3.1-narration.txt).
+Recording: [BLOCKER: screen recording of this walkthrough (human).]
