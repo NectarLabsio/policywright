@@ -1,0 +1,255 @@
+# Demo script: Tranche 3 recorded demo (5:00 maximum)
+
+The teleprompter for the T3 submission video. Five beats on one story: the
+released package records a real payment, synthesizes a rule, the chain
+enforces it, the same flow is set up for mainnet, and the evidence is public.
+
+Every **EXPECT** block below was captured on 2026-12-10 from the packed
+v1.0.0 tarball (`npm pack` of commit `54c5106`), except
+where a beat cites a committed capture by path. Re-run the commands the
+morning of recording. If an output differs, film the new output and update
+this file; do not read old text over new output.
+
+## Gate summary (2026-12-10)
+
+| Beat                              | Surface                             | Status                                                                                                              |
+| --------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 1. v1.0.0 via npx                 | CLI + MCP server from the package   | Runs from the packed tarball. [BLOCKER: `npm publish` (2FA) before filming `npx policywright` without `--package`.] |
+| 2. Record, synthesize, deny table | SEP-41 subscription walkthrough     | Ready. Re-recorded live on 2026-12-10; output equals the committed recording.                                       |
+| 3. Permit and deny on-chain       | Enforcement proof, testnet          | Ready from committed transactions.                                                                                  |
+| 4. Mainnet                        | D3.4                                | [BLOCKER: the maintainer's mainnet run, `docs/mainnet-demo.md` steps 1–7.] Until then, film the stop (4B).          |
+| 5. Proof wall                     | tests, coverage, threat model, docs | Ready except the docs URL. [BLOCKER: `https://nectarlabs.io/policywright/` returns 404 on 2026-12-10.]              |
+
+## Recording notes
+
+- One take per beat; cut between beats. Terminal at 16 pt or larger, dark
+  theme, 1080p or higher.
+- Never show `.env`, a secret key, or a seed phrase. The mainnet beat shows
+  public keys only.
+- Lower thirds: `D3.3 · Release`, `D3.1 · Walkthrough`, `Enforcement`,
+  `D3.4 · Mainnet`, `D3.5 · Evidence`.
+- The subscription payment `9700f420…edb0` was recorded from testnet RPC on
+  2026-12-10. Testnet RPC keeps about seven days of transactions; if
+  `record` returns `TX_NOT_FOUND`, use the committed recording
+  `examples/live/2026-12-08/subscription/recorded.json` and say so on screen.
+- Upload public or unlisted; open the link logged out before submitting.
+
+Prep (a clean directory, no clone needed once the package is published):
+
+```sh
+mkdir pw-demo && cd pw-demo
+# Until npm publish: npm pack in the repository, then use
+#   npx --package ./policywright-1.0.0.tgz policywright …
+```
+
+---
+
+## Beat 1: v1.0.0 from npm (0:00–0:50)
+
+**SAY**
+
+> Policywright turns a transaction you already made into the smallest
+> OpenZeppelin smart-account permission that allows it, and shows you what
+> that permission does and does not stop. Version 1.0.0 installs with one
+> command: a CLI, an MCP server with four tools, and an agent skill.
+
+**DO**
+
+```sh
+npx policywright --help | head -3
+```
+
+**EXPECT**
+
+```text
+policywright — synthesize a least-privilege smart-account authorization
+
+Usage:
+```
+
+**DO**
+
+Start `policywright-mcp` from the same package and list its tools from any
+MCP client.
+
+**EXPECT** (captured with a stdio client against the packed tarball)
+
+```text
+server {"name":"policywright","version":"1.0.0"}
+tools record,synthesize,simulate,verify
+```
+
+**SAY**
+
+> Four tools: record, synthesize, simulate, verify. There is no install tool.
+> Installing a rule is a separate step a person signs.
+
+---
+
+## Beat 2: record, synthesize, deny table (0:50–2:00)
+
+**SAY**
+
+> A merchant wants to pull a subscription payment from my smart account. I
+> paid them once, by hand. Policywright records that payment.
+
+**DO**
+
+```sh
+npx policywright record 9700f4208e152f18b772d3c6307e20f3aa16a544d875df3e0840686163d4edb0 \
+  --account CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D > recorded.json
+npx policywright synth --input recorded.json --frequency-max 1 --frequency-window 600
+```
+
+**EXPECT** (excerpt)
+
+```text
+Observed flow
+-------------
+  call transfer @ CDAWH4G7EXIMH5D3INO3DBXYBAQCWW6NXQ3OFVLR66XMQRAR3TFI2S42
+  out  1 PWT
+
+Policies (2)
+--------
+  - spending-limit: PWT <= 1.1 per 86400s (observed gross out 1)
+  - frequency-limit: <= 1 call(s) per 600s
+```
+
+**SAY**
+
+> One transfer, one token. The rule allows that call, at most once per
+> billing period, capped at 1.1 times the amount I paid. The cap is a stock
+> OpenZeppelin policy; Policywright generates code only for what the stock
+> policies cannot express, here the once-per-period limit.
+
+**DO**
+
+```sh
+npx policywright simulate --input recorded.json --frequency-max 1 --frequency-window 600
+```
+
+**EXPECT**
+
+```text
+| Scenario | Decision | Reason |
+| --- | --- | --- |
+| replay recorded flow | ✅ permit (permit) | within scope, lifetime, spend cap, and frequency limits |
+| over the spend cap | ⛔ deny (spending-limit) | outflow of 1.1000001 PWT exceeds the 1.1 cap per 86400s |
+| call to an unseen function | ⛔ deny (scope) | set_admin @ CDAWH4G7EXIMH5D3INO3DBXYBAQCWW6NXQ3OFVLR66XMQRAR3TFI2S42 is outside the recorded scope; on-chain, the stock spending_limit on this rule rejects every function but transfer |
+| call after rule expiry | ⛔ deny (lifetime) | call at 1799267370 is after the rule expires at 1799267369 |
+| over the frequency limit | ⛔ deny (frequency-limit) | this would be call 2 within 600s, over the cap of 1 |
+```
+
+**SAY**
+
+> That is the dry run, offline, before anything is installed. The full
+> walkthrough, including what the rule does not check, is in the repository.
+
+Show `docs/walkthroughs/sep41-subscription.md` for two seconds, scrolled to
+"Not enforced": the merchant key paid an address other than the merchant.
+
+---
+
+## Beat 3: the chain enforces it (2:00–3:10)
+
+**SAY**
+
+> A dry run is a prediction. This is the chain. I installed a rule
+> synthesized the same way for a delegate key, then had that key try six
+> calls.
+
+**SHOW** `examples/live/2026-12-08/prove/README.md`, the Cases table, then
+open two explorer links:
+
+- (a) in scope, SUCCESS:
+  <https://stellar.expert/explorer/testnet/tx/127af230a52bc2f6bb925fbfb57882d4bdf920d3bc7f5f31fa24bab27e9a3178>
+- (b) over the cap, FAILED, `CD7YKYHD…` error #3221 `SpendingLimitExceeded`:
+  <https://stellar.expert/explorer/testnet/tx/a32eeb7ba896ff945d1956f7d7842e0c266dc97fb67f13391ac4706846ab55b0>
+
+**EXPECT** (the table rows, from the committed README)
+
+```text
+(a) in scope         SUCCESS
+(b) over the cap     FAILED on-chain   CD7YKYHD… #3221 SpendingLimitExceeded
+(c) out of scope     FAILED on-chain   smart account #3002 UnvalidatedContext
+(e) unseen function  FAILED on-chain   CD7YKYHD… #3223 NotAllowed
+(d1) second call     SUCCESS
+(d2) over frequency  FAILED on-chain   CAHJ2VL7… #3231 CallLimitExceeded
+```
+
+**SAY**
+
+> Each failure is a real transaction, and the diagnostic events name the
+> contract and the error code that refused it.
+
+---
+
+## Beat 4: mainnet (3:10–4:10)
+
+Film **4A** once `examples/live/<date>/mainnet/` exists. Until then, film
+**4B**. Never film 4A with testnet output.
+
+### 4A: the mainnet run
+
+**SAY**
+
+> On mainnet, Policywright deploys nothing of its own. The account and the
+> spending limit policy are OpenZeppelin source, already deployed, and I
+> rebuilt both byte for byte.
+
+**SHOW** the captures from the maintainer's run: the account's contract ID,
+the install transaction, and the over-cap rejection naming
+`CDB2CVES2QMAL73US4EEAM43B4V3MBEP4K6I2UM7XZ25O4GGQE5CY3UG`.
+[BLOCKER: EXPECT blocks come from that run's captures.]
+
+### 4B: the stop, as it stands on 2026-12-10
+
+**DO**
+
+```sh
+npm run cli -- account:create --network mainnet \
+  --wasm-hash 203e2970d9fed24fb5fca2e0aeebb3c1e4648b76dd6601567178e6474c9fec6f
+```
+
+**EXPECT**
+
+```text
+[BAD_INPUT] POLICYWRIGHT_MAINNET_SECRET_KEY missing from .env (mainnet uses its own key)
+```
+
+**SAY**
+
+> Mainnet needs its own key, an explicit flag, a fee shown up front, and the
+> word "mainnet" typed at a terminal. That run is the one step left for D3.4.
+> The same contracts' testnet twins ran the whole flow.
+
+**SHOW** `examples/live/2026-12-08/mainnet-rehearsal/05-delegate-over-cap.txt`:
+
+```text
+status: FAILED
+expected: reject → as expected
+tx: https://stellar.expert/explorer/testnet/tx/a287f5daab31ae8c276bab1352ddaf39e290daff36d9345886648c69783cecc1
+rejected on-chain by: CC3CEYQAP6NPNFIYSWL5MVZRCPJZGWX4XO7WDEJOUVGO2FZX5OONYPA5 contract error #3221
+```
+
+---
+
+## Beat 5: proof wall (4:10–5:00)
+
+**SHOW**, two to four seconds each:
+
+1. CI on `main`: <https://github.com/NectarLabsio/policywright/actions>.
+2. `docs/COVERAGE-REPORT.md`: 223 TypeScript tests in 18 files, 34 Rust
+   tests; TypeScript statements 54.57%, branches 69.34%, functions 80.30%.
+3. `docs/THREAT-MODEL.md`: TM-1 to TM-16, with TM-2 and TM-3 open (no stock
+   policy checks recipients or function names).
+4. `docs/oz-review/README.md`: the posted OpenZeppelin comment and issue.
+5. The docs site. [BLOCKER: `https://nectarlabs.io/policywright/` must serve
+   the Overview page logged out before it is filmed.]
+
+**SAY**
+
+> Every result in this video has a transaction or a test behind it, and the
+> limits are written down next to the results. Generated contracts are
+> illustrative and unaudited — not for production deployment until
+> independently reviewed.

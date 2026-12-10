@@ -7,11 +7,18 @@ Every row is checkable without trusting this document. Where a claim cannot be
 verified from the repository, it says so instead of claiming completion.
 
 **Scope note.** Tranche 1 (D1.1–D1.4) delivered 2026-08-03. Tranche 2
-(D2.1–D2.5 below) shipped on branch `cursor/t2-complete-production-93d7`
-(2026-09-16) with three human-recording blockers called out in each section.
-Since D1.3 a generated frequency-limit policy is on testnet; since D2.5 a
-smart account holds installed rules (see [Deployment log](#deployment-log)).
-Fixture addresses remain synthetic ([FACTS.md §5](../docs/FACTS.md)).
+(D2.1–D2.5) shipped on branch `cursor/t2-complete-production-93d7`
+(2026-09-16). Tranche 3 (D3.1–D3.5) is in [its own section](#tranche-3--d31d35),
+with each human step marked as a blocker. Since D1.3 a generated
+frequency-limit policy is on testnet; since D2.5 a smart account holds
+installed rules (see [Deployment log](#deployment-log)). Fixture addresses
+remain synthetic ([FACTS.md §5](../docs/FACTS.md)).
+
+**Repository move.** Tranches 1 and 2 were built on
+`github.com/kunal-drall/policywright`, and their sections below keep the links
+and CI runs from that line. The canonical repository is now
+<https://github.com/NectarLabsio/policywright>; the old line is kept as the
+branch `old-main` ([RECONCILIATION-T3.md](../docs/RECONCILIATION-T3.md) §0).
 
 **Award provenance (verbatim):** Built in response to the SCF 'OZ accounts
 policy builder' RFP (Q2 2026), funded in round SCF #44 as the awarded
@@ -26,14 +33,14 @@ deliverable list in the [README](../README.md#deliverables) and
 [roadmap](https://policywright.lemmalabs.space/roadmap/)) — it is not a quote
 of hidden portal text.
 
-Last updated 2026-09-16.
+Last updated 2026-12-10.
 
 ---
 
 ## How to verify everything at once
 
 ```bash
-git clone https://github.com/kunaldrall29/policywright && cd policywright
+git clone https://github.com/NectarLabsio/policywright && cd policywright
 npm ci
 npm run lint && npm run format:check && npm run typecheck && npm test && npm run demo
 (cd contracts && cargo test --locked)   # Rust policy crate; toolchain per contracts/rust-toolchain.toml
@@ -41,11 +48,11 @@ npm run lint && npm run format:check && npm run typecheck && npm test && npm run
 
 `npm run demo` is a self-checking smoke test: it asserts each dry-run scenario
 matches its expected decision and exits non-zero on any deviation. It requires no
-network access and no secrets. CI runs exactly this sequence
-([ci.yml](../.github/workflows/ci.yml),
-[runs](https://github.com/kunal-drall/policywright/actions/workflows/ci.yml));
-because this repository is a GitHub fork, runs are dispatched manually and one
-is cited per deliverable below (see the D1.2 CI-trigger note).
+network access and no secrets. CI runs exactly this sequence on every push to
+`main` ([ci.yml](../.github/workflows/ci.yml),
+[runs](https://github.com/NectarLabsio/policywright/actions/workflows/ci.yml)).
+The Tranche 1 and 2 sections cite manually dispatched runs from the old
+repository, which was a GitHub fork (see the D1.2 CI-trigger note).
 
 ---
 
@@ -650,6 +657,292 @@ SCF form paste remains human (`TRANCHE2-FORM.md`). Cohort-wallet track → T3.
 
 ---
 
+## Tranche 3 — D3.1–D3.5
+
+Verified 2026-12-10 on `main` of
+<https://github.com/NectarLabsio/policywright>. Each criterion below is
+quoted verbatim from the funded submission (SCF #44, "Tranche 3 (Deliverable
+Roadmap) - Mainnet"). Human steps are marked **[BLOCKER: …]**; nothing in
+this section claims one of them is done.
+
+**Amendment proposed to SCF on 2026-12-07** ([FACTS.md §7.7](../docs/FACTS.md)
+#1). Two readings:
+
+- **D3.4:** the mainnet policy is one Policywright _composes_ from contracts
+  already deployed; no Policywright-authored contract goes to mainnet.
+- **D3.5:** a published threat model and coverage report replace "audit scope
+  submitted to Audit Bank". Policywright operates no contracts, its core is
+  off-chain TypeScript, and generated templates are deployed by their users.
+
+**SCF's answer had not been received as of 2026-12-10.** D3.4 and D3.5 below
+are delivered under the proposed readings and say so.
+
+**Current state of the gate.** 223 TypeScript tests in 18 files and 34 Rust
+tests pass. CI is green on every push to `main`; the latest pushed commit
+`8a7c331` passed all three jobs in run
+[48063535419](https://github.com/NectarLabsio/policywright/actions/runs/48063535419),
+including the Linux rebuild of the policy wasm against its recorded hash.
+
+---
+
+### D3.1 — Three documented end-to-end walkthroughs
+
+**Criterion (verbatim):** "Three documented end-to-end walkthroughs. Blend
+yield-claim, SEP-41 subscription, and bounded Soroswap delegation (or
+equivalents). Completion: three published, runnable walkthroughs; recorded."
+
+**Shipped.** Three walkthroughs, each executed on testnet on 2026-12-07 (UTC)
+on one OpenZeppelin smart account,
+[`CA5PHZEK…WZ4D`](https://stellar.expert/explorer/testnet/contract/CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D):
+record a real transaction, synthesize and dry-run a rule, install it for a
+second key, then test on-chain what that key can and cannot do. Every outcome
+comes from a committed capture holding the full `getTransaction` body, and
+[`test/walkthroughs.test.ts`](../test/walkthroughs.test.ts) re-decodes them
+in CI.
+
+| Walkthrough                                                                        | Enforced on-chain                                              | Shown not enforced                                      | Example transactions                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [SEP-41 subscription](../docs/walkthroughs/sep41-subscription.md)                  | one pull per period (#3231), amount cap (#3221), token (#3002) | the payee                                               | first pull [`009280c8…`](https://stellar.expert/explorer/testnet/tx/009280c8aea02577e77aab2fdbe35041c69882a3f415e27605232df6ce5c9789); over cap [`d330a0ac…`](https://stellar.expert/explorer/testnet/tx/d330a0ac67c96e9ca1cad0f932b71e8d8f0e5298d9c2b8c46d11666fadb2774f); other payee [`946f5c67…`](https://stellar.expert/explorer/testnet/tx/946f5c6751612db8080c2357c8bdc88954aee4e995aa5c5d2db90808b41f2fee)    |
+| [Bounded Soroswap delegation](../docs/walkthroughs/soroswap-bounded-delegation.md) | XLM cap (#3221), frequency (#3231)                             | swap route, minimum output                              | in scope [`c44665d8…`](https://stellar.expert/explorer/testnet/tx/c44665d8c29cc965011d679879019a8f5ed60478cb2574008a06115dad68537a); over cap [`49974aab…`](https://stellar.expert/explorer/testnet/tx/49974aabebadc0e8d2b249fa39ab2f9b7f023308061b5b8bb4f25889ddb6a33c); unobserved route [`9d0fe195…`](https://stellar.expert/explorer/testnet/tx/9d0fe195a9e8542244eab54029ffdb1e65c2735a9b7299e9c2153e4fe8f86214) |
+| [Blend yield claim](../docs/walkthroughs/blend-yield-claim.md)                     | frequency (#3231)                                              | reward recipient; collateral withdrawn through `submit` | recorded flow [`23d0f26b…`](https://stellar.expert/explorer/testnet/tx/23d0f26bcab722e1717d8a7d3487fab489a875e15f74a527e9679541391110ef); withdrawal [`3d4ce336…`](https://stellar.expert/explorer/testnet/tx/3d4ce336235a89c4dc0e3932581e80524a1049237ef8b6487024747c5924d2a0)                                                                                                                                       |
+
+The right-hand columns are the open items TM-2 and TM-3 in
+[THREAT-MODEL.md](../docs/THREAT-MODEL.md). The Blend result means a rule on a
+lending pool must not be given to a key you do not trust.
+
+The walkthroughs rest on the enforcement proof, also on testnet:
+[examples/live/2026-12-08/prove/](../examples/live/2026-12-08/prove/README.md).
+A delegate's in-scope call succeeded, and over-cap (#3221), other-contract
+(#3002), other-function (#3223) and over-frequency (#3231) calls failed
+on-chain, each naming the contract that refused it.
+
+**Verify.**
+
+```sh
+npx vitest run test/walkthroughs.test.ts test/prove.test.ts   # re-decodes every capture
+# Re-run a walkthrough's offline steps from its committed recording:
+npm run cli -- simulate --input examples/live/2026-12-08/subscription/recorded.json \
+  --frequency-max 1 --frequency-window 600
+```
+
+On 2026-12-10 the subscription payment `9700f420…edb0` was re-recorded live
+from testnet with the packed 1.0.0 CLI, and the result equalled the committed
+recording.
+
+- [BLOCKER: screen recordings of the three walkthroughs (human). Each
+  walkthrough page carries the placeholder for its link.]
+
+**Status:** published and runnable; recordings outstanding.
+
+---
+
+### D3.2 — OpenZeppelin validation and coordination
+
+**Criterion (verbatim):** "OpenZeppelin validation + coordination. OZ accounts
+maintainers review generated-code quality as technical reviewers; identify
+primitives worth upstreaming. Completion: OZ review notes incorporated;
+summary of validated templates and upstream proposals."
+
+**Shipped.**
+
+- Review package for the `stellar-contracts` maintainers:
+  [docs/oz-review/README.md](../docs/oz-review/README.md). It covers what
+  Policywright does with the library, the review asks, what is validated and
+  how, what we found ourselves (including the TM-10 fix), five questions for
+  reviewers, and two upstream proposals.
+- Summary of validated templates: the "What is validated, and how" table in
+  that file (FrequencyLimitPolicy against the real trait and through an
+  account's `__check_auth`; the composed token rule on testnet; the three
+  walkthroughs).
+- Upstream proposals, posted 2026-12-08:
+  - A. Data for `frequency_limit`:
+    [comment on #858](https://github.com/OpenZeppelin/stellar-contracts/issues/858#issuecomment-7508915286)
+    (text: [comment-858.md](../docs/oz-review/comment-858.md));
+  - B. A call guard policy:
+    [#1016](https://github.com/OpenZeppelin/stellar-contracts/issues/1016)
+    (text: [issue-call-guard.md](../docs/oz-review/issue-call-guard.md)).
+- Maintainer guidance already applied, from the public review of #1003: one
+  purpose per policy, an enforced event, a bounded vector.
+
+**Verify.** Open the two links above. On 2026-12-10, #1016 had no comments
+and #858 had no reply after ours (`gh api repos/OpenZeppelin/stellar-contracts/issues/1016/comments`).
+
+- [BLOCKER: OpenZeppelin review notes. They are incorporated into
+  docs/oz-review/README.md, with dates and links, when maintainers respond.]
+
+**Status:** package, summary and proposals delivered; "review notes
+incorporated" waits on the maintainers.
+
+---
+
+### D3.3 — Production release
+
+**Criterion (verbatim):** "Production release. Versioned MCP server endpoint
+
+- packaged Agent skill (npm + skill package), semantic versioning, and docs
+  contributed to the Stellar Developer Docs. Completion: tagged release,
+  published packages, docs PR opened."
+
+**Shipped.**
+
+- `policywright@1.0.0`: one package with two `bin` entries, `policywright`
+  (CLI) and `policywright-mcp` (MCP server), plus `exports`, `types` and the
+  agent skill under `skills/policywright/` (skill metadata version `1.0.0`).
+  [CHANGELOG.md](../CHANGELOG.md) has the 1.0.0 entry.
+- `npm publish --dry-run` runs clean (167 files, 582.5 kB; the bin-path
+  warning was fixed in `54c5106`).
+- Checked on 2026-12-10 from a tarball packed from `54c5106`, in an empty
+  directory: `npx --package <tarball>
+policywright --help` and `simulate` run, and `policywright-mcp` answers
+  `initialize` as `policywright 1.0.0` with exactly the tools `record`,
+  `synthesize`, `simulate`, `verify`. A cold `npm install` of the tarball
+  plus the README's agent quickstart (`.mcp.json` with
+  `npx policywright-mcp`, skill copied from `node_modules`) also works.
+- Stellar Developer Docs page and PR text:
+  [docs/stellar-docs-pr.md](../docs/stellar-docs-pr.md).
+
+**Verify.**
+
+```sh
+npm pack && npm publish --dry-run
+npx --package ./policywright-1.0.0.tgz policywright --help
+```
+
+- [BLOCKER: `npm publish` (2FA, the maintainer). Then
+  `npx policywright --help` on a clean machine is the evidence.]
+- [BLOCKER: tag `v1.0.0` and the GitHub Release. The maintainer decided on
+  2026-12-10 to tag after the mainnet run, so the release can cite it.]
+- [BLOCKER: the Stellar Docs PR is opened from the maintainer's account with
+  the commands in docs/stellar-docs-pr.md.]
+
+**Status:** packaged and dry-run clean; tag, publish and docs PR outstanding.
+
+---
+
+### D3.4 — Mainnet demonstration
+
+**Criterion (verbatim):** "Mainnet demonstration. Generate → simulate →
+install a policy on a mainnet Soroban smart account via the integrated
+wallet. Completion: mainnet smart account with an installed generated policy
+(contract ID + transaction links)."
+
+**Proposed reading** (amendment of 2026-12-07, answer pending): a policy
+Policywright composes from already-deployed contracts; no
+Policywright-authored contract on mainnet.
+
+**Shipped.**
+
+- **Path decision**, dated 2026-12-08:
+  [FACTS.md §7.13](../docs/FACTS.md). The mainnet rule is composed against
+  contracts the Stellar Smart Account Kit deployed from OpenZeppelin's
+  example source. Both were rebuilt here byte for byte:
+  - account wasm `203e2970…` (OZ v0.7.3);
+  - stock `spending_limit`, mainnet
+    `CDB2CVES2QMAL73US4EEAM43B4V3MBEP4K6I2UM7XZ25O4GGQE5CY3UG` (OZ v0.8.0).
+- **Tooling** (`e713287`): `account:create --wasm-hash` (mainnet allow-list
+  of that one hash), `account:fund` (mainnet cap 5 XLM),
+  `prove --network mainnet`, alongside the gated `install --network mainnet`.
+  Each mainnet transaction needs `--network mainnet`, a `POLICYWRIGHT_MAINNET_*`
+  key, a printed fee, and `mainnet` typed at a terminal.
+- **Testnet rehearsal** with the same commands and the same wasms
+  ([examples/live/2026-12-08/mainnet-rehearsal/](../examples/live/2026-12-08/mainnet-rehearsal/),
+  re-decoded by `test/mainnet-rehearsal.test.ts`):
+  - account `CBFAS2ZR…E6Y7` created and funded;
+  - owner payment recorded, rule installed against the testnet twin
+    `CC3CEYQA…`, verified;
+  - the delegate's in-scope payment succeeded
+    ([`78ac3fc1…`](https://stellar.expert/explorer/testnet/tx/78ac3fc13e899bd0698033a3c3bc11aa6f9cff189e9e4bd39bb25b63d677b512));
+  - the over-cap payment failed on-chain with #3221 from `CC3CEYQA…`
+    ([`a287f5da…`](https://stellar.expert/explorer/testnet/tx/a287f5daab31ae8c276bab1352ddaf39e290daff36d9345886648c69783cecc1)).
+- **Runbook and cost:** [docs/mainnet-demo.md](../docs/mainnet-demo.md).
+
+**Disclosures that go with the mainnet result.**
+
+- The contracts are OpenZeppelin's code, deployed by the Stellar Smart Account
+  Kit, not by OpenZeppelin, and outside OpenZeppelin's audit scope (the kit's
+  README).
+- The rule is compose-only: the generated FrequencyLimitPolicy stays on
+  testnet.
+- Signing is the CLI's local signer, not a wallet UI.
+
+**Verify (after the run).**
+
+```sh
+npm run cli -- verify --network mainnet --smart-account <C… from the run> \
+  --context-rule examples/live/<date>/mainnet/context-rule.json \
+  --spending-limit-policy CDB2CVES2QMAL73US4EEAM43B4V3MBEP4K6I2UM7XZ25O4GGQE5CY3UG
+```
+
+- [BLOCKER: the maintainer funds `POLICYWRIGHT_MAINNET_PUBLIC_KEY` (about
+  8 XLM, plus 3 XLM for an optional delegate key) and runs
+  docs/mainnet-demo.md steps 1–7 at an interactive terminal. No mainnet
+  transaction has been sent as of 2026-12-10. This section gains the contract
+  ID and transaction links from `examples/live/<date>/mainnet/` only after
+  that run.]
+- [BLOCKER: SCF's answer to the 2026-12-07 amendment.]
+
+**Status:** decided, built and rehearsed; the mainnet run is outstanding.
+
+---
+
+### D3.5 — Test suite and audit readiness
+
+**Criterion (verbatim):** "Test suite + audit readiness. Comprehensive tests
+across synthesizer input shapes; threat model and audit-prep for the
+synthesizer + generated templates, with audit scope submitted to the Audit
+Bank (audit itself not budgeted). Completion: coverage report; threat-model
+doc; audit scope submitted to Audit Bank."
+
+**Proposed reading** (amendment of 2026-12-07, answer pending): "coverage
+report; threat-model doc", with the Audit Bank submission dropped.
+
+**Shipped.**
+
+- [docs/THREAT-MODEL.md](../docs/THREAT-MODEL.md): assets, trust boundaries
+  and a dataflow diagram, with TM-1 to TM-16, each with severity, mitigations
+  and residual risk. TM-2 (rules on protocol contracts admit every function)
+  and TM-3 (unconstrained arguments) are open and shown on-chain in D3.1.
+  TM-10, the generated policy admitting unsigned calls, was found, shown on
+  testnet and fixed (#3234).
+- [docs/COVERAGE-REPORT.md](../docs/COVERAGE-REPORT.md), measured 2026-12-08:
+  - TypeScript: 223 tests in 18 files; statements and lines 54.57%, branches
+    69.34%, functions 80.30%; per-file floors in `vitest.config.ts`;
+  - Rust: 34 tests, 97.29% lines;
+  - each gap is mapped to the threats it touches.
+- Docs site Security page source rewritten to this position
+  (`site/src/content/docs/security.mdx`).
+
+**Verify.**
+
+```sh
+npm run test:coverage                                   # enforces the floors
+(cd contracts && cargo llvm-cov --locked --summary-only)
+```
+
+**Status:** delivered under the proposed reading. Policywright's own code is
+not audited, and no document here says otherwise.
+
+---
+
+### Tranche 3 demo
+
+Script: [docs/demo-script-t3.md](../docs/demo-script-t3.md), five beats,
+5:00 maximum. Its EXPECT blocks were captured on 2026-12-10.
+
+- [BLOCKER: the T3 video, recorded after the npm publish and the mainnet
+  run, or with the stop beat (4B) if the run has not happened.]
+
+### Docs site
+
+The site source targets <https://nectarlabs.io/policywright/>.
+
+- [BLOCKER: on 2026-12-10 that URL returns 404, and
+  `policywright-docs.vercel.app` still serves an earlier build at its root.
+  The maintainer deploys the current build (`cd site && vercel --prod`) and
+  adds the `nectar-labs-web` rewrite (FACTS §7.7 #4).]
+
+---
+
 ## Not yet delivered
 
 Stated plainly so no reviewer has to infer it.
@@ -667,7 +960,12 @@ Stated plainly so no reviewer has to infer it.
 | Net-new policy codegen with storage segregation            | T2      | **Delivered** — D2.4                                                  |
 | Wallet / testnet smart-account install (local-signer path) | T2      | **Delivered** — D2.5 fallback; Freighter preferred **BLOCKED-honest** |
 | End-to-end demo video                                      | T2      | **Delivered** — narrated cuts in [evidence/demo/](./demo/)            |
-| Audit, mainnet, OZ validation, walkthroughs                | T3      | Not started                                                           |
+| Three walkthroughs (D3.1)                                  | T3      | **Delivered** on testnet; recordings **[BLOCKER]**                    |
+| OZ review package and upstream proposals (D3.2)            | T3      | **Delivered** and posted; maintainer notes **[BLOCKER]**              |
+| Release 1.0.0 (D3.3)                                       | T3      | Packaged; tag, npm publish, Stellar Docs PR **[BLOCKER]**             |
+| Mainnet demonstration (D3.4)                               | T3      | Decided and rehearsed on testnet; mainnet run **[BLOCKER]**           |
+| Threat model and coverage report (D3.5)                    | T3      | **Delivered** under the 2026-12-07 amendment (SCF answer pending)     |
+| Audit of Policywright's code                               | T3      | Not planned (2026-12-07 amendment); never described as audited        |
 
 ---
 
@@ -691,6 +989,7 @@ with no credentials at all.
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-10 | Tranche 3 section added: D3.1–D3.5 with each criterion verbatim, the 2026-12-07 amendment (SCF answer pending), verification steps, and the human blockers (recordings, OZ notes, npm publish, tag after the mainnet run, Stellar Docs PR, mainnet run, docs-site deploy). Header and verify block point at NectarLabsio/policywright.                                                                                                                                     |
 | 2026-08-03 | File created. Recorded D1–D8 with reproduction steps and artefact hashes. Added the "Not yet delivered" table after correcting the README's Tranche 2 completion claim.                                                                                                                                                                                                                                                                                                    |
 | 2026-08-03 | D1.1 delivered: multi-hash recording of the real claim→swap sequence (committed output + reconciliation table above), simulated-path ingestion with a committed real `simulateTransaction` exchange, typed error taxonomy, capture-driven decoder tests (58 total). Superseded D1's "live path untested / simulated path not built" limits.                                                                                                                                |
 | 2026-08-03 | D1.3 delivered: the generated policy as a compiled crate against the real OZ `Policy` trait (25 Rust tests; emitter byte-equality locked in CI), reproducible wasm build, and a hash-verified testnet deployment (`CDSVPSTS…2ZPP`); deploy script + deployment log added; FACTS §1.4–1.6 and §5 record the toolchain, CLI-surface, and deployment facts.                                                                                                                   |
