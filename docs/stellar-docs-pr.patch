@@ -1,4 +1,4 @@
-From 1ad45d0506c33478b67bf3de2773f57430c574fc Mon Sep 17 00:00:00 2001
+From 7d958fa5284c09f9acd4141c356e26a0c3eb970d Mon Sep 17 00:00:00 2001
 From: kunal-drall <kunaldrall29@gmail.com>
 Date: Thu, 10 Dec 2026 14:41:57 +0530
 Subject: [PATCH] docs: add a Policywright guide to the contract accounts
@@ -13,8 +13,8 @@ condenses the project's Blend testnet walkthrough and lists the
 tool's limits.
 ---
  docs.json                                     |   3 +-
- .../guides/contract-accounts/policywright.mdx | 177 ++++++++++++++++++
- 2 files changed, 179 insertions(+), 1 deletion(-)
+ .../guides/contract-accounts/policywright.mdx | 178 ++++++++++++++++++
+ 2 files changed, 180 insertions(+), 1 deletion(-)
  create mode 100644 docs/build/guides/contract-accounts/policywright.mdx
 
 diff --git a/docs.json b/docs.json
@@ -33,10 +33,10 @@ index 6afcd2a..92e76ab 100644
                    {
 diff --git a/docs/build/guides/contract-accounts/policywright.mdx b/docs/build/guides/contract-accounts/policywright.mdx
 new file mode 100644
-index 0000000..5d39e48
+index 0000000..1b69b64
 --- /dev/null
 +++ b/docs/build/guides/contract-accounts/policywright.mdx
-@@ -0,0 +1,177 @@
+@@ -0,0 +1,178 @@
 +---
 +title: Derive smart account rules with Policywright
 +sidebarTitle: Policywright
@@ -208,6 +208,7 @@ index 0000000..5d39e48
 +## Where to go next
 +
 +- [Policywright repository](https://github.com/NectarLabsio/policywright)
++- [Policywright documentation](https://nectarlabs.io/policywright/)
 +- [Walkthroughs](https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/README.md): a SEP-41 subscription, a bounded Soroswap delegation, and the Blend claim, each run on Testnet
 +- [Threat model](https://github.com/NectarLabsio/policywright/blob/main/docs/THREAT-MODEL.md)
 +- [When Policywright composes stock policies and when it generates one](https://github.com/NectarLabsio/policywright/blob/main/docs/compose-vs-generate.md)

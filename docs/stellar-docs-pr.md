@@ -1,8 +1,9 @@
-# stellar-docs PR: Policywright guide (prepared, not opened)
+# stellar-docs PR: Policywright guide
 
-Prepared 2026-12-10. Nothing has been pushed, forked, opened or commented on.
-The branch exists only in a local clone, and the same change is saved as a
-patch next to this file.
+**Opened 2026-12-10:** <https://github.com/stellar/stellar-docs/pull/3291>,
+from `kunal-drall:add-policywright` (commit `7d958fa`, on stellar-docs `main`
+at `0699790b`). The page as opened adds one link to the docs site; the patch
+next to this file matches the opened commit.
 
 ## Target
 
@@ -146,7 +147,7 @@ The walkthrough is included because it shows a limit that applies to any OpenZep
 
 - Every command and output in the example comes from the project's walkthrough (`docs/walkthroughs/blend-yield-claim.md`) and its committed captures (`examples/live/2026-12-08/blend/`) in https://github.com/NectarLabsio/policywright. The page links to those files.
 - The generated Rust policy is unaudited and Testnet-only. The page quotes its banner verbatim and states that the project has not been independently reviewed or audited.
-- The project's documentation site (https://nectarlabs.io/policywright/) is planned and not live yet, so the page links to the repository instead.
+- Commands and outputs link to files in the repository; the page also links the project's documentation site, https://nectarlabs.io/policywright/.
 - A Testnet reset will remove the cited transactions and contracts. The page says so, and the repository keeps the RPC responses.
 
 ## Disclosure
@@ -340,6 +341,7 @@ With any `CallContract` rule on the pool, that key can withdraw collateral and r
 ## Where to go next
 
 - [Policywright repository](https://github.com/NectarLabsio/policywright)
+- [Policywright documentation](https://nectarlabs.io/policywright/)
 - [Walkthroughs](https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/README.md): a SEP-41 subscription, a bounded Soroswap delegation, and the Blend claim, each run on Testnet
 - [Threat model](https://github.com/NectarLabsio/policywright/blob/main/docs/THREAT-MODEL.md)
 - [When Policywright composes stock policies and when it generates one](https://github.com/NectarLabsio/policywright/blob/main/docs/compose-vs-generate.md)
@@ -432,7 +434,7 @@ pnpm check && pnpm check:links
 
 ## Fork, push and open
 
-[BLOCKER: owner approves and runs the fork/push/PR commands]
+Done on 2026-12-10 with these commands (`<user>` = `kunal-drall`).
 
 Replace `<user>` with the GitHub login that will own the fork.
 

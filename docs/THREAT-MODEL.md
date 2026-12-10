@@ -508,7 +508,6 @@ is keyed per smart account and rule, as in every stock policy.
 | Generated policy not independently reviewed                 | Medium   | TM-10, D3.2 review package           |
 | Generated policy admitted unsigned calls (fixed 2026-12-07) | Critical | TM-10: fixed in `6d5e844e…`          |
 
-Reporting a security issue: [BLOCKER: enable private vulnerability reporting
-on NectarLabsio/policywright (Settings → Code security). As of 2026-12-08 it
-is disabled; Issues are enabled.] Once it is on, report privately at
+Reporting a security issue: private vulnerability reporting is enabled on
+NectarLabsio/policywright (2026-12-10). Report privately at
 <https://github.com/NectarLabsio/policywright/security/advisories/new>.
