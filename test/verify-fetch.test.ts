@@ -96,4 +96,25 @@ describe('fetchOnChainSnapshot rule walk', () => {
       );
     }
   });
+
+  it('names the mainnet RPC and passphrase, since stellar-cli has no mainnet alias', async () => {
+    existing = new Set([0]);
+    count = 1;
+    await fetchOnChainSnapshot({ smartAccount: SA, network: 'mainnet' });
+    expect(calls.length).toBeGreaterThan(0);
+    for (const call of calls) {
+      expect(call.args).not.toContain('--network');
+      expect(call.args[call.args.indexOf('--rpc-url') + 1]).toMatch(/^https:\/\//);
+      expect(call.args[call.args.indexOf('--network-passphrase') + 1]).toBe(
+        'Public Global Stellar Network ; September 2015',
+      );
+    }
+    calls.length = 0;
+    await fetchOnChainSnapshot({ smartAccount: SA });
+    for (const call of calls) {
+      expect(
+        call.args.slice(call.args.indexOf('--network'), call.args.indexOf('--network') + 2),
+      ).toEqual(['--network', 'testnet']);
+    }
+  });
 });

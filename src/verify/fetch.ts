@@ -8,7 +8,12 @@
  */
 
 import { Keypair } from '@stellar/stellar-sdk';
-import { DEFAULT_FREQUENCY_POLICY, runStellarCli, scrapeContractId } from '../cli-env.js';
+import {
+  DEFAULT_FREQUENCY_POLICY,
+  runStellarCli,
+  scrapeContractId,
+  stellarCliNetworkArgs,
+} from '../cli-env.js';
 import { fetchLatestLedger } from '../network.js';
 import { RecorderError, badInput, networkError } from '../sources/errors.js';
 import type { Network } from '../types.js';
@@ -42,6 +47,14 @@ const CONTEXT_RULE_NOT_FOUND = /Error\(Contract, #3000\)/;
  */
 const MAX_CONSECUTIVE_MISSING_IDS = 64;
 
+/**
+ * stellar-cli network flags. stellar-cli has no `mainnet` alias, so mainnet
+ * names its RPC and passphrase, as install does (FACTS.md §7.4).
+ */
+function cliNetworkArgs(network: Network): readonly string[] {
+  return network === 'mainnet' ? stellarCliNetworkArgs('mainnet') : ['--network', network];
+}
+
 function invokeJson(
   contractId: string,
   network: Network,
@@ -54,8 +67,7 @@ function invokeJson(
       'invoke',
       '--id',
       contractId,
-      '--network',
-      network,
+      ...cliNetworkArgs(network),
       '--send',
       'no',
       '--source-account',
