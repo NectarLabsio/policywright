@@ -1030,6 +1030,26 @@ Each PENDING item is a standing blocker until resolved here with a date.
 | 5   | GitHub Actions on `NectarLabsio/policywright`                                                                                                                             | **RESOLVED 2026-12-07** — run [47909385335](https://github.com/NectarLabsio/policywright/actions/runs/47909385335) on `4f77fbf`. Push-triggered runs fire (the repository is not a fork): run [48006367134](https://github.com/NectarLabsio/policywright/actions/runs/48006367134) on `e4780d7` (2026-12-08), build, site, contracts all `success`; the contracts job rebuilt the FrequencyLimitPolicy on Linux and matched `6d5e844e…`. |
 | 6   | Mainnet D3.4 path                                                                                                                                                         | **DECIDED 2026-12-08** (§7.13): compose against already-deployed contracts built from OpenZeppelin source; run now and disclose, with #1 pending. Rehearsed end to end on testnet. **PENDING:** the maintainer funds the mainnet key and confirms each mainnet transaction (`docs/mainnet-demo.md`).                                                                                                                                     |
 
+**Re-checked 2026-12-10.**
+
+- #1: no SCF answer received.
+- #2: no maintainer reply. `gh api repos/OpenZeppelin/stellar-contracts/issues/1016`
+  shows 0 comments; #858 has no comment after ours.
+- #3: `npm view policywright` returns 404 (unpublished). `npm publish --dry-run`
+  is clean after `54c5106` (167 files, 582.5 kB). A tarball packed from
+  `54c5106` runs under `npx --package <tarball>`:
+  - `policywright --help` and `simulate` work;
+  - `policywright-mcp` answers `initialize` as `policywright` 1.0.0, with tools
+    `record`, `synthesize`, `simulate`, `verify`.
+- #4: `https://nectarlabs.io/policywright/` returns 404. The current site build
+  (base `/policywright`) is not deployed: `https://policywright-docs.vercel.app/`
+  serves an earlier build at its root, and that build still describes an Audit
+  Bank audit as planned. The maintainer deploys with `cd site && vercel --prod`,
+  then adds the `nectar-labs-web` rewrite.
+- #6: no mainnet transaction sent. `.env` has no `POLICYWRIGHT_MAINNET_*` entry,
+  and `account:create --network mainnet` stops with
+  `[BAD_INPUT] POLICYWRIGHT_MAINNET_SECRET_KEY missing from .env`.
+
 ### 7.8 Mainnet cost of the planned D3.4 flow
 
 **PENDING measurement**, to be completed in Phase 8 prep. What is
@@ -1315,6 +1335,7 @@ each one still prints its fee and waits for the operator to type `mainnet`.
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-10 | §7.7: re-checked the external clocks. Still open: SCF answer; OZ replies; npm unpublished (dry run clean, tarball checked under `npx`); docs site not deployed at `nectarlabs.io/policywright/` (404), with the old build still at `policywright-docs.vercel.app`; mainnet run not started.                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | 2026-12-08 | §7.13: **D3.4 PATH DECISION** recorded: compose against the Stellar Smart Account Kit's deployments of OpenZeppelin source (account wasm `203e2970…` @ v0.7.3, stock `spending_limit` `CDB2CVES…` @ v0.8.0), both rebuilt byte for byte; testnet rehearsal of the full flow (install SUCCESS, over-cap #3221). §7.6: `unverified/sak-*` source identified. §7.7: OZ posts made (#858 comment, #1016); CI run 48006367134 on `e4780d7`. §7.8: mainnet deploy fee measured by simulation.                                                                                                                                                                                                                              |
 | 2026-12-08 | §7.12: rule 5 (pre-fix policy) admitted an outsider's unsigned collateral withdrawal on-chain (`07304451…`); rules 3 and 5 removed (`a6196a8a…`, `90e1554a…`). §7.6: registry `unverified/sak-account` wasm (same unidentified author), no OZ account wasm. §7.5: mainnet USDC SAC derived and read. §7.7 #6: D3.4 prepared to the decision (gated mainnet install, `--compose-only`).                                                                                                                                                                                                                                                                                                                               |
 | 2026-12-08 | §7.12: generated FrequencyLimitPolicy ignored `authenticated_signers`, so a rule whose only policy it is admitted unsigned calls. Fixed (#3234 `NoSignerAuthenticated`), wasm `6d5e844e…`, redeployed as `CASHG63R…VWLX`. Upstream context: OZ #975/#998 (warning and test harness, v0.9.0-rc.1), #858 (frequency_limit proposal), #1008 `recipient_guard`; Discussions disabled on the OZ repo.                                                                                                                                                                                                                                                                                                                     |
