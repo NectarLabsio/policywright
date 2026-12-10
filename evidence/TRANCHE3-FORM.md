@@ -303,21 +303,20 @@ generated FrequencyLimitPolicy and to discuss the call guard proposal.
 
 ### G Addresses
 
-Policywright sponsors and creates no classic accounts. The CLI deploys an
-OpenZeppelin smart-account contract signed by the user's own key. The two
-mainnet keys of the D3.4 run, created for it: the owner (deployed the smart
-account) and the delegate (signer on the installed rule).
-
-GCTJ4C7GJQQOZAOW4BOLC3XYF66NWLMFTFKX6Y2LBX2VYZO6RWGACOTZ, GDVMI7OGGTXP7JC4FYJAJ6XXDF66T7RKR6MQGF6CAXR7TQ2KWZIPKWP3
+N/A: Policywright does not sponsor or create accounts. It is an off-chain
+tool (CLI, MCP server, agent skill); `account:create` deploys a smart-account
+contract signed by the user's own key and creates no classic account. The
+two keys used in the D3.4 mainnet run are demo keys, not accounts the app
+created for users.
 
 ### C Addresses
 
-The mainnet smart account deployed with `policywright account:create`
-(OpenZeppelin v0.7.3 wasm). The `spending_limit` policy it uses,
-`CDB2CVES…`, is the Stellar Smart Account Kit's deployment, not ours, so it
-is listed under Additional Deliverable Verification instead.
-
-CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU
+N/A: Policywright has no deployed contract of its own. No
+Policywright-authored contract is on mainnet; each user deploys their own
+OpenZeppelin smart account. The D3.4 demo account (`CBWOI25D…FIXU`) and the
+stock `spending_limit` policy it uses (`CDB2CVES…`, deployed by the Stellar
+Smart Account Kit) are linked under Tranche Deliverables and Additional
+Deliverable Verification.
 
 ### Analytics / DappRadar
 
