@@ -189,14 +189,15 @@ the same note.
 | `npm run typecheck`                       | `tsc --noEmit`.                                              |
 | `npm run build`                           | Emit `dist/` (`tsconfig.build.json`).                        |
 
-CI ([ci.yml](.github/workflows/ci.yml)) is configured for pushes to `main` and pull
-requests, with three jobs: **build** (npm ci → lint → format:check → typecheck → test →
-demo), **site** (docs-site build), and **contracts** (pinned Rust 1.97.1: `cargo fmt
---check` → `clippy -D warnings` → `cargo test`, then a `stellar contract build` of the
-policy crate with the same pinned stellar-cli 27.1.0 used for the testnet deploy). Both
-toolchains are cached. Because this repository is a GitHub fork, runs are currently
-dispatched manually and cited per deliverable in
-[evidence/EVIDENCE.md](evidence/EVIDENCE.md) (see the CI-trigger note there).
+CI ([ci.yml](.github/workflows/ci.yml)) runs on pushes to `main` and on pull
+requests, with three jobs: **build** (npm ci → lint → format:check → typecheck →
+test:coverage → build → demo), **site** (docs-site build), and **contracts** (pinned
+Rust 1.97.1: `cargo fmt --check` → `clippy -D warnings` → `cargo test`, then a
+`stellar contract build` of the policy crate with the same pinned stellar-cli 27.1.0
+used for the testnet deploy, and a check of the wasm hash). Both toolchains are cached.
+The Tranche 1 and 2 evidence cites manually dispatched runs from the earlier repository,
+which was a GitHub fork (see the CI-trigger note in
+[evidence/EVIDENCE.md](evidence/EVIDENCE.md)).
 
 ## Project layout
 
