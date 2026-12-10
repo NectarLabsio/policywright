@@ -396,11 +396,15 @@ definition, not from memory.
 (emitter output byte-identical — [test/rust-policy.test.ts](../test/rust-policy.test.ts);
 reproducible wasm build — [FACTS.md §1.5](../docs/FACTS.md)), and one instance
 is deployed to testnet ([Deployment log](#deployment-log)). It has still
-**never been audited**. It carries this banner verbatim, on every generated
-file:
+**never been audited**. At the time it carried this banner verbatim, on every
+generated file:
 
 > Generated contracts are illustrative and unaudited — not for production
 > deployment until the Audit Bank audit.
+
+Since Tranche 3 (2026-12-08) the banner reads: "Generated contracts are
+illustrative and unaudited — not for production deployment until
+independently reviewed." No audit is planned (D3.5).
 
 Check it survives: `npm run demo && head -12 out/FrequencyLimitPolicy.rs`.
 
