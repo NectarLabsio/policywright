@@ -24,8 +24,11 @@ import { badInput } from '../sources/errors.js';
 import type { InstallPlan, InstallRuleInvocation } from './prepare.js';
 import { type SubmitFeeEstimate, submitAddContextRuleDelegated } from './sign-delegated.js';
 
-export const LOCAL_SIGNER_REASON =
-  'local-signer fallback: no browser Freighter in this environment; signing with .env STELLAR_SECRET_KEY via OZ Delegated AuthPayload path (FACTS.md §5.3)';
+/** Why install signs locally, naming the `.env` key the network actually uses. */
+export function localSignerReason(network: InstallNetwork): string {
+  const key = network === 'mainnet' ? 'POLICYWRIGHT_MAINNET_SECRET_KEY' : 'STELLAR_SECRET_KEY';
+  return `local-signer fallback: no browser Freighter in this environment; signing with .env ${key} via OZ Delegated AuthPayload path (FACTS.md §5.3)`;
+}
 
 export interface InstallRuleResult {
   readonly name: string;
@@ -247,7 +250,7 @@ export async function submitInstall(input: SubmitInstallInput): Promise<InstallS
     network,
     signing: {
       mode: 'local-signer-fallback',
-      reason: LOCAL_SIGNER_REASON,
+      reason: localSignerReason(network),
       preferred: input.plan.signingHierarchy.preferred,
     },
     dryRun,

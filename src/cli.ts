@@ -37,7 +37,7 @@ import { runDemo } from './demo.js';
 import { prepareInstall } from './install/prepare.js';
 import { prove, resolveProveKeyVar, type ProveExpectation } from './install/prove.js';
 import type { SubmitFeeEstimate } from './install/sign-delegated.js';
-import { LOCAL_SIGNER_REASON, submitInstall } from './install/submit.js';
+import { localSignerReason, submitInstall } from './install/submit.js';
 import {
   pipelineRecord,
   pipelineSynthesize,
@@ -532,7 +532,7 @@ async function cmdInstall(rest: readonly string[]): Promise<void> {
   process.stdout.write(
     [
       `signing: local-signer-fallback`,
-      `reason: ${LOCAL_SIGNER_REASON}`,
+      `reason: ${localSignerReason(identity.network)}`,
       `preferred: ${plan.signingHierarchy.preferred}`,
       `ledger.head: ${plan.ledger.latestLedger}`,
       `validUntilLedger: ${plan.rules[0]?.validUntilLedger ?? 'n/a'}`,

@@ -15,7 +15,7 @@ import {
 } from '../src/cli-env.js';
 import { NETWORK_PASSPHRASES, RPC_URLS, defaultRpcUrl } from '../src/network.js';
 import { prepareInstall } from '../src/install/prepare.js';
-import { submitInstall } from '../src/install/submit.js';
+import { localSignerReason, submitInstall } from '../src/install/submit.js';
 
 const testnet = Keypair.random();
 const mainnet = Keypair.random();
@@ -111,6 +111,11 @@ describe('network arguments and formatting', () => {
         process.env['POLICYWRIGHT_MAINNET_RPC_URL'] = saved;
       }
     }
+  });
+
+  it('names the key each network signs with', () => {
+    expect(localSignerReason('testnet')).toContain('.env STELLAR_SECRET_KEY ');
+    expect(localSignerReason('mainnet')).toContain('.env POLICYWRIGHT_MAINNET_SECRET_KEY ');
   });
 
   it('links mainnet transactions to the public explorer', () => {
