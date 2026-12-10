@@ -10,10 +10,10 @@ nothing that still contains one.
 These change what the fields below may say. Do them in this order:
 
 1. ~~Mainnet run (D3.4)~~: done 2026-12-10; links are filled in below.
-2. **`npm publish`** (2FA). Then check `npx policywright --help` on a clean
-   machine.
-3. **Tag `v1.0.0`** and publish the GitHub Release (agreed on 2026-12-10:
-   after the mainnet run).
+2. ~~`npm publish`~~: published 2026-12-10, checked with `npx` from an empty
+   directory.
+3. ~~Tag `v1.0.0` and GitHub Release~~: done 2026-12-10, after the mainnet
+   run.
 4. ~~Stellar Docs PR~~: opened 2026-12-10, #3291.
 5. ~~Docs site~~: live at <https://nectarlabs.io/policywright/> since
    2026-12-10.
@@ -100,12 +100,12 @@ the OpenZeppelin maintainers.
 | Changelog                                               | https://github.com/NectarLabsio/policywright/blob/main/CHANGELOG.md                 |
 | Skill package                                           | https://github.com/NectarLabsio/policywright/blob/main/skills/policywright/SKILL.md |
 | Dry run                                                 | `npm pack && npm publish --dry-run` (clean on 2026-12-10)                           |
-| npm                                                     | [BLOCKER: `npm publish`; then https://www.npmjs.com/package/policywright]           |
-| Tag and release                                         | [BLOCKER: `v1.0.0` tag and GitHub Release, after the mainnet run]                   |
+| npm (published 2026-12-10)                              | https://www.npmjs.com/package/policywright                                          |
+| Tag and release                                         | https://github.com/NectarLabsio/policywright/releases/tag/v1.0.0                    |
 | Stellar Docs PR (opened 2026-12-10)                     | https://github.com/stellar/stellar-docs/pull/3291                                   |
 
-**Status:** packaged and dry-run clean, docs PR opened; tag and publish
-outstanding.
+**Status:** delivered: tagged release, published package, docs PR opened
+(review pending).
 
 ### D3.4 — Mainnet demonstration
 
@@ -212,8 +212,8 @@ MCP + Agent skill"):
 3. Production release 1.0.0: one npm package with the CLI (`policywright`),
    the MCP server (`policywright-mcp`, four tools, no install tool) and the
    agent skill, semantic versioning and a changelog.
-   npm: [BLOCKER: https://www.npmjs.com/package/policywright after publish]
-   Release: [BLOCKER: v1.0.0 release URL]
+   npm: https://www.npmjs.com/package/policywright
+   Release: https://github.com/NectarLabsio/policywright/releases/tag/v1.0.0
    Stellar Docs PR: https://github.com/stellar/stellar-docs/pull/3291
 
 4. Mainnet demonstration: a Policywright-composed rule installed on a mainnet

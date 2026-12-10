@@ -58,14 +58,12 @@ any scenario deviates, so it doubles as a smoke test. It needs no network access
 
 ### Install the package
 
-Version 1.0.0 is packaged; the npm publish is pending (see
-[EVIDENCE.md](evidence/EVIDENCE.md#d33--production-release)). Until it lands,
-build the same tarball from this repository and install that:
+Version 1.0.0 is on npm as [`policywright`](https://www.npmjs.com/package/policywright)
+(published 2026-12-10, release
+[v1.0.0](https://github.com/NectarLabsio/policywright/releases/tag/v1.0.0)):
 
 ```bash
-npm pack                    # writes policywright-1.0.0.tgz (runs `prepack` → build)
-# in another project:
-npm install /path/to/policywright-1.0.0.tgz     # after the publish: npm install policywright
+npm install policywright
 npx policywright synth --input node_modules/policywright/examples/live/recorded-claim-swap.json
 npx policywright simulate --input node_modules/policywright/examples/live/recorded-claim-swap.json
 ```
@@ -262,11 +260,11 @@ actually verifiable in this repository today — see
 [the roadmap](https://nectarlabs.io/policywright/roadmap/) for the full plan
 and [evidence/EVIDENCE.md](evidence/EVIDENCE.md) for reviewer steps.
 
-| Tranche                | Target      | Deliverables                                                                                                                                        | Status (2026-12-10)                                                                                                                                                                                                                                      |
-| ---------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T1 — MVP (testnet)     | 31 Aug 2026 | Recording layer (live + simulated); least-privilege synthesizer; generated-policy compile + testnet deploy; open-source CLI + CI                    | Delivered and approved (D1.1–D1.4)                                                                                                                                                                                                                       |
-| T2 — Testnet expansion | 15 Oct 2026 | MCP server; Claude skill; dry-run harness + argument-level scope; net-new policy codegen with storage segregation; wallet integration               | Delivered and approved (D2.1–D2.5)                                                                                                                                                                                                                       |
-| T3 — Mainnet launch    | 30 Nov 2026 | Three end-to-end walkthroughs; OpenZeppelin validation; production release; mainnet demonstration; audit readiness (threat model + coverage report) | D3.1, D3.2 and D3.5 delivered; D3.4 delivered on mainnet ([run](examples/live/2026-12-10/mainnet/README.md)); D3.3 packaged and Stellar Docs PR opened (tag and npm publish pending). Human steps: [EVIDENCE.md](evidence/EVIDENCE.md#tranche-3--d31d35) |
+| Tranche                | Target      | Deliverables                                                                                                                                        | Status (2026-12-10)                                                                                                                                                                                                                                               |
+| ---------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1 — MVP (testnet)     | 31 Aug 2026 | Recording layer (live + simulated); least-privilege synthesizer; generated-policy compile + testnet deploy; open-source CLI + CI                    | Delivered and approved (D1.1–D1.4)                                                                                                                                                                                                                                |
+| T2 — Testnet expansion | 15 Oct 2026 | MCP server; Claude skill; dry-run harness + argument-level scope; net-new policy codegen with storage segregation; wallet integration               | Delivered and approved (D2.1–D2.5)                                                                                                                                                                                                                                |
+| T3 — Mainnet launch    | 30 Nov 2026 | Three end-to-end walkthroughs; OpenZeppelin validation; production release; mainnet demonstration; audit readiness (threat model + coverage report) | D3.1, D3.2 and D3.5 delivered; D3.4 delivered on mainnet ([run](examples/live/2026-12-10/mainnet/README.md)); D3.3 delivered (npm `policywright@1.0.0`, tag `v1.0.0`, Stellar Docs PR opened). Human steps: [EVIDENCE.md](evidence/EVIDENCE.md#tranche-3--d31d35) |
 
 **Verifiable today.** The recording layer (fixture, live RPC, simulation), the
 synthesizer and emitter, the dry-run harness, the four-tool MCP server, the

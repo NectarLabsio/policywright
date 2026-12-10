@@ -1,14 +1,14 @@
 ---
 title: Overview
-description: What Policywright is today on testnet — record to least-privilege OZ authorization, agent tools, and human-signed install.
+description: What Policywright is today — record to least-privilege OZ authorization, agent tools, and human-signed install, on testnet and mainnet.
 ---
 
 import StatusBadge from '../../components/StatusBadge.astro';
 
 <StatusBadge
-  status="shipped-testnet"
-  proofHref="https://stellar.expert/explorer/testnet/contract/CAXBVHXP4QCWFNWW223JC6DAZHRXDUS5NDRSZMFSEYKCX4C3C5U4ERXT"
-  proofLabel="live smart account"
+  status="shipped"
+  proofHref="https://stellar.expert/explorer/public/contract/CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU"
+  proofLabel="mainnet smart account"
 />
 
 Policywright turns a Stellar/Soroban transaction a user has already performed
@@ -16,14 +16,17 @@ Policywright turns a Stellar/Soroban transaction a user has already performed
 [OpenZeppelin smart-account](https://docs.openzeppelin.com/stellar-contracts/accounts/smart-account)
 authorization that permits exactly that flow — context rules plus the minimum
 policy set — then dry-runs it and reconciles against chain (or a fixture)
-before a **human-signed, testnet-only** install. Built in response to the SCF
-'OZ accounts policy builder' RFP (Q2 2026), funded in round SCF #44 as the
-awarded submission 'Record-to-Policy MCP + Agent skill.' Proof today: live
-testnet smart account
-[`CAXBVHXP…`](https://stellar.expert/explorer/testnet/contract/CAXBVHXP4QCWFNWW223JC6DAZHRXDUS5NDRSZMFSEYKCX4C3C5U4ERXT)
-with installed rules, frequency policy
-[`CDSVPSTS…`](https://stellar.expert/explorer/testnet/contract/CDSVPSTSKMJ2EEP4FOJ3NNIJZY5DKVA3VV5BM453AOYIWCLD4NMG2ZPP),
-committed live artefacts under
+before a **human-signed** install (testnet by default; mainnet gated). Built
+in response to the SCF 'OZ accounts policy builder' RFP (Q2 2026), funded in
+round SCF #44 as the awarded submission 'Record-to-Policy MCP + Agent skill.'
+Released as `policywright` 1.0.0. Proof today: a rule recorded from a mainnet
+payment, installed on the mainnet smart account
+[`CBWOI25D…`](https://stellar.expert/explorer/public/contract/CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU)
+with OpenZeppelin's stock `spending_limit` and refusing an over-cap payment
+on-chain
+([captures](https://github.com/NectarLabsio/policywright/tree/main/examples/live/2026-12-10/mainnet)),
+an on-chain enforcement proof and three walkthroughs on testnet, committed live
+artefacts under
 [`examples/live/`](https://github.com/NectarLabsio/policywright/tree/main/examples/live),
 stdio MCP
 ([`docs/mcp-server.md`](https://github.com/NectarLabsio/policywright/blob/main/docs/mcp-server.md)),
@@ -40,8 +43,9 @@ and the [Roadmap](/policywright/roadmap/).
    installable `context-rule.json`, summary, and stamped illustrative Rust.
 3. **Simulate** — dry-run permit / deny / flag before anything is installed.
 4. **Verify** — diff emitted rules against an on-chain snapshot or live SA.
-5. **Install (CLI, human-signed, testnet only)** — not an MCP tool; Freighter
-   preferred, local-signer fallback labeled —
+5. **Install (CLI, human-signed)** — not an MCP tool; testnet by default,
+   mainnet only with an explicit flag, its own key and a typed confirmation;
+   Freighter preferred, local-signer fallback labeled —
    [Smart-account install](/policywright/guides/smart-account-install/).
 
 Agents reach steps 1–4 via the [MCP server](/policywright/reference/mcp-tools/) and
@@ -59,8 +63,11 @@ and [Getting Started](/policywright/getting-started/).
   [`skills/policywright/SKILL.md`](https://github.com/NectarLabsio/policywright/blob/main/skills/policywright/SKILL.md)
 - **Testnet smart-account create + install + live verify** —
   [`docs/smart-account-install.md`](https://github.com/NectarLabsio/policywright/blob/main/docs/smart-account-install.md)
-- **Generated FrequencyLimitPolicy** (illustrative / unaudited) on testnet as
-  `CDSVPSTS…` —
+- **Mainnet demonstration (D3.4)** — compose-only rule on OpenZeppelin
+  contracts, installed, verified and enforcing —
+  [`docs/mainnet-demo.md`](https://github.com/NectarLabsio/policywright/blob/main/docs/mainnet-demo.md)
+- **Generated FrequencyLimitPolicy** (illustrative / unaudited), testnet only,
+  current instance `CASHG63R…` —
   [`contracts/frequency-limit-policy`](https://github.com/NectarLabsio/policywright/tree/main/contracts/frequency-limit-policy)
 
 Tranche 3 (walkthroughs, OpenZeppelin validation, release, mainnet

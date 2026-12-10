@@ -678,9 +678,10 @@ this section claims one of them is done.
 are delivered under the proposed readings and say so.
 
 **Current state of the gate.** 234 TypeScript tests in 19 files and 34 Rust
-tests pass (2026-12-10, after the mainnet run). CI is green on every push to `main`; the latest pushed commit
-`8a7c331` passed all three jobs in run
-[48063535419](https://github.com/NectarLabsio/policywright/actions/runs/48063535419),
+tests pass (2026-12-10, after the mainnet run). CI is green on every push to
+`main`; the release commit `6196b7f` (tag `v1.0.0`) passed all three jobs in
+run
+[48524676774](https://github.com/NectarLabsio/policywright/actions/runs/48524676774),
 including the Linux rebuild of the policy wasm against its recorded hash.
 
 ---
@@ -801,24 +802,35 @@ policywright --help` and `simulate` run, and `policywright-mcp` answers
 - Stellar Developer Docs page and PR text:
   [docs/stellar-docs-pr.md](../docs/stellar-docs-pr.md).
 
+- **Tagged release:** annotated tag `v1.0.0` on `6196b7f` (CI run
+  [48524676774](https://github.com/NectarLabsio/policywright/actions/runs/48524676774)
+  green), GitHub Release
+  <https://github.com/NectarLabsio/policywright/releases/tag/v1.0.0>,
+  published 2026-12-10 after the mainnet run, as the maintainer decided.
+- **Published package:** <https://www.npmjs.com/package/policywright>,
+  version 1.0.0, published by the maintainer from the tagged commit. The
+  registry shasum `a4df86f624a6de5dd0c4d0b4a3a19959f97de602` equals the dry
+  run of the tag (170 files, 606.6 kB). From an empty directory,
+  `npx policywright --help` runs, and a stdio MCP client against
+  `npx policywright-mcp` reports `{"name":"policywright","version":"1.0.0"}`
+  with tools `record,synthesize,simulate,verify`. `record`, `synth` and
+  `simulate` on the subscription payment reproduce the walkthrough's output.
+
 **Verify.**
 
 ```sh
-npm pack && npm publish --dry-run
-npx --package ./policywright-1.0.0.tgz policywright --help
+npm view policywright@1.0.0 dist.shasum        # a4df86f624a6de5dd0c4d0b4a3a19959f97de602
+npx policywright --help
+gh release view v1.0.0 --repo NectarLabsio/policywright
 ```
 
-- [BLOCKER: `npm publish` (2FA, the maintainer). Then
-  `npx policywright --help` on a clean machine is the evidence.]
-- [BLOCKER: tag `v1.0.0` and the GitHub Release. The maintainer decided on
-  2026-12-10 to tag after the mainnet run, so the release can cite it.]
 - Stellar Docs PR opened 2026-12-10:
   [stellar/stellar-docs#3291](https://github.com/stellar/stellar-docs/pull/3291),
   adding a guide page under contract accounts
   ([docs/stellar-docs-pr.md](../docs/stellar-docs-pr.md)). Review pending.
 
-**Status:** packaged and dry-run clean, docs PR opened; tag and publish
-outstanding.
+**Status:** delivered: tagged release, published package, docs PR opened
+(review pending).
 
 ---
 
@@ -996,7 +1008,7 @@ Stated plainly so no reviewer has to infer it.
 | End-to-end demo video                                      | T2      | **Delivered** — narrated cuts in [evidence/demo/](./demo/)            |
 | Three walkthroughs (D3.1)                                  | T3      | **Delivered** on testnet; recordings **[BLOCKER]**                    |
 | OZ review package and upstream proposals (D3.2)            | T3      | **Delivered** and posted; maintainer notes **[BLOCKER]**              |
-| Release 1.0.0 (D3.3)                                       | T3      | Packaged, docs PR opened; tag, npm publish **[BLOCKER]**              |
+| Release 1.0.0 (D3.3)                                       | T3      | **Delivered** 2026-12-10: npm, tag, release, docs PR                  |
 | Mainnet demonstration (D3.4)                               | T3      | **Delivered** on mainnet 2026-12-10 (SCF answer pending)              |
 | Threat model and coverage report (D3.5)                    | T3      | **Delivered** under the 2026-12-07 amendment (SCF answer pending)     |
 | Audit of Policywright's code                               | T3      | Not planned (2026-12-07 amendment); never described as audited        |
@@ -1023,6 +1035,7 @@ with no credentials at all.
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-10 | D3.3 delivered: `policywright@1.0.0` on npm (shasum equals the tagged dry run), tag `v1.0.0` on `6196b7f`, GitHub Release, Stellar Docs PR #3291 updated for npm.                                                                                                                                                                                                                                                                                                          |
 | 2026-12-10 | D3.4 delivered on mainnet: account `CBWOI25D…`, install `a75c1be7…`, verify matched, over-cap refused with #3221 (captures in `examples/live/2026-12-10/mainnet/`). D3.3: Stellar Docs PR #3291 opened. Docs site live at nectarlabs.io/policywright/.                                                                                                                                                                                                                     |
 | 2026-12-10 | Tranche 3 section added: D3.1–D3.5 with each criterion verbatim, the 2026-12-07 amendment (SCF answer pending), verification steps, and the human blockers (recordings, OZ notes, npm publish, tag after the mainnet run, Stellar Docs PR, mainnet run, docs-site deploy). Header and verify block point at NectarLabsio/policywright.                                                                                                                                     |
 | 2026-08-03 | File created. Recorded D1–D8 with reproduction steps and artefact hashes. Added the "Not yet delivered" table after correcting the README's Tranche 2 completion claim.                                                                                                                                                                                                                                                                                                    |

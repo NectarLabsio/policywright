@@ -1,21 +1,22 @@
 # stellar-docs PR: Policywright guide
 
 **Opened 2026-12-10:** <https://github.com/stellar/stellar-docs/pull/3291>,
-from `kunal-drall:add-policywright` (commit `7d958fa`, on stellar-docs `main`
-at `0699790b`). The page as opened adds one link to the docs site; the patch
-next to this file matches the opened commit.
+from `kunal-drall:add-policywright` on stellar-docs `main` at `0699790b`.
+Two commits: `7d958fa` (the page, as opened) and `7d7b0dd` (install from npm,
+pushed after `policywright@1.0.0` was published the same day). The patch next
+to this file holds both.
 
 ## Target
 
-| Item         | Value                                                                                                                                                          |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Repository   | <https://github.com/stellar/stellar-docs> (Mintlify site, published at developers.stellar.org)                                                                 |
-| Base         | `main` at `0699790b39aa8f5d54f607e47e37e89db40f6c16` ("Add a Quantum Readiness section (#3286)", 2026-12-09)                                                   |
-| Branch       | `add-policywright`                                                                                                                                             |
-| Local commit | `1ad45d0506c33478b67bf3de2773f57430c574fc`, author `kunal-drall <kunaldrall29@gmail.com>`, no trailers                                                         |
-| New file     | `docs/build/guides/contract-accounts/policywright.mdx` (served at `/docs/build/guides/contract-accounts/policywright`)                                         |
-| Changed file | `docs.json`: one navigation entry, last in the "Contract Accounts" group under Build > How-To Guides                                                           |
-| Patch        | `docs/stellar-docs-pr.patch` in this repository (`git format-patch -1` of the commit; verified to apply on the base with `git am` and reproduce the same tree) |
+| Item         | Value                                                                                                                  |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Repository   | <https://github.com/stellar/stellar-docs> (Mintlify site, published at developers.stellar.org)                         |
+| Base         | `main` at `0699790b39aa8f5d54f607e47e37e89db40f6c16` ("Add a Quantum Readiness section (#3286)", 2026-12-09)           |
+| Branch       | `add-policywright`                                                                                                     |
+| Commits      | `7d958fa` (page) and `7d7b0dd` (npm install), author `kunal-drall <kunaldrall29@gmail.com>`, no trailers               |
+| New file     | `docs/build/guides/contract-accounts/policywright.mdx` (served at `/docs/build/guides/contract-accounts/policywright`) |
+| Changed file | `docs.json`: one navigation entry, last in the "Contract Accounts" group under Build > How-To Guides                   |
+| Patch        | `docs/stellar-docs-pr.patch` in this repository (`git format-patch 0699790b..add-policywright`, both commits)          |
 
 ## Read this first: the third-party content policy
 
@@ -135,7 +136,7 @@ A how-to page, `docs/build/guides/contract-accounts/policywright.mdx`, listed la
 
 Policywright is an open-source (MIT) tool that drafts an OpenZeppelin smart account context rule and policies from a Soroban transaction an account already sent, dry-runs the draft offline, and compares an installed rule with the reviewed file. It has a CLI, an MCP server with four tools (record, synthesize, simulate, verify) and no install or deploy tool, and an agent skill. Installing a rule is a separate CLI step that a person signs.
 
-The page covers what the tool does, prerequisites, install from source (version 1.0.0 is not on npm yet, and the page says so), a condensed Testnet walkthrough, and the tool's limits.
+The page covers what the tool does, prerequisites, install (from npm, `policywright` 1.0.0, or from a clone for the examples), a condensed Testnet walkthrough, and the tool's limits.
 
 ## Why this section
 
@@ -166,14 +167,15 @@ the last bullet of the body to say so.
 
 ## Page content as committed
 
-`docs/build/guides/contract-accounts/policywright.mdx` at `1ad45d0`, byte for
+`docs/build/guides/contract-accounts/policywright.mdx` at `7d7b0dd`, byte for
 byte (it is also in the patch):
 
+<!-- prettier-ignore-start -->
 ````mdx
 ---
 title: Derive smart account rules with Policywright
 sidebarTitle: Policywright
-description: 'Use Policywright, an open-source tool, to draft an OpenZeppelin smart account context rule and policies from a Soroban transaction an account already sent, dry-run the draft, and compare it with what is installed.'
+description: "Use Policywright, an open-source tool, to draft an OpenZeppelin smart account context rule and policies from a Soroban transaction an account already sent, dry-run the draft, and compare it with what is installed."
 ---
 
 [Policywright](https://github.com/NectarLabsio/policywright) is an open-source (MIT) tool that drafts an [OpenZeppelin smart account](https://docs.openzeppelin.com/stellar-contracts/accounts/smart-account) authorization from a Soroban transaction the account already sent. The draft is a context rule plus the policies attached to it, scoped to the contracts that transaction called. You dry-run the draft offline, a person installs it on the smart account in a separate signed step, and Policywright can then compare what is installed on-chain with the file that was reviewed. A typical use is giving a second key, such as an agent's, a rule for one flow instead of the account's full authority.
@@ -216,13 +218,14 @@ Recording, synthesis, and the dry run need none of the on-chain setup.
 
 ## Install
 
-<Note>
+Policywright is published on npm as [`policywright`](https://www.npmjs.com/package/policywright). One package holds the CLI (`policywright`), the MCP server (`policywright-mcp`), and the agent skill.
 
-**The npm package is not published yet**
+```bash
+npx policywright --help
+npx policywright synth --input recorded.json
+```
 
-Version 1.0.0 is prepared, and its npm release is pending. Until it is published, run Policywright from a clone of the repository.
-
-</Note>
+To run the offline demo and the examples below, which use committed fixtures and scripts, work from a clone of the repository:
 
 ```bash
 git clone https://github.com/NectarLabsio/policywright && cd policywright && npm ci
@@ -231,13 +234,9 @@ npm run demo
 
 `npm run demo` records a committed fixture, synthesizes the rule, writes the artifacts to `out/`, and runs the dry-run scenarios. It needs no network access, and it exits non-zero if any scenario deviates from its expected decision.
 
-From a clone, the CLI runs as `npm run cli -- <command>`, recording runs as `npm run record -- <hash>`, and `npm run mcp` starts the MCP server. Once the package is on npm, the CLI also runs without a clone:
+From a clone, the CLI runs as `npm run cli -- <command>`, recording runs as `npm run record -- <hash>`, and `npm run mcp` starts the MCP server.
 
-```bash
-npx policywright synth --input recorded.json
-```
-
-To add the agent skill, copy the repository's `skills/policywright` directory into your agent's skills directory. [Building with AI](/docs/build/building-with-ai#stellar-skills) lists where each agent reads skills from.
+To add the agent skill, copy the package's `skills/policywright` directory (in `node_modules/policywright/` after `npm install policywright`, or in a clone) into your agent's skills directory. [Building with AI](/docs/build/building-with-ai#stellar-skills) lists where each agent reads skills from.
 
 ## Example: delegate a Blend emissions claim
 
@@ -245,12 +244,12 @@ This example condenses the [Blend yield claim walkthrough](https://github.com/Ne
 
 The commands use these shell variables:
 
-| Variable            | Value in the walkthrough                                                                             |
-| ------------------- | ---------------------------------------------------------------------------------------------------- |
-| `$SA`               | Smart account (`stellar-accounts` 0.7.3), `CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D` |
-| `$POOL`             | Blend pool "TestnetV2", `CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF`                   |
-| `$DELEGATE`         | Delegate key, `GCXAF7QJDM36X6JVO6VF25S66D6RJDQ7OLZLYURHEBHJKU3PYLX3ZYFQ`                             |
-| `$FREQUENCY_POLICY` | A deployed `FrequencyLimitPolicy` (see the note in step 3)                                           |
+| Variable | Value in the walkthrough |
+| --- | --- |
+| `$SA` | Smart account (`stellar-accounts` 0.7.3), `CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D` |
+| `$POOL` | Blend pool "TestnetV2", `CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF` |
+| `$DELEGATE` | Delegate key, `GCXAF7QJDM36X6JVO6VF25S66D6RJDQ7OLZLYURHEBHJKU3PYLX3ZYFQ` |
+| `$FREQUENCY_POLICY` | A deployed `FrequencyLimitPolicy` (see the note in step 3) |
 
 Before step 1, the owner gave the account a Blend position that earns emissions, through the account's `Default` rule: it supplied 5 XLM as collateral and borrowed 0.05 USDC.
 
@@ -277,12 +276,12 @@ npm run cli -- simulate --input recorded.json --frequency-max 3 --frequency-wind
 
 The dry run, from [`simulate.txt`](https://github.com/NectarLabsio/policywright/blob/main/examples/live/2026-12-08/blend/simulate.txt):
 
-| Scenario                   | Decision               | Reason                                                                                                                                                                                                                              |
-| -------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| replay recorded flow       | permit (permit)        | within scope, lifetime, and frequency limits (no spend cap was derived — value is not limited)                                                                                                                                      |
-| call to an unseen function | flag (scope)           | set_admin @ CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF was not in the recording, but OZ context rules match at contract level and no policy on this rule narrows functions, so the installed rule PERMITS it on-chain |
-| call after rule expiry     | deny (lifetime)        | call at 1799267995 is after the rule expires at 1799267994                                                                                                                                                                          |
-| over the frequency limit   | deny (frequency-limit) | this would be call 4 within 3600s, over the cap of 3                                                                                                                                                                                |
+| Scenario | Decision | Reason |
+| --- | --- | --- |
+| replay recorded flow | permit (permit) | within scope, lifetime, and frequency limits (no spend cap was derived — value is not limited) |
+| call to an unseen function | flag (scope) | set_admin @ CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF was not in the recording, but OZ context rules match at contract level and no policy on this rule narrows functions, so the installed rule PERMITS it on-chain |
+| call after rule expiry | deny (lifetime) | call at 1799267995 is after the rule expires at 1799267994 |
+| over the frequency limit | deny (frequency-limit) | this would be call 4 within 3600s, over the cap of 3 |
 
 ### 3. Install the rule
 
@@ -307,12 +306,12 @@ The walkthrough installed the first `FrequencyLimitPolicy` deployment, `CAHJ2VL7
 
 Each call below was signed by the delegate alone, citing rule 5: `npm run cli -- prove --signer-key-env POLICYWRIGHT_DELEGATE_SECRET_KEY --rule-ids 5 --id $POOL …`. `prove` submits one call through the smart account and records the on-chain outcome.
 
-| Case                        | Call                                                        | Outcome                                                | Transaction                                                                                                                      |
-| --------------------------- | ----------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| (a) the recorded flow       | `claim(SA, [6], to = SA)`                                   | Success: 25 stroops of BLND, backstop to account       | [`23d0f26b…10ef`](https://stellar.expert/explorer/testnet/tx/23d0f26bcab722e1717d8a7d3487fab489a875e15f74a527e9679541391110ef)   |
-| (b) redirected claim        | `claim(SA, [6], to = delegate)`                             | Success: 2 stroops of BLND, backstop to **delegate**   | [`d8f07513…dc6c`](https://stellar.expert/explorer/testnet/tx/d8f07513362600356b1f8579b44194e001882367881e96e808934cde74ccdc6c)   |
-| (c) another function        | `submit(SA, SA, to = delegate, [WithdrawCollateral 1 XLM])` | Success: 1 XLM, pool to **delegate**                   | [`3d4ce336…d2a0`](https://stellar.expert/explorer/testnet/tx/3d4ce336235a89c4dc0e3932581e80524a1049237ef8b6487024747c5924d2a0)   |
-| (d) fourth call in the hour | `claim(SA, [6], to = SA)`                                   | Failed on-chain: `CAHJ2VL7…` #3231 `CallLimitExceeded` | [`09e13ddc…f0e7a1`](https://stellar.expert/explorer/testnet/tx/09e13ddc22854e874fc7a47bf66ce504c335cb6d40260e82e7e8438a89f0e7a1) |
+| Case | Call | Outcome | Transaction |
+| --- | --- | --- | --- |
+| (a) the recorded flow | `claim(SA, [6], to = SA)` | Success: 25 stroops of BLND, backstop to account | [`23d0f26b…10ef`](https://stellar.expert/explorer/testnet/tx/23d0f26bcab722e1717d8a7d3487fab489a875e15f74a527e9679541391110ef) |
+| (b) redirected claim | `claim(SA, [6], to = delegate)` | Success: 2 stroops of BLND, backstop to **delegate** | [`d8f07513…dc6c`](https://stellar.expert/explorer/testnet/tx/d8f07513362600356b1f8579b44194e001882367881e96e808934cde74ccdc6c) |
+| (c) another function | `submit(SA, SA, to = delegate, [WithdrawCollateral 1 XLM])` | Success: 1 XLM, pool to **delegate** | [`3d4ce336…d2a0`](https://stellar.expert/explorer/testnet/tx/3d4ce336235a89c4dc0e3932581e80524a1049237ef8b6487024747c5924d2a0) |
+| (d) fourth call in the hour | `claim(SA, [6], to = SA)` | Failed on-chain: `CAHJ2VL7…` #3231 `CallLimitExceeded` | [`09e13ddc…f0e7a1`](https://stellar.expert/explorer/testnet/tx/09e13ddc22854e874fc7a47bf66ce504c335cb6d40260e82e7e8438a89f0e7a1) |
 
 The rule enforced the frequency limit in (d), and it also let (b) and (c) through. With the account as `from` (and as `spender` for `submit`), Blend's `claim` and `submit` each ask the account to authorize one context, the pool call. OpenZeppelin context rules match at contract level, so rule 5 matched both calls, and its only policy counts calls. Neither call asks the account to authorize a token transfer, so a spending limit on a token rule would not see them either.
 
@@ -349,6 +348,7 @@ With any `CallContract` rule on the pool, that key can withdraw collateral and r
 - [OpenZeppelin smart account documentation](https://docs.openzeppelin.com/stellar-contracts/accounts/smart-account)
 - [Smart wallets](/docs/build/guides/contract-accounts/smart-wallets) and [Advanced contract account patterns](/docs/build/guides/contract-accounts/advanced-patterns)
 ````
+<!-- prettier-ignore-end -->
 
 `docs.json` hunk:
 

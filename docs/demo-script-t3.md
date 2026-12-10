@@ -4,21 +4,21 @@ The teleprompter for the T3 submission video. Five beats on one story: the
 released package records a real payment, synthesizes a rule, the chain
 enforces it, the same flow runs on mainnet, and the evidence is public.
 
-Every **EXPECT** block below was captured on 2026-12-10 from the packed
-v1.0.0 tarball (`npm pack` of commit `54c5106`), except
-where a beat cites a committed capture by path. Re-run the commands the
+Every **EXPECT** block below was captured on 2026-12-10 from the published
+`policywright@1.0.0` in an empty directory, except where a beat cites a
+committed capture by path. Re-run the commands the
 morning of recording. If an output differs, film the new output and update
 this file; do not read old text over new output.
 
 ## Gate summary (2026-12-10)
 
-| Beat                              | Surface                             | Status                                                                                                              |
-| --------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 1. v1.0.0 via npx                 | CLI + MCP server from the package   | Runs from the packed tarball. [BLOCKER: `npm publish` (2FA) before filming `npx policywright` without `--package`.] |
-| 2. Record, synthesize, deny table | SEP-41 subscription walkthrough     | Ready. Re-recorded live on 2026-12-10; output equals the committed recording.                                       |
-| 3. Permit and deny on-chain       | Enforcement proof, testnet          | Ready from committed transactions.                                                                                  |
-| 4. Mainnet                        | D3.4                                | Ready. Run on mainnet 2026-12-10; EXPECT blocks are that run's captures.                                            |
-| 5. Proof wall                     | tests, coverage, threat model, docs | Ready. The docs site is live at `https://nectarlabs.io/policywright/`.                                              |
+| Beat                              | Surface                             | Status                                                                        |
+| --------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------- |
+| 1. v1.0.0 via npx                 | CLI + MCP server from the package   | Ready. Published on npm 2026-12-10.                                           |
+| 2. Record, synthesize, deny table | SEP-41 subscription walkthrough     | Ready. Re-recorded live on 2026-12-10; output equals the committed recording. |
+| 3. Permit and deny on-chain       | Enforcement proof, testnet          | Ready from committed transactions.                                            |
+| 4. Mainnet                        | D3.4                                | Ready. Run on mainnet 2026-12-10; EXPECT blocks are that run's captures.      |
+| 5. Proof wall                     | tests, coverage, threat model, docs | Ready. The docs site is live at `https://nectarlabs.io/policywright/`.        |
 
 ## Recording notes
 
@@ -34,12 +34,11 @@ this file; do not read old text over new output.
   `examples/live/2026-12-08/subscription/recorded.json` and say so on screen.
 - Upload public or unlisted; open the link logged out before submitting.
 
-Prep (a clean directory, no clone needed once the package is published):
+Prep (a clean directory, no clone needed):
 
 ```sh
 mkdir pw-demo && cd pw-demo
-# Until npm publish: npm pack in the repository, then use
-#   npx --package ./policywright-1.0.0.tgz policywright …
+npm init -y && npm install policywright
 ```
 
 ---
@@ -50,8 +49,8 @@ mkdir pw-demo && cd pw-demo
 
 > Policywright turns a transaction you already made into the smallest
 > OpenZeppelin smart-account permission that allows it, and shows you what
-> that permission does and does not stop. Version 1.0.0 installs with one
-> command: a CLI, an MCP server with four tools, and an agent skill.
+> that permission does and does not stop. Version 1.0.0 is on npm and runs
+> with one command: a CLI, an MCP server with four tools, and an agent skill.
 
 **DO**
 
@@ -72,7 +71,7 @@ Usage:
 Start `policywright-mcp` from the same package and list its tools from any
 MCP client.
 
-**EXPECT** (captured with a stdio client against the packed tarball)
+**EXPECT** (captured with a stdio client against `npx policywright-mcp`)
 
 ```text
 server {"name":"policywright","version":"1.0.0"}
@@ -81,8 +80,8 @@ tools record,synthesize,simulate,verify
 
 **SAY**
 
-> Four tools: record, synthesize, simulate, verify. There is no install tool.
-> Installing a rule is a separate step a person signs.
+> The four tools are record, synthesize, simulate and verify. There is no
+> install tool. Installing a rule is a separate step that a person signs.
 
 ---
 
@@ -119,7 +118,7 @@ Policies (2)
 
 > One transfer, one token. The rule allows that call, at most once per
 > billing period, capped at 1.1 times the amount I paid. The cap is a stock
-> OpenZeppelin policy; Policywright generates code only for what the stock
+> OpenZeppelin policy. Policywright generates code only for what the stock
 > policies cannot express, here the once-per-period limit.
 
 **DO**
@@ -179,8 +178,9 @@ open two explorer links:
 
 **SAY**
 
-> Each failure is a real transaction, and the diagnostic events name the
-> contract and the error code that refused it.
+> The in-scope payment succeeded. The over-cap payment failed. Each failure
+> is a real transaction, and the diagnostic events name the contract and the
+> error code that refused it.
 
 ---
 
@@ -217,6 +217,10 @@ Type "mainnet" to sign and submit, anything else to skip:
 - <https://stellar.expert/explorer/public/contract/CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU>
 - <https://stellar.expert/explorer/public/tx/a75c1be70b7e3d35ce910bfae41a1a641ef09a88a7ef014e7cdafd63fed65cdd>
 
+**SAY**
+
+> Verify reads the account back and matches the artifact.
+
 **SHOW** `verify.txt`, then `05-delegate-over-cap.txt`:
 
 **EXPECT**
@@ -235,7 +239,7 @@ rejected on-chain by: CDB2CVES2QMAL73US4EEAM43B4V3MBEP4K6I2UM7XZ25O4GGQE5CY3UG c
 **SAY**
 
 > The delegate paid 0.1 XLM in scope. The next 0.05 went over the cap, and
-> OpenZeppelin's spending limit refused it on mainnet with error 3221.
+> OpenZeppelin's spending limit refused it on mainnet, with error 3221.
 
 ---
 
@@ -244,16 +248,22 @@ rejected on-chain by: CDB2CVES2QMAL73US4EEAM43B4V3MBEP4K6I2UM7XZ25O4GGQE5CY3UG c
 **SHOW**, two to four seconds each:
 
 1. CI on `main`: <https://github.com/NectarLabsio/policywright/actions>.
-2. `docs/COVERAGE-REPORT.md`: 223 TypeScript tests in 18 files, 34 Rust
-   tests; TypeScript statements 54.57%, branches 69.34%, functions 80.30%.
+2. `docs/COVERAGE-REPORT.md` (measured 2026-12-08): 223 TypeScript tests in
+   18 files, 34 Rust tests; TypeScript statements 54.57%, branches 69.34%,
+   functions 80.30%. The suite is 234 tests in 19 files after the mainnet run.
 3. `docs/THREAT-MODEL.md`: TM-1 to TM-16, with TM-2 and TM-3 open (no stock
    policy checks recipients or function names).
 4. `docs/oz-review/README.md`: the posted OpenZeppelin comment and issue.
-5. The docs site: <https://nectarlabs.io/policywright/>.
+5. The release: <https://github.com/NectarLabsio/policywright/releases/tag/v1.0.0>
+   and <https://www.npmjs.com/package/policywright>.
+6. The Stellar Docs PR: <https://github.com/stellar/stellar-docs/pull/3291>.
+7. The docs site: <https://nectarlabs.io/policywright/>.
 
 **SAY**
 
 > Every result in this video has a transaction or a test behind it, and the
-> limits are written down next to the results. Generated contracts are
+> limits are written down next to the results. The threat model lists what no
+> stock policy checks. The release is tagged and published, and a guide is
+> proposed to the Stellar developer docs. Generated contracts are
 > illustrative and unaudited — not for production deployment until
 > independently reviewed.
