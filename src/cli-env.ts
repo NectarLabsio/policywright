@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Keypair } from '@stellar/stellar-sdk';
-import { NETWORK_PASSPHRASES, RPC_URLS } from './network.js';
+import { NETWORK_PASSPHRASES, defaultRpcUrl } from './network.js';
 import { badInput, networkError } from './sources/errors.js';
 
 // FrequencyLimitPolicy with the authenticated-signer check (wasm 6d5e844e…),
@@ -158,12 +158,13 @@ function requireTestnetKeys(env: Record<string, string>): {
 /**
  * stellar-cli network arguments. Testnet uses the built-in alias. Mainnet
  * names the RPC and passphrase explicitly (FACTS.md §7.4), because stellar-cli
- * ships no default mainnet RPC.
+ * ships no default mainnet RPC. The RPC is defaultRpcUrl('mainnet'), so
+ * POLICYWRIGHT_MAINNET_RPC_URL applies here too.
  */
 export function stellarCliNetworkArgs(network: InstallNetwork): readonly string[] {
   return network === 'testnet'
     ? ['--network', 'testnet']
-    : ['--rpc-url', RPC_URLS.mainnet, '--network-passphrase', NETWORK_PASSPHRASES.mainnet];
+    : ['--rpc-url', defaultRpcUrl('mainnet'), '--network-passphrase', NETWORK_PASSPHRASES.mainnet];
 }
 
 export interface StellarCliResult {

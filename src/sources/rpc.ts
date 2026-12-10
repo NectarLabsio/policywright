@@ -43,7 +43,7 @@ import {
   type TokenResolver,
 } from './decode.js';
 import { badInput, networkError, txNotFound } from './errors.js';
-import { NETWORK_PASSPHRASES, RPC_URLS } from '../network.js';
+import { NETWORK_PASSPHRASES, defaultRpcUrl } from '../network.js';
 
 /**
  * A throwaway, all-zero source account for read-only simulations. Simulation
@@ -141,7 +141,7 @@ export function liveTokenResolver(server: rpc.Server, network: Network): TokenRe
  * metadata resolution but fetches no transactions).
  */
 export function tokenResolverFor(network: Network, rpcUrl?: string): TokenResolver {
-  const url = rpcUrl ?? RPC_URLS[network];
+  const url = rpcUrl ?? defaultRpcUrl(network);
   const server = new rpc.Server(url, { allowHttp: url.startsWith('http://') });
   return liveTokenResolver(server, network);
 }
@@ -210,7 +210,7 @@ export async function recordFromHashes(
   const subject = options.account === undefined ? undefined : validateAccount(options.account);
 
   const { network } = options;
-  const url = options.rpcUrl ?? RPC_URLS[network];
+  const url = options.rpcUrl ?? defaultRpcUrl(network);
   const server = new rpc.Server(url, { allowHttp: url.startsWith('http://') });
 
   const decoded: DecodedTx[] = [];

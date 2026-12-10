@@ -2,11 +2,12 @@
  * Network endpoints, passphrases, and the raw JSON-RPC reads every
  * chain-touching path shares (record, install, verify, prove).
  *
- * Default endpoints are public RPCs; every caller accepts an rpcUrl override.
+ * Default endpoints are public RPCs; every caller accepts an rpcUrl override,
+ * and the mainnet default can be replaced with POLICYWRIGHT_MAINNET_RPC_URL.
  */
 
 import { Keypair, Networks, xdr } from '@stellar/stellar-sdk';
-import { networkError } from './sources/errors.js';
+import { badInput, networkError } from './sources/errors.js';
 import type { Network } from './types.js';
 
 /** Default public Soroban RPC endpoints per network. */
@@ -15,6 +16,26 @@ export const RPC_URLS: Readonly<Record<Network, string>> = {
   mainnet: 'https://mainnet.sorobanrpc.com',
   futurenet: 'https://rpc-futurenet.stellar.org',
 };
+
+/**
+ * The RPC a call uses when no explicit rpcUrl is given. Mainnet honours
+ * POLICYWRIGHT_MAINNET_RPC_URL from the process environment (https only), so
+ * a slow public endpoint can be swapped without a code change; this also
+ * reaches the stellar-cli calls that install and prove make. Testnet and
+ * futurenet always use the built-in endpoints.
+ */
+export function defaultRpcUrl(network: Network, env: NodeJS.ProcessEnv = process.env): string {
+  if (network === 'mainnet') {
+    const override = env['POLICYWRIGHT_MAINNET_RPC_URL']?.trim();
+    if (override !== undefined && override.length > 0) {
+      if (!override.startsWith('https://')) {
+        throw badInput('POLICYWRIGHT_MAINNET_RPC_URL must be an https:// URL');
+      }
+      return override;
+    }
+  }
+  return RPC_URLS[network];
+}
 
 export const NETWORK_PASSPHRASES: Readonly<Record<Network, string>> = {
   testnet: Networks.TESTNET,
@@ -33,7 +54,7 @@ export async function rpcCall(
   params: unknown,
   rpcUrl?: string,
 ): Promise<unknown> {
-  const url = rpcUrl ?? RPC_URLS[network];
+  const url = rpcUrl ?? defaultRpcUrl(network);
   let response: Response;
   try {
     response = await fetch(url, {

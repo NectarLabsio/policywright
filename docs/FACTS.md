@@ -936,6 +936,15 @@ Source: <https://developers.stellar.org/docs/data/apis/rpc/providers>,
 - `mainnet.sorobanrpc.com` (our default in `src/network.ts`) answered
   `contract fetch` for five mainnet contracts on 2026-12-08 (§7.6).
 - Default `HISTORY_RETENTION_WINDOW = 120960` ledgers (~7 days), per node.
+- **2026-12-10:** `mainnet.sorobanrpc.com` was too slow for the D3.4 run:
+  `getLatestLedger` took about 5 s, then 20 s with no answer, and the
+  stellar-cli simulation inside `install --network mainnet` failed with
+  `Request timeout` (nothing was sent). `soroban-rpc.mainnet.stellar.gateway.fm`
+  answered the same call in about 0.9 s (protocol 30, passphrase
+  `Public Global Stellar Network ; September 2015`). The default stays as it
+  is; `POLICYWRIGHT_MAINNET_RPC_URL` (https only, read from the process
+  environment) now replaces it for every mainnet read and for the stellar-cli
+  calls (`defaultRpcUrl` in `src/network.ts`).
 
 ### 7.5 Circle USDC on Stellar
 

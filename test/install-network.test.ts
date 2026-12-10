@@ -13,7 +13,7 @@ import {
   requireInstallIdentity,
   stellarCliNetworkArgs,
 } from '../src/cli-env.js';
-import { NETWORK_PASSPHRASES, RPC_URLS } from '../src/network.js';
+import { NETWORK_PASSPHRASES, RPC_URLS, defaultRpcUrl } from '../src/network.js';
 import { prepareInstall } from '../src/install/prepare.js';
 import { submitInstall } from '../src/install/submit.js';
 
@@ -86,6 +86,31 @@ describe('network arguments and formatting', () => {
       NETWORK_PASSPHRASES.mainnet,
     ]);
     expect(NETWORK_PASSPHRASES.mainnet).toBe('Public Global Stellar Network ; September 2015');
+  });
+
+  it('lets POLICYWRIGHT_MAINNET_RPC_URL replace the mainnet default only', () => {
+    const fast = 'https://soroban-rpc.mainnet.stellar.gateway.fm';
+    const env = { POLICYWRIGHT_MAINNET_RPC_URL: ` ${fast} ` };
+    expect(defaultRpcUrl('mainnet', env)).toBe(fast);
+    expect(defaultRpcUrl('testnet', env)).toBe(RPC_URLS.testnet);
+    expect(defaultRpcUrl('mainnet', {})).toBe(RPC_URLS.mainnet);
+    expect(defaultRpcUrl('mainnet', { POLICYWRIGHT_MAINNET_RPC_URL: '' })).toBe(RPC_URLS.mainnet);
+    expect(() => defaultRpcUrl('mainnet', { POLICYWRIGHT_MAINNET_RPC_URL: 'http://x' })).toThrow(
+      /https:\/\//,
+    );
+
+    const saved = process.env['POLICYWRIGHT_MAINNET_RPC_URL'];
+    process.env['POLICYWRIGHT_MAINNET_RPC_URL'] = fast;
+    try {
+      expect(stellarCliNetworkArgs('mainnet')[1]).toBe(fast);
+      expect(stellarCliNetworkArgs('testnet')).toEqual(['--network', 'testnet']);
+    } finally {
+      if (saved === undefined) {
+        delete process.env['POLICYWRIGHT_MAINNET_RPC_URL'];
+      } else {
+        process.env['POLICYWRIGHT_MAINNET_RPC_URL'] = saved;
+      }
+    }
   });
 
   it('links mainnet transactions to the public explorer', () => {

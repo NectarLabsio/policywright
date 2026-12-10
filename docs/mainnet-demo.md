@@ -103,6 +103,12 @@ Run from the repository root. Each signing command stops at
 `Type "mainnet" to sign and submit`. Output goes through `tee` so the prompt
 stays visible.
 
+If the default RPC (`mainnet.sorobanrpc.com`) is slow, export
+`POLICYWRIGHT_MAINNET_RPC_URL` with another https endpoint from FACTS §7.4,
+for example `https://soroban-rpc.mainnet.stellar.gateway.fm`. It applies to
+every mainnet read and to the stellar-cli calls that install makes. Set it in
+the shell; it is not read from `.env`.
+
 ```sh
 stellar --version                                # 27.1.0, the version every testnet run used
 pub() { grep "^$1=" .env | cut -d= -f2; }        # reads public keys only; never source .env
