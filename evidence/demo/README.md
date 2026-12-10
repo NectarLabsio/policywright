@@ -1,4 +1,20 @@
-# Demo captures (Tranche 2)
+# Demo captures
+
+## Tranche 3
+
+| File | Length | Contents |
+|------|--------|----------|
+| **[t3-demo.mp4](./t3-demo.mp4)** | 2:51 | **T3 submission cut**, 1920x1080, narrated. Beat 1: `policywright@1.0.0` from npm (CLI help, MCP server listing its four tools), docs site. Beat 2: SEP-41 subscription recorded, synthesized and dry-run with the published package. Beat 3: testnet enforcement proof. Beat 4: the D3.4 mainnet run from its captures and stellar.expert. Beat 5: CI, threat model, release, npm, Stellar Docs PR, banner. |
+| [t3-narration.txt](./t3-narration.txt) | — | Narration text, taken from the SAY blocks of [docs/demo-script-t3.md](../../docs/demo-script-t3.md). |
+
+How it was made (2026-12-10): terminal panels show output captured that day,
+from the published package in an empty directory (beats 1–2) or from committed
+captures (beats 3–4, file names on screen). Browser panels are headless-Chrome
+screenshots of the live pages. Narration is edge-tts `en-US-GuyNeural`. Frames
+and audio were joined with ffmpeg. The mainnet beat replays the captured
+terminal output of the run; it is not a live screen recording of it.
+
+## Tranche 2
 
 Narrated submission videos (audio = edge-tts `en-US-GuyNeural` from `narration-script.txt`).
 

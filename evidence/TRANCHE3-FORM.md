@@ -17,8 +17,9 @@ These change what the fields below may say. Do them in this order:
 4. ~~Stellar Docs PR~~: opened 2026-12-10, #3291.
 5. ~~Docs site~~: live at <https://nectarlabs.io/policywright/> since
    2026-12-10.
-6. **Recordings**: the three walkthroughs and the T3 video
-   (`docs/demo-script-t3.md`), uploaded public or unlisted.
+6. **Recordings**: upload the T3 video, `evidence/demo/t3-demo.mp4`
+   (recorded 2026-12-10, 2:51), public or unlisted. The three walkthrough
+   recordings for D3.1 are still to be made.
 
 ---
 
@@ -248,8 +249,10 @@ Evidence: https://github.com/NectarLabsio/policywright/blob/main/evidence/EVIDEN
 
 ### Deliverable Verification — Video
 
-[BLOCKER: the public or unlisted URL of the T3 video recorded from
-`docs/demo-script-t3.md`.]
+[BLOCKER: upload `evidence/demo/t3-demo.mp4` (2:51, recorded 2026-12-10
+from `docs/demo-script-t3.md`) public or unlisted, then paste only its URL
+here. Until then it is viewable at
+https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/t3-demo.mp4.]
 
 ### Additional Deliverable Verification
 

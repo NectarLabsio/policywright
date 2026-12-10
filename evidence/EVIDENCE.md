@@ -978,7 +978,10 @@ not audited, and no document here says otherwise.
 Script: [docs/demo-script-t3.md](../docs/demo-script-t3.md), five beats,
 5:00 maximum. Its EXPECT blocks were captured on 2026-12-10.
 
-- [BLOCKER: the T3 video.]
+- Recorded 2026-12-10:
+  [evidence/demo/t3-demo.mp4](./demo/t3-demo.mp4) (2:51, narrated; how it
+  was made is in [evidence/demo/README.md](./demo/README.md)).
+- [BLOCKER: upload it public or unlisted and put the URL in the form.]
 
 ### Docs site
 

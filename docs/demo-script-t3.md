@@ -10,6 +10,9 @@ committed capture by path. Re-run the commands the
 morning of recording. If an output differs, film the new output and update
 this file; do not read old text over new output.
 
+Recorded cut: [`evidence/demo/t3-demo.mp4`](../evidence/demo/t3-demo.mp4)
+(2:51, made 2026-12-10). Beat times below are from that cut.
+
 ## Gate summary (2026-12-10)
 
 | Beat                              | Surface                             | Status                                                                        |
@@ -43,7 +46,7 @@ npm init -y && npm install policywright
 
 ---
 
-## Beat 1: v1.0.0 from npm (0:00–0:50)
+## Beat 1: v1.0.0 from npm (0:00–0:31)
 
 **SAY**
 
@@ -85,7 +88,7 @@ tools record,synthesize,simulate,verify
 
 ---
 
-## Beat 2: record, synthesize, deny table (0:50–2:00)
+## Beat 2: record, synthesize, deny table (0:31–1:12)
 
 **SAY**
 
@@ -145,11 +148,12 @@ npx policywright simulate --input recorded.json --frequency-max 1 --frequency-wi
 > walkthrough, including what the rule does not check, is in the repository.
 
 Show `docs/walkthroughs/sep41-subscription.md` for two seconds, scrolled to
-"Not enforced": the merchant key paid an address other than the merchant.
+"4. What the merchant can do": in case (d) the merchant key paid an address
+other than the merchant, and nothing on-chain checked the payee.
 
 ---
 
-## Beat 3: the chain enforces it (2:00–3:10)
+## Beat 3: the chain enforces it (1:12–1:36)
 
 **SAY**
 
@@ -184,7 +188,7 @@ open two explorer links:
 
 ---
 
-## Beat 4: mainnet (3:10–4:10)
+## Beat 4: mainnet (1:36–2:22)
 
 The mainnet run took place on 2026-12-10 (FACTS §7.14). Every block below is
 from `examples/live/2026-12-10/mainnet/`. Film the captures and the explorer.
@@ -243,7 +247,7 @@ rejected on-chain by: CDB2CVES2QMAL73US4EEAM43B4V3MBEP4K6I2UM7XZ25O4GGQE5CY3UG c
 
 ---
 
-## Beat 5: proof wall (4:10–5:00)
+## Beat 5: proof wall (2:22–2:51)
 
 **SHOW**, two to four seconds each:
 

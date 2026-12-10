@@ -1,0 +1,17 @@
+Policywright Tranche 3 demo — narration (edge-tts en-US-GuyNeural, rate -4%)
+Source of each line: docs/demo-script-t3.md, SAY blocks.
+
+[Beat 1]
+Policywright turns a transaction you already made into the smallest OpenZeppelin smart-account permission that allows it, and shows you what that permission does and does not stop. Version 1.0.0 is on npm and runs with one command: a CLI, an MCP server with four tools, and an agent skill. The four tools are record, synthesize, simulate and verify. There is no install tool. Installing a rule is a separate step that a person signs.
+
+[Beat 2]
+A merchant wants to pull a subscription payment from my smart account. I paid them once, by hand. Policywright records that payment. One transfer, one token. The rule allows that call, at most once per billing period, capped at 1.1 times the amount I paid. The cap is a stock OpenZeppelin policy. Policywright generates code only for what the stock policies cannot express, here the once-per-period limit. That is the dry run, offline, before anything is installed. The full walkthrough, including what the rule does not check, is in the repository.
+
+[Beat 3]
+A dry run is a prediction. This is the chain. I installed a rule synthesized the same way for a delegate key, then had that key try six calls. The in-scope payment succeeded. The over-cap payment failed. Each failure is a real transaction, and the diagnostic events name the contract and the error code that refused it.
+
+[Beat 4]
+On mainnet, Policywright deploys nothing of its own. The account and the spending limit policy are OpenZeppelin source, already deployed by the Stellar Smart Account Kit, and I rebuilt both byte for byte. Every mainnet send needs an explicit flag and its own key. It shows its fee and waits for the word mainnet. The rule I recorded from a real mainnet payment is installed for a delegate key, capped at 0.11 X L M per day. Verify reads the account back and matches the artifact. The delegate paid 0.1 X L M in scope. The next 0.05 went over the cap, and OpenZeppelin's spending limit refused it on mainnet, with error 3221.
+
+[Beat 5]
+Every result in this video has a transaction or a test behind it, and the limits are written down next to the results. The threat model lists what no stock policy checks. The release is tagged and published, and a guide is proposed to the Stellar developer docs. Generated contracts are illustrative and unaudited, not for production deployment until independently reviewed.
