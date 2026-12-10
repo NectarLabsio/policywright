@@ -18,9 +18,12 @@ These change what the fields below may say. Do them in this order:
 4. ~~Stellar Docs PR~~: opened 2026-12-10, #3291.
 5. ~~Docs site~~: live at <https://nectarlabs.io/policywright/> since
    2026-12-10.
-6. **Recordings**: upload the T3 video, `evidence/demo/t3-demo.mp4`
-   (recorded 2026-12-10, 2:51), public or unlisted. The three walkthrough
-   recordings for D3.1 are still to be made.
+6. **Video upload**: the T3 video (`evidence/demo/t3-demo.mp4`, 2:51) and
+   the three D3.1 walkthrough videos (`evidence/demo/d3.1-*.mp4`, silent,
+   made 2026-12-10) are committed. The form needs the submitted video on
+   YouTube, Google Drive, Vimeo or Loom with public sharing; upload it (with
+   the maintainer's narration) and paste its URL. Deadline: 11 December
+   2026, 11:59 pm EST (12 December, 4:59 GMT).
 
 ---
 
@@ -63,19 +66,19 @@ Proposed to SCF on 2026-12-07; no answer as of 2026-12-10.
 
 **Criterion:** "three published, runnable walkthroughs; recorded."
 
-| Proof                       | Link / command                                                                                              |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Index                       | https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/README.md                          |
-| SEP-41 subscription         | https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/sep41-subscription.md              |
-| Bounded Soroswap delegation | https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/soroswap-bounded-delegation.md     |
-| Blend yield claim           | https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/blend-yield-claim.md               |
-| Smart account (testnet)     | https://stellar.expert/explorer/testnet/contract/CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D   |
-| Enforcement proof           | https://github.com/NectarLabsio/policywright/blob/main/examples/live/2026-12-08/prove/README.md             |
-| Over-cap refusal (#3221)    | https://stellar.expert/explorer/testnet/tx/a32eeb7ba896ff945d1956f7d7842e0c266dc97fb67f13391ac4706846ab55b0 |
-| Captures re-decoded in CI   | `npx vitest run test/walkthroughs.test.ts test/prove.test.ts`                                               |
-| Recordings                  | [BLOCKER: three walkthrough recordings]                                                                     |
+| Proof                       | Link / command                                                                                                                                                                                                                                                                                                       |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Index                       | https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/README.md                                                                                                                                                                                                                                   |
+| SEP-41 subscription         | https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/sep41-subscription.md                                                                                                                                                                                                                       |
+| Bounded Soroswap delegation | https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/soroswap-bounded-delegation.md                                                                                                                                                                                                              |
+| Blend yield claim           | https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/blend-yield-claim.md                                                                                                                                                                                                                        |
+| Smart account (testnet)     | https://stellar.expert/explorer/testnet/contract/CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D                                                                                                                                                                                                            |
+| Enforcement proof           | https://github.com/NectarLabsio/policywright/blob/main/examples/live/2026-12-08/prove/README.md                                                                                                                                                                                                                      |
+| Over-cap refusal (#3221)    | https://stellar.expert/explorer/testnet/tx/a32eeb7ba896ff945d1956f7d7842e0c266dc97fb67f13391ac4706846ab55b0                                                                                                                                                                                                          |
+| Captures re-decoded in CI   | `npx vitest run test/walkthroughs.test.ts test/prove.test.ts`                                                                                                                                                                                                                                                        |
+| Recordings (2026-12-10)     | https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-1-sep41-subscription.mp4 · https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-2-soroswap-bounded-delegation.mp4 · https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-3-blend-yield-claim.mp4 |
 
-**Status:** published and runnable on testnet; recordings outstanding.
+**Status:** delivered: published, runnable on testnet, and recorded.
 
 ### D3.2 — OpenZeppelin validation and coordination
 
@@ -183,12 +186,12 @@ not audited.
 
 ## SCF Build — Tranche Completion Form (paste fields)
 
-Submission: **Policywright** · Round: **SCF #44** · Tranche: **Tranche 3
-(Deliverable Roadmap) - Mainnet** · Telegram: **kunaldrall**.
+Submission: **Policywright** · Round: **SCF #44** · Project stage:
+**Pre-Launch #3 - Mainnet** · Telegram: **kunaldrall**.
 
 ### Are you ready to submit your next tranche of deliverables?
 
-Yes, once the six steps under "Before you paste" are done.
+Yes, once the video is uploaded (step 6 under "Before you paste").
 
 ### Tranche Deliverables
 
@@ -201,7 +204,9 @@ MCP + Agent skill"):
    OpenZeppelin smart account for a second key, then tested on-chain. Each
    page shows what the chain enforced and what it did not.
    https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/README.md
-   Recordings: [BLOCKER: links]
+   Recordings: https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-1-sep41-subscription.mp4
+   https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-2-soroswap-bounded-delegation.mp4
+   https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-3-blend-yield-claim.mp4
 
 2. OpenZeppelin validation and coordination: a review package for the
    stellar-contracts maintainers with a summary of the validated templates,
@@ -269,16 +274,9 @@ https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/t3-demo.mp4
 - Coverage report: https://github.com/NectarLabsio/policywright/blob/main/docs/COVERAGE-REPORT.md
 - CI: https://github.com/NectarLabsio/policywright/actions/workflows/ci.yml
 - Reproduce locally: `git clone https://github.com/NectarLabsio/policywright && cd policywright && npm ci && npm test && npm run demo`
+- Walkthrough recordings: https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-1-sep41-subscription.mp4 · https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-2-soroswap-bounded-delegation.mp4 · https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-3-blend-yield-claim.mp4
 
-### Support Needed
-
-Please introduce us to an OpenZeppelin accounts-package maintainer (the
-`stellar-contracts` `packages/accounts` team) who can act as technical
-reviewer. We posted a review package and two proposals on 2026-12-08 (a
-comment on #858 and issue #1016) and would like a named contact to review the
-generated FrequencyLimitPolicy and to discuss the call guard proposal.
-
-### Product Testing (for SCF testers)
+Testing (no account, no login, no credentials):
 
 Policywright runs on the tester's machine: no hosted service, no login, no
 API keys, no custodied secrets.
@@ -298,6 +296,47 @@ Credentials: none. Installing a rule needs a tester-owned testnet key in a
 local, gitignored `.env`; never share it. Generated contracts are
 illustrative and unaudited — not for production deployment until
 independently reviewed.
+
+### Support Needed
+
+Please introduce us to an OpenZeppelin accounts-package maintainer (the
+`stellar-contracts` `packages/accounts` team) who can act as technical
+reviewer. We posted a review package and two proposals on 2026-12-08 (a
+comment on #858 and issue #1016) and would like a named contact to review the
+generated FrequencyLimitPolicy and to discuss the call guard proposal.
+
+### G Addresses
+
+Policywright sponsors and creates no classic accounts. The CLI deploys an
+OpenZeppelin smart-account contract signed by the user's own key. The two
+mainnet keys of the D3.4 run, created for it: the owner (deployed the smart
+account) and the delegate (signer on the installed rule).
+
+GCTJ4C7GJQQOZAOW4BOLC3XYF66NWLMFTFKX6Y2LBX2VYZO6RWGACOTZ, GDVMI7OGGTXP7JC4FYJAJ6XXDF66T7RKR6MQGF6CAXR7TQ2KWZIPKWP3
+
+### C Addresses
+
+The mainnet smart account deployed with `policywright account:create`
+(OpenZeppelin v0.7.3 wasm). The `spending_limit` policy it uses,
+`CDB2CVES…`, is the Stellar Smart Account Kit's deployment, not ours, so it
+is listed under Additional Deliverable Verification instead.
+
+CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU
+
+### Analytics / DappRadar
+
+Leave empty: Policywright is a CLI, MCP server and agent skill that runs on
+the user's machine; it has no dashboard and no dApp listing.
+
+### Product Testing
+
+| Field                                           | Answer                                                                                                   |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Which platform is your product live?            | Others (npm package: CLI, MCP server, agent skill)                                                       |
+| Which Stellar wallet does your product support? | None / Other: the CLI signs with a local key from a gitignored `.env`; no browser wallet integration yet |
+| Does your product need users to complete KYC?   | No                                                                                                       |
+| Country or region                               | Global                                                                                                   |
+| Link for testing                                | https://nectarlabs.io/policywright/                                                                      |
 
 ---
 

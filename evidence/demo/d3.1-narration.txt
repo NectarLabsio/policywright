@@ -1,0 +1,152 @@
+Narration for the three D3.1 walkthrough videos (evidence/demo/d3.1-*.mp4).
+The videos are silent; the maintainer records these lines. Times are where each line starts and ends.
+
+== d3.1-1-sep41-subscription.mp4 (3:49) — SEP-41 subscription ==
+
+[0:00–0:05] D3.1 · Walkthrough 1/3
+Walkthrough one of three: a SEP-41 subscription, on Stellar testnet.
+
+[0:05–0:26] D3.1 · Published walkthrough
+A merchant key gets a rule, synthesized from one payment, that lets it pull a token from a smart account at a fixed rate. The walkthrough is published on the docs site and in the repository, and every result in it comes from a committed transaction.
+
+[0:26–0:41] Setup
+One OpenZeppelin smart account. The owner key signs its default rule. A separate merchant key will get one new rule, for one token: PWT, a test asset with the SEP-41 interface.
+
+[0:41–0:55] 1 · Record
+The owner paid the merchant one PWT from the account. Policywright records that payment from testnet RPC. This is the published package, version 1.0.0, run today in an empty directory.
+
+[0:55–1:04] 1 · The recorded payment
+This is the recorded payment on the explorer: transfer, one PWT, from the smart account to the merchant.
+
+[1:04–1:27] 2 · Synthesize
+Synthesize. One rule, on the PWT contract only. Two policies: at most one call every 600 seconds, which is the billing period, and at most 1.1 PWT per day, the observed amount times the default multiplier. The cap is OpenZeppelin's stock spending limit. Policywright generates code only for the frequency limit.
+
+[1:27–1:44] 2 · Dry run (offline)
+The dry run, offline, before anything is installed. It permits the replay. It denies a pull over the cap, an unseen function, a call after the rule expires, and a second pull in the same period.
+
+[1:44–1:57] 3 · Install
+The owner installed the rule as rule 2, with the merchant key as its only signer. The CLI signed with the owner's key from the local environment.
+
+[1:57–2:05] 3 · Install: rule 2
+This is the add context rule transaction: the PWT contract, the merchant as signer, and both policies.
+
+[2:05–2:25] 3 · Verify
+Verify reads the account back and compares it with the artifact. It reports one difference: rule 1, the XLM rule from the earlier enforcement proof, is on the account but not in this artifact. That is expected, because verify compares the whole account.
+
+[2:25–2:51] 4 · What the merchant can do
+Then the merchant key, signing alone, tried five calls. The first pull succeeded. A second pull in the same period failed on-chain with error 3231, from the frequency limit. A pull of XLM failed with 3002: no rule covers that token. In the next period, a pull over the cap failed with 3221, from the spending limit.
+
+[2:51–2:57] 4 · (a) first pull: SUCCESS
+The first pull: one PWT, from the account to the merchant.
+
+[2:57–3:02] 4 · (c) over the cap: FAILED #3221
+The pull over the cap: failed on-chain.
+
+[3:02–3:15] 4 · (d) another payee: SUCCESS
+And the payee. In the next period, the merchant key sent 0.05 PWT to the owner's address instead of its own. It succeeded. Nothing on-chain checks the recipient.
+
+[3:15–3:35] Result
+So the rate is enforced on-chain: one pull per period, a capped amount, and the subscribed token only. The payee is not. A leaked merchant key can send each period's allowance anywhere, and the cap bounds the loss. That is threat model item TM-3.
+
+[3:35–3:49] D3.1 · Walkthrough 1/3
+The walkthrough, the captures, and the test that re-checks every one of them are in the repository. Generated contracts are illustrative and unaudited, not for production deployment until independently reviewed.
+
+== d3.1-2-soroswap-bounded-delegation.mp4 (3:44) — Bounded Soroswap delegation ==
+
+[0:00–0:06] D3.1 · Walkthrough 2/3
+Walkthrough two of three: a bounded Soroswap delegation, on Stellar testnet.
+
+[0:06–0:23] D3.1 · Published walkthrough
+A delegate key gets the rules Policywright synthesizes from one Soroswap swap, and may then swap on the account's behalf within a cap. It is published on the docs site, and every result comes from a committed transaction.
+
+[0:23–0:37] Setup
+The same smart account. The owner signs its default rule. A delegate key will sign the new rules. The router and the XLM to USDC pair are Soroswap's testnet contracts.
+
+[0:37–0:47] 1 · Record
+The owner swapped two XLM for USDC from the account. Record that swap with the published package.
+
+[0:47–1:02] 1 · The recorded swap
+A swap has two authorizations: the router call, and the XLM transfer from the account to the pair nested under it. Two XLM went out, and about 0.2 USDC came back.
+
+[1:02–1:24] 2 · Synthesize
+Synthesize. Two installable rules. On the router, at most two calls per hour. On XLM, OpenZeppelin's stock spending limit, 2.2 XLM per day. The swap path becomes an advisory argument scope. And a warning: the router rule admits every router function, because context rules match at contract level.
+
+[1:24–1:44] 2 · Dry run (offline)
+The dry run permits the replay, and denies a swap over the cap, a call after expiry, and a third call in the hour. Unseen router functions and routes through tokens that were not observed are flagged, and it says they are not enforced on-chain.
+
+[1:44–1:54] 3 · Install
+The owner installed both rules with the delegate as signer: rule 3 on the router, and rule 4 on XLM.
+
+[1:54–1:59] 3 · Install: rule 3 (router)
+The router rule's install transaction.
+
+[1:59–2:21] 4 · What the delegate can do
+The delegate, signing alone, made four swaps, each with a minimum output of zero. One XLM in scope succeeded. Three more XLM, over the cap, failed on-chain with 3221. A swap through BLND succeeded. And a third counted swap in the hour failed with 3231, from the frequency limit.
+
+[2:21–2:28] 4 · (a) in scope: SUCCESS
+The in-scope swap: one XLM in, and USDC back to the account.
+
+[2:28–2:33] 4 · (b) over the cap: FAILED #3221
+Over the cap: failed on-chain.
+
+[2:33–2:50] 4 · (d) route into BLND: SUCCESS
+Not bounded: the route. The delegate swapped through USDC into BLND, a token the owner never traded, and it succeeded. A minimum output of zero was accepted too, so the price is bounded only by the XLM cap.
+
+[2:50–3:10] Why the output cannot be redirected
+One thing the delegate cannot do is redirect the output. Every Soroswap router function that moves tokens charges the same address it pays. Setting the recipient to the delegate charges the delegate, and the smart account is not part of that transaction.
+
+[3:10–3:31] Result
+So the XLM cap and the call frequency held on-chain. The route and the minimum output did not. Both are argument checks, and stock OpenZeppelin policies have none. With constrain arguments the dry run denies the route, but nothing on-chain enforces it yet. Threat model item TM-3.
+
+[3:31–3:44] D3.1 · Walkthrough 2/3
+The walkthrough, the captures, and the test that re-checks them are in the repository. Generated contracts are illustrative and unaudited, not for production deployment until independently reviewed.
+
+== d3.1-3-blend-yield-claim.mp4 (3:33) — Blend yield claim ==
+
+[0:00–0:08] D3.1 · Walkthrough 3/3
+Walkthrough three of three: a Blend yield claim, on Stellar testnet. This one shows a real limit.
+
+[0:08–0:24] D3.1 · Published walkthrough
+A delegate key gets the rule Policywright synthesizes from one Blend claim. The run then tests what that rule permits on-chain. The published page opens with a warning, and this video shows why.
+
+[0:24–0:39] Setup
+The same smart account. To earn emissions, the owner supplied five XLM as collateral and borrowed a little USDC on Blend's testnet pool. The delegate key will sign one new rule, on that pool.
+
+[0:39–0:49] 1 · Record
+The owner claimed the emissions to the account. Record that claim with the published package.
+
+[0:49–1:00] 1 · The recorded claim
+The recorded claim: five stroops of BLND, from the backstop to the account. The account authorized the pool call, and no token transfer.
+
+[1:00–1:18] 2 · Synthesize
+Synthesize. One rule on the pool, at most three calls per hour. No spend cap, because the account sent nothing. And two warnings: no cap was derived, and the rule admits every function of the pool, not only claim.
+
+[1:18–1:30] 2 · Dry run (offline)
+The dry run permits the replay and denies a fourth call in the hour. It flags an unseen pool function as permitted on-chain.
+
+[1:30–1:37] 3 · Install
+The owner installed the rule as rule 5, with the delegate as its only signer.
+
+[1:37–1:42] 3 · Install: rule 5
+The install transaction on testnet.
+
+[1:42–2:02] 4 · What the delegate can do
+The delegate, signing alone. The recorded claim succeeded. The same claim with the rewards sent to the delegate succeeded. A collateral withdrawal through submit, paid to the delegate, succeeded. Only the fourth call in the hour failed, with 3231 from the frequency limit.
+
+[2:02–2:07] 4 · (b) claim paid to the delegate: SUCCESS
+The redirected claim: the recipient is the delegate's key.
+
+[2:07–2:15] 4 · (c) collateral to the delegate: SUCCESS
+The withdrawal: submit, with the recipient set to the delegate, and one XLM of collateral.
+
+[2:15–2:34] Why (b) and (c) pass
+Why both pass. Claim and submit ask the smart account to authorize only the pool call, and the pool pays whatever address the call names. Context rules match at contract level, so this rule matches both, and its only policy counts calls.
+
+[2:34–2:58] Result
+So: do not install a rule on a lending pool for a key you do not trust. The fix needs a policy that checks the function name and pins the recipient to the account. Stock OpenZeppelin policies have none, and Policywright does not generate one yet. Threat model items TM-2 and TM-3.
+
+[2:58–3:20] Afterwards: TM-10
+Afterwards, the first frequency policy turned out to ignore which signers authenticated. An outside key withdrew collateral through rule 5 with no signature. The fixed policy refuses the same call with error 3234, and rule 5 was removed. Every call in this walkthrough was signed by the delegate.
+
+[3:20–3:33] D3.1 · Walkthrough 3/3
+The walkthrough, the captures, and the test that re-checks them are in the repository. Generated contracts are illustrative and unaudited, not for production deployment until independently reviewed.

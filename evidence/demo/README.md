@@ -14,6 +14,25 @@ screenshots of the live pages. Narration is edge-tts `en-US-GuyNeural`. Frames
 and audio were joined with ffmpeg. The mainnet beat replays the captured
 terminal output of the run; it is not a live screen recording of it.
 
+## Tranche 3: D3.1 walkthrough recordings
+
+| File | Length | Contents |
+|------|--------|----------|
+| **[d3.1-1-sep41-subscription.mp4](./d3.1-1-sep41-subscription.mp4)** | 3:49 | SEP-41 subscription: record, synthesize, dry run, install as rule 2, verify, the merchant key's five calls, what is not enforced (the payee). |
+| **[d3.1-2-soroswap-bounded-delegation.mp4](./d3.1-2-soroswap-bounded-delegation.mp4)** | 3:44 | Bounded Soroswap delegation: two rules, the delegate's four swaps, the route and minimum output not bounded, why the output cannot be redirected. |
+| **[d3.1-3-blend-yield-claim.mp4](./d3.1-3-blend-yield-claim.mp4)** | 3:33 | Blend yield claim: one rule on the pool, claim redirected and collateral withdrawn by the delegate, why both pass, TM-10 aftermath. |
+| [d3.1-narration.txt](./d3.1-narration.txt) | — | The narration for each scene, with its time window. |
+
+How they were made (2026-12-10): 1920x1080, 30 fps, silent; the maintainer
+adds the narration. Terminal scenes show the output of the commands on
+screen, run that day with `policywright@1.0.0` from npm in an empty
+directory against testnet RPC; the recordings and synth output equalled the
+committed ones under `examples/live/2026-12-08/`. Install, verify and the
+on-chain cases come from the committed 2026-12-07 captures, shown as files
+and tables with their paths on screen. Browser scenes are headless-Chrome
+screenshots of the live docs pages and stellar.expert. Frames were joined
+with ffmpeg. They are not a live screen capture of the 2026-12-07 run.
+
 ## Tranche 2
 
 Narrated submission videos (audio = edge-tts `en-US-GuyNeural` from `narration-script.txt`).

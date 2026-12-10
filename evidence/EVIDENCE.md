@@ -734,10 +734,20 @@ On 2026-12-10 the subscription payment `9700f420…edb0` was re-recorded live
 from testnet with the packed 1.0.0 CLI, and the result equalled the committed
 recording.
 
-- [BLOCKER: screen recordings of the three walkthroughs (human). Each
-  walkthrough page carries the placeholder for its link.]
+Recordings, made 2026-12-10 (silent, 1920x1080; how they were made:
+[evidence/demo/README.md](demo/README.md); narration text with timecodes:
+[d3.1-narration.txt](demo/d3.1-narration.txt)):
 
-**Status:** published and runnable; recordings outstanding.
+- [SEP-41 subscription](demo/d3.1-1-sep41-subscription.mp4), 3:49;
+- [bounded Soroswap delegation](demo/d3.1-2-soroswap-bounded-delegation.mp4), 3:44;
+- [Blend yield claim](demo/d3.1-3-blend-yield-claim.mp4), 3:33.
+
+Each re-runs record, synthesize and the dry run live with the published
+`policywright@1.0.0`; the 2026-12-10 output equalled the committed recordings
+and synth output. Install, verify and the on-chain cases are shown from the
+2026-12-07 captures and on stellar.expert.
+
+**Status:** delivered: published, runnable and recorded.
 
 ---
 
@@ -1013,7 +1023,7 @@ Stated plainly so no reviewer has to infer it.
 | Net-new policy codegen with storage segregation            | T2      | **Delivered** — D2.4                                                  |
 | Wallet / testnet smart-account install (local-signer path) | T2      | **Delivered** — D2.5 fallback; Freighter preferred **BLOCKED-honest** |
 | End-to-end demo video                                      | T2      | **Delivered** — narrated cuts in [evidence/demo/](./demo/)            |
-| Three walkthroughs (D3.1)                                  | T3      | **Delivered** on testnet; recordings **[BLOCKER]**                    |
+| Three walkthroughs (D3.1)                                  | T3      | **Delivered** on testnet; recorded 2026-12-10 (silent cuts)           |
 | OZ review package and upstream proposals (D3.2)            | T3      | **Delivered** and posted; maintainer notes **[BLOCKER]**              |
 | Release 1.0.0 (D3.3)                                       | T3      | **Delivered** 2026-12-10: npm, tag, release, docs PR                  |
 | Mainnet demonstration (D3.4)                               | T3      | **Delivered** on mainnet 2026-12-10 (SCF answer pending)              |
@@ -1042,6 +1052,7 @@ with no credentials at all.
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-10 | D3.1 recorded: three silent walkthrough videos in `evidence/demo/` (3:49, 3:44, 3:33) with timecoded narration text; record, synthesize and dry run re-run live with `policywright@1.0.0`, equal to the committed recordings.                                                                                                                                                                                                                                              |
 | 2026-12-10 | D3.3 delivered: `policywright@1.0.0` on npm (shasum equals the tagged dry run), tag `v1.0.0` on `6196b7f`, GitHub Release, Stellar Docs PR #3291 updated for npm.                                                                                                                                                                                                                                                                                                          |
 | 2026-12-10 | D3.4 delivered on mainnet: account `CBWOI25D…`, install `a75c1be7…`, verify matched, over-cap refused with #3221 (captures in `examples/live/2026-12-10/mainnet/`). D3.3: Stellar Docs PR #3291 opened. Docs site live at nectarlabs.io/policywright/.                                                                                                                                                                                                                     |
 | 2026-12-10 | Tranche 3 section added: D3.1–D3.5 with each criterion verbatim, the 2026-12-07 amendment (SCF answer pending), verification steps, and the human blockers (recordings, OZ notes, npm publish, tag after the mainnet run, Stellar Docs PR, mainnet run, docs-site deploy). Header and verify block point at NectarLabsio/policywright.                                                                                                                                     |

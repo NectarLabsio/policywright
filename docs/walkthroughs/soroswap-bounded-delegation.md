@@ -123,4 +123,6 @@ Set `$DEADLINE` to a unix time a few minutes ahead
 `router_get_amounts_out --amount_in … --path …`. The pair reserves change
 over time.
 
-Recording: [BLOCKER: screen recording of this walkthrough (human).]
+Recording: [`evidence/demo/d3.1-2-soroswap-bounded-delegation.mp4`](../../evidence/demo/d3.1-2-soroswap-bounded-delegation.mp4) (3:44, made
+2026-12-10, silent). Narration text with timecodes:
+[`evidence/demo/d3.1-narration.txt`](../../evidence/demo/d3.1-narration.txt).
