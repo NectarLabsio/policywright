@@ -47,6 +47,17 @@ Claude Desktop / Claude Code (`claude_desktop_config.json` or `.mcp.json`):
 }
 ```
 
+From an installed package (`npm install` of the 1.0.0 tarball today, or of
+`policywright` once it is published), no clone needed:
+
+```json
+{
+  "mcpServers": {
+    "policywright": { "command": "npx", "args": ["policywright-mcp"] }
+  }
+}
+```
+
 Or after `npm run build`: `node dist/mcp/server.js`. RPC endpoint and network
 come from tool args or env (`STELLAR_RPC_URL`, `STELLAR_NETWORK`) — never
 hardcoded secrets. The server **never signs**.

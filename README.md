@@ -56,19 +56,52 @@ npm run demo
 and runs the dry-run scenarios — asserting each behaves as expected. It exits non-zero if
 any scenario deviates, so it doubles as a smoke test. It needs no network access.
 
-### Install from an `npm pack` tarball
+### Install the package
 
-For a dependency install (no clone of this repo as the app root):
+Version 1.0.0 is packaged; the npm publish is pending (see
+[EVIDENCE.md](evidence/EVIDENCE.md#d33--production-release)). Until it lands,
+build the same tarball from this repository and install that:
 
 ```bash
-npm pack                    # writes policywright-0.1.0.tgz (runs `prepack` → build)
+npm pack                    # writes policywright-1.0.0.tgz (runs `prepack` → build)
 # in another project:
-npm install /path/to/policywright-0.1.0.tgz
+npm install /path/to/policywright-1.0.0.tgz     # after the publish: npm install policywright
 npx policywright synth --input node_modules/policywright/examples/live/recorded-claim-swap.json
 npx policywright simulate --input node_modules/policywright/examples/live/recorded-claim-swap.json
 ```
 
-The published `bin` is the compiled CLI (`dist/cli.js`). The golden live sequence
+### Agent quickstart
+
+In the project your agent works in, after the install above:
+
+1. Register the MCP server in `.mcp.json` (Claude Code) or your client's
+   equivalent:
+
+   ```json
+   {
+     "mcpServers": {
+       "policywright": { "command": "npx", "args": ["policywright-mcp"] }
+     }
+   }
+   ```
+
+   The server exposes four tools, `record`, `synthesize`, `simulate` and
+   `verify`, and no install tool. Network and RPC endpoint come from tool
+   arguments or `STELLAR_NETWORK` / `STELLAR_RPC_URL`. The server holds no
+   keys and never signs.
+
+2. Add the skill:
+
+   ```bash
+   mkdir -p .claude/skills
+   cp -R node_modules/policywright/skills/policywright .claude/skills/
+   ```
+
+Installing a rule on a smart account stays a separate CLI step that a person
+signs ([docs/smart-account-install.md](docs/smart-account-install.md)).
+
+The published `bin` entries are the compiled CLI (`dist/cli.js`) and the MCP
+server (`dist/mcp/server.js`). The golden live sequence
 artefact the Commands table refers to is
 [`examples/live/recorded-claim-swap.json`](examples/live/recorded-claim-swap.json)
 (committed recording — not the offline fixture). Dev scripts (`npm run cli`, etc.)
@@ -237,31 +270,23 @@ actually verifiable in this repository today — see
 [the roadmap](https://nectarlabs.io/policywright/roadmap/) for the full plan
 and [evidence/EVIDENCE.md](evidence/EVIDENCE.md) for reviewer steps.
 
-| Tranche                    | Target      | Deliverables                                                                                                                                        | Status                                                                                                                        |
-| -------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| **T1 — MVP (testnet)**     | 31 Aug 2026 | Recording layer (live + simulated); least-privilege synthesizer; generated-policy compile + testnet deploy; open-source CLI + CI                    | ✅ Delivered (D1.1–D1.4)                                                                                                      |
-| **T2 — Testnet expansion** | 15 Oct 2026 | MCP server; Claude skill; dry-run harness + argument-level scope; net-new policy codegen with storage segregation; wallet integration               | 🚧 Shipped code · human recordings open¹                                                                                      |
-| **T3 — Mainnet launch**    | 30 Nov 2026 | Three end-to-end walkthroughs; OpenZeppelin validation; production release; mainnet demonstration; audit readiness (threat model + coverage report) | 🚧 In progress — on-chain enforcement proof, [threat model](docs/THREAT-MODEL.md), [coverage report](docs/COVERAGE-REPORT.md) |
+| Tranche                | Target      | Deliverables                                                                                                                                        | Status (2026-12-10)                                                                                                                                                                                              |
+| ---------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1 — MVP (testnet)     | 31 Aug 2026 | Recording layer (live + simulated); least-privilege synthesizer; generated-policy compile + testnet deploy; open-source CLI + CI                    | Delivered and approved (D1.1–D1.4)                                                                                                                                                                               |
+| T2 — Testnet expansion | 15 Oct 2026 | MCP server; Claude skill; dry-run harness + argument-level scope; net-new policy codegen with storage segregation; wallet integration               | Delivered and approved (D2.1–D2.5)                                                                                                                                                                               |
+| T3 — Mainnet launch    | 30 Nov 2026 | Three end-to-end walkthroughs; OpenZeppelin validation; production release; mainnet demonstration; audit readiness (threat model + coverage report) | D3.1, D3.2 and D3.5 delivered; D3.3 packaged (tag, npm publish and Stellar Docs PR pending); D3.4 rehearsed on testnet (mainnet run pending). Human steps: [EVIDENCE.md](evidence/EVIDENCE.md#tranche-3--d31d35) |
 
-**Shipped and verifiable today (T1 + T2 code):** recording layer (fixture /
-live RPC / simulation); synthesizer + emitter; dry-run harness with optional
-`--constrain-arguments`; four-tool MCP stdio server (`npm run mcp`); Claude
-skill (`skills/policywright/`); compose-first stock `spending_limit` +
-generated `FrequencyLimitPolicy`; CLI `account:create` / `install` / live
-`verify`; Vitest + Rust tests + CI. Live artefacts under
-[`examples/live/`](examples/live/). Testnet smart account
-[`CAXBVHXP…`](https://stellar.expert/explorer/testnet/contract/CAXBVHXP4QCWFNWW223JC6DAZHRXDUS5NDRSZMFSEYKCX4C3C5U4ERXT)
-with installed rules — proof trail in
-[evidence/EVIDENCE.md](evidence/EVIDENCE.md) D2.1–D2.5. Demo teleprompter:
-[docs/demo-script-t2.md](docs/demo-script-t2.md). Form paste:
-[evidence/TRANCHE2-FORM.md](evidence/TRANCHE2-FORM.md).
-
-¹ T2 status detail (2026-09-16): D2.3 dry-run + D2.4 compose/generate
-**COMPLETE-verified**; D2.1 MCP + D2.2 skill + D2.5 install **COMPLETE** for
-code/tests with **BLOCKED-human** remaining for (1) MCP reference session,
-(2) skill demo conversation, (3) Freighter interactive signing + demo video.
-See [docs/t2-state-audit.md](docs/t2-state-audit.md) and
-[evidence/REALITY-CHECK.md](evidence/REALITY-CHECK.md).
+**Verifiable today.** The recording layer (fixture, live RPC, simulation), the
+synthesizer and emitter, the dry-run harness, the four-tool MCP server, the
+skill, the CLI (`account:create`, `account:fund`, `install`, `verify`,
+`prove`), and Vitest + Rust tests in CI. On testnet: the enforcement proof
+([examples/live/2026-12-08/prove/](examples/live/2026-12-08/prove/README.md)),
+the three [walkthroughs](docs/walkthroughs/README.md) and the
+[mainnet rehearsal](examples/live/2026-12-08/mainnet-rehearsal/). The rules
+installed on the Tranche 2 account `CAXBVHXP…` have since expired; that
+evidence stands as history. Paste-ready forms:
+[TRANCHE2-FORM.md](evidence/TRANCHE2-FORM.md),
+[TRANCHE3-FORM.md](evidence/TRANCHE3-FORM.md).
 
 ## Acknowledgements
 

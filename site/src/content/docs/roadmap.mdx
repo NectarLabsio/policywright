@@ -14,15 +14,16 @@ import StatusBadge from '../../components/StatusBadge.astro';
 Built in response to the SCF 'OZ accounts policy builder' RFP (Q2 2026), funded
 in round SCF #44 as the awarded submission 'Record-to-Policy MCP + Agent
 skill.' All dates below are **targets**. Shipped claims link proof in-repo or
-on-chain; human session videos are **[BLOCKER]** until Phase 5 evidence.
+on-chain; steps that need a person (recordings, publishing, the mainnet run)
+are marked **[BLOCKER]** until they are done.
 
 ## The three tranches
 
 | Tranche | Target | Focus | Status |
 | ------- | ------ | ----- | ------ |
 | **T1 — MVP (testnet)** | 31 Aug 2026 _(delivered early)_ | Working engine | **Delivered + approved** — see below |
-| **T2 — Testnet expansion** | 15 Oct 2026 _(target)_ | Agent-usable tooling | **In progress / largely shipped** — per-row proof |
-| **T3 — Mainnet launch** | 30 Nov 2026 _(target)_ | Production | **In progress** — on-chain enforcement proof, threat model and coverage report shipped ([Security](/policywright/security/)) |
+| **T2 — Testnet expansion** | 15 Oct 2026 | Agent-usable tooling | **Delivered + approved** |
+| **T3 — Mainnet launch** | 30 Nov 2026 _(target)_ | Production | **In progress** — walkthroughs, OpenZeppelin review package and proposals, threat model and coverage report delivered; release packaged (tag, npm publish, Stellar Docs PR pending); mainnet rehearsed on testnet (mainnet run pending). [Security](/policywright/security/) |
 
 ## T1 — delivered early + approved
 
@@ -37,8 +38,8 @@ on-chain; human session videos are **[BLOCKER]** until Phase 5 evidence.
 
 | Deliverable | Status | Proof |
 | ----------- | ------ | ----- |
-| MCP server (`record` / `synthesize` / `simulate` / `verify`) | **Shipped** (local stdio) | [`docs/mcp-server.md`](https://github.com/NectarLabsio/policywright/blob/main/docs/mcp-server.md), [`test/mcp-stdio.test.ts`](https://github.com/NectarLabsio/policywright/blob/main/test/mcp-stdio.test.ts). **[BLOCKER]** human reference session recording |
-| Claude skill | **Shipped** (packaged) | [`skills/policywright/SKILL.md`](https://github.com/NectarLabsio/policywright/blob/main/skills/policywright/SKILL.md), [`docs/skill-demo-script.md`](https://github.com/NectarLabsio/policywright/blob/main/docs/skill-demo-script.md). **[BLOCKER]** human demo recording |
+| MCP server (`record` / `synthesize` / `simulate` / `verify`) | **Shipped** (local stdio) | [`docs/mcp-server.md`](https://github.com/NectarLabsio/policywright/blob/main/docs/mcp-server.md), [`test/mcp-stdio.test.ts`](https://github.com/NectarLabsio/policywright/blob/main/test/mcp-stdio.test.ts), recorded session [`mcp-reference-session-latest.md`](https://github.com/NectarLabsio/policywright/blob/main/evidence/sessions/mcp-reference-session-latest.md) |
+| Claude skill | **Shipped** (packaged) | [`skills/policywright/SKILL.md`](https://github.com/NectarLabsio/policywright/blob/main/skills/policywright/SKILL.md), [`docs/skill-demo-script.md`](https://github.com/NectarLabsio/policywright/blob/main/docs/skill-demo-script.md), recorded conversation [`skill-demo-conversation-2026-09-17.md`](https://github.com/NectarLabsio/policywright/blob/main/evidence/sessions/skill-demo-conversation-2026-09-17.md) |
 | Dry-run harness + argument-level scope | **Shipped** | [`docs/argument-scope.md`](https://github.com/NectarLabsio/policywright/blob/main/docs/argument-scope.md), [`simulation-report-args-off.md`](https://github.com/NectarLabsio/policywright/blob/main/examples/live/simulation-report-args-off.md) / [`args-on.md`](https://github.com/NectarLabsio/policywright/blob/main/examples/live/simulation-report-args-on.md) |
 | Compose + net-new codegen (storage segregation) | **Shipped** | [`docs/compose-vs-generate.md`](https://github.com/NectarLabsio/policywright/blob/main/docs/compose-vs-generate.md), [`simulation-report-compose-and-generate.md`](https://github.com/NectarLabsio/policywright/blob/main/examples/live/simulation-report-compose-and-generate.md) |
 | Wallet / smart-account install (testnet) | **Shipped (testnet)** | [`docs/smart-account-install.md`](https://github.com/NectarLabsio/policywright/blob/main/docs/smart-account-install.md), SA [`CAXBVHXP…`](https://stellar.expert/explorer/testnet/contract/CAXBVHXP4QCWFNWW223JC6DAZHRXDUS5NDRSZMFSEYKCX4C3C5U4ERXT), [EVIDENCE D2.5](https://github.com/NectarLabsio/policywright/blob/main/evidence/EVIDENCE.md) |
@@ -52,10 +53,20 @@ Deliverables:
   [Bounded Soroswap delegation](../use-cases/bounded-soroswap-delegation/),
   [Blend yield claim](../use-cases/blend-yield-claim/)). **[BLOCKER]** human
   recordings
-- OpenZeppelin validation of generated code
-- Versioned MCP + packaged skill + docs release
-- Mainnet demonstration
-- Test suite + audit readiness: a published threat model and coverage report ([Security](/policywright/security/))
+- OpenZeppelin validation: review package with a summary of validated
+  templates ([`docs/oz-review/README.md`](https://github.com/NectarLabsio/policywright/blob/main/docs/oz-review/README.md)); two
+  upstream proposals posted on 2026-12-08, a
+  [comment on #858](https://github.com/OpenZeppelin/stellar-contracts/issues/858#issuecomment-7508915286)
+  and [#1016](https://github.com/OpenZeppelin/stellar-contracts/issues/1016).
+  **[BLOCKER]** maintainer review notes
+- Production release: `policywright@1.0.0` packaged (CLI, MCP server, skill;
+  `npm publish --dry-run` clean). **[BLOCKER]** npm publish, `v1.0.0` tag,
+  Stellar Docs PR
+- Mainnet demonstration: path decided, tooling built, full rehearsal on
+  testnet with the same contracts
+  ([`docs/mainnet-demo.md`](https://github.com/NectarLabsio/policywright/blob/main/docs/mainnet-demo.md)). No Policywright-authored
+  contract goes to mainnet. **[BLOCKER]** the maintainer's mainnet run
+- Test suite + audit readiness: a published threat model and coverage report ([Security](/policywright/security/)), delivered
 
 Generated contracts are illustrative and unaudited — not for production
 deployment until independently reviewed. They run on **testnet only**.
