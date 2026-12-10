@@ -342,9 +342,9 @@ the user's machine; it has no dashboard and no dApp listing.
 
 ## URL check
 
-Run on 2026-12-10, after the mainnet run, the npm publish and the release,
-with `curl -sL -o /dev/null -w '%{http_code}'`, over every URL cited above and
-in the Tranche 3 section of EVIDENCE.md.
+Run on 2026-12-10, after the mainnet run, the npm publish, the release and
+the D3.1 recordings, with `curl -sL -o /dev/null -w '%{http_code}'`, over
+every URL cited above and in the Tranche 3 section of EVIDENCE.md.
 
 | URL                                                                                                         | Status | Note                                                                                                       |
 | ----------------------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------- |
@@ -365,6 +365,10 @@ in the Tranche 3 section of EVIDENCE.md.
 | https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/sep41-subscription.md              | 200    |                                                                                                            |
 | https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/soroswap-bounded-delegation.md     | 200    |                                                                                                            |
 | https://github.com/NectarLabsio/policywright/blob/main/evidence/EVIDENCE.md                                 | 200    |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-1-sep41-subscription.mp4          | 200    |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-2-soroswap-bounded-delegation.mp4 | 200    |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-3-blend-yield-claim.mp4           | 200    |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/d3.1-narration.txt                     | 200    |                                                                                                            |
 | https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/t3-demo.mp4                            | 200    |                                                                                                            |
 | https://github.com/NectarLabsio/policywright/blob/main/examples/live/2026-12-08/prove/README.md             | 200    |                                                                                                            |
 | https://github.com/NectarLabsio/policywright/blob/main/package.json                                         | 200    |                                                                                                            |
