@@ -51,8 +51,8 @@
     "prepack": "npm run build"
   },
   "bin": {
-    "policywright": "./dist/cli.js",
-    "policywright-mcp": "./dist/mcp/server.js"
+    "policywright": "dist/cli.js",
+    "policywright-mcp": "dist/mcp/server.js"
   },
   "files": [
     "dist",
