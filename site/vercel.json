@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build && rm -rf .vercel-out && mkdir -p .vercel-out && cp -R dist .vercel-out/policywright && cp dist/404.html .vercel-out/404.html",
+  "outputDirectory": ".vercel-out",
+  "redirects": [
+    { "source": "/", "destination": "/policywright/", "permanent": false },
+    {
+      "source": "/:path((?!policywright(?:/|$)).+)",
+      "destination": "/policywright/:path",
+      "permanent": false
+    }
+  ]
+}

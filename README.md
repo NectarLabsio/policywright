@@ -239,26 +239,18 @@ CI builds the site on every push and pull request (the `site` job in
 
 ### Deploying to nectarlabs.io/policywright/
 
-1. **This repository's Vercel project.** The committed
-   [vercel.json](vercel.json) points install and build at `site/` and serves
-   `site/dist`. Deploy with `vercel --prod` from the repository root. The
-   pages are then live under `/policywright/` on the project's own domain.
-2. **The nectarlabs.io project** (`nectar-labs-web`, a separate repository)
-   forwards the prefix with a rewrite:
+Live at <https://nectarlabs.io/policywright/> since 2026-12-10.
 
-   ```json
-   {
-     "rewrites": [
-       {
-         "source": "/policywright/:path*",
-         "destination": "https://<policywright-project-domain>/policywright/:path*"
-       }
-     ]
-   }
-   ```
-
-   [BLOCKER: add this rewrite in `nectar-labs-web` with the Policywright
-   project's production domain, and deploy it (human step, FACTS §7.7 #4).]
+1. **The docs project** (`policywright-docs` on Vercel). Deploy from `site/`
+   with `vercel deploy --prod`. [site/vercel.json](site/vercel.json) builds
+   the site, places the output under `policywright/` (the Astro `base`), and
+   redirects every other path there. The pages are then served at
+   `https://policywright-docs.vercel.app/policywright/`.
+2. **nectarlabs.io** (Vercel project `nectar-app`). A project routing rule,
+   set in the Vercel dashboard (Routing), rewrites
+   `^/policywright(/.*)?$` on host `nectarlabs.io` to
+   `https://policywright-docs.vercel.app/policywright$1`. It needs no change
+   to the `nectar-app` code or a redeploy of it.
 
 ## Deliverables
 
