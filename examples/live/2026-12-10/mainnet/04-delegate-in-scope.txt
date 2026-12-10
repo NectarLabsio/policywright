@@ -1,0 +1,12 @@
+MAINNET submit: call transfer on CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA
+  through smart account CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU, rule ids 1
+  args: --from CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU --to GCTJ4C7GJQQOZAOW4BOLC3XYF66NWLMFTFKX6Y2LBX2VYZO6RWGACOTZ --amount 1000000
+  estimated fee: 0.0178505 XLM (178505 stroops; resource 178405)
+Type "mainnet" to sign and submit, anything else to skip: 
+[driver] fee 178505 stroops <= 10000000: confirming
+mainnet
+
+status: SUCCESS
+expected: success → as expected
+tx: https://stellar.expert/explorer/public/tx/d5619a7607ab306b158f679526025a32eb94b50e0b13ff3264bc0a4f1f2ab41c
+wrote: examples/live/2026-12-10/mainnet/04-delegate-in-scope.json

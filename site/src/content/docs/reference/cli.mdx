@@ -24,7 +24,11 @@ confirmation after the fee is shown. On mainnet, `account:create` uploads
 nothing and accepts only allow-listed OpenZeppelin account wasms, and
 `install` refuses the generated FrequencyLimitPolicy
 ([D3.4 runbook](https://github.com/NectarLabsio/policywright/blob/main/docs/mainnet-demo.md)).
-Nothing has been installed on mainnet yet. MCP never exposes install.
+One rule has been installed on mainnet, in the D3.4 run of 2026-12-10, on
+an OpenZeppelin account with OpenZeppelin's stock `spending_limit`
+([captures](https://github.com/NectarLabsio/policywright/tree/main/examples/live/2026-12-10/mainnet)).
+If the default mainnet RPC is slow, set `POLICYWRIGHT_MAINNET_RPC_URL` to
+another https endpoint. MCP never exposes install.
 :::
 
 ## Commands

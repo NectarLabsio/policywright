@@ -9,19 +9,14 @@ nothing that still contains one.
 
 These change what the fields below may say. Do them in this order:
 
-1. **Mainnet run (D3.4).** Fund `POLICYWRIGHT_MAINNET_PUBLIC_KEY` and run
-   `docs/mainnet-demo.md` steps 1–7 at a terminal. Then add the contract ID
-   and transaction links to D3.4 below, to the D3.4 section of EVIDENCE.md,
-   and to "Tranche Deliverables".
+1. ~~Mainnet run (D3.4)~~: done 2026-12-10; links are filled in below.
 2. **`npm publish`** (2FA). Then check `npx policywright --help` on a clean
    machine.
 3. **Tag `v1.0.0`** and publish the GitHub Release (agreed on 2026-12-10:
    after the mainnet run).
-4. **Stellar Docs PR**: run the commands in `docs/stellar-docs-pr.md` and
-   paste the PR URL into D3.3.
-5. **Docs site**: deploy the current build and add the `nectar-labs-web`
-   rewrite, so that <https://nectarlabs.io/policywright/> serves the Overview
-   page to a logged-out browser.
+4. ~~Stellar Docs PR~~: opened 2026-12-10, #3291.
+5. ~~Docs site~~: live at <https://nectarlabs.io/policywright/> since
+   2026-12-10.
 6. **Recordings**: the three walkthroughs and the T3 video
    (`docs/demo-script-t3.md`), uploaded public or unlisted.
 
@@ -47,9 +42,6 @@ that line is kept in the canonical repository as the branch `old-main`.
 ## Documentation site
 
 https://nectarlabs.io/policywright/
-
-[BLOCKER: returns 404 on 2026-12-10; see step 5 above. Until it serves the
-Overview page, cite the repository's `docs/` folder instead.]
 
 ## Amendment (proposed 2026-12-07)
 
@@ -110,9 +102,10 @@ the OpenZeppelin maintainers.
 | Dry run                                                 | `npm pack && npm publish --dry-run` (clean on 2026-12-10)                           |
 | npm                                                     | [BLOCKER: `npm publish`; then https://www.npmjs.com/package/policywright]           |
 | Tag and release                                         | [BLOCKER: `v1.0.0` tag and GitHub Release, after the mainnet run]                   |
-| Stellar Docs PR                                         | [BLOCKER: PR URL from `docs/stellar-docs-pr.md`]                                    |
+| Stellar Docs PR (opened 2026-12-10)                     | https://github.com/stellar/stellar-docs/pull/3291                                   |
 
-**Status:** packaged and dry-run clean; tag, publish and docs PR outstanding.
+**Status:** packaged and dry-run clean, docs PR opened; tag and publish
+outstanding.
 
 ### D3.4 — Mainnet demonstration
 
@@ -127,16 +120,18 @@ already-deployed contracts (amendment above).
 | Stock `spending_limit` on mainnet (OZ v0.8.0 source, rebuilt byte for byte) | https://stellar.expert/explorer/public/contract/CDB2CVES2QMAL73US4EEAM43B4V3MBEP4K6I2UM7XZ25O4GGQE5CY3UG    |
 | Testnet rehearsal, same commands and wasms                                  | https://github.com/NectarLabsio/policywright/tree/main/examples/live/2026-12-08/mainnet-rehearsal           |
 | Rehearsal over-cap refusal (#3221)                                          | https://stellar.expert/explorer/testnet/tx/a287f5daab31ae8c276bab1352ddaf39e290daff36d9345886648c69783cecc1 |
-| Mainnet smart account                                                       | [BLOCKER: contract ID from the mainnet run]                                                                 |
-| Mainnet install transaction                                                 | [BLOCKER: transaction link from the mainnet run]                                                            |
-| Mainnet enforcement                                                         | [BLOCKER: in-scope and over-cap transaction links from the mainnet run]                                     |
+| Mainnet smart account (2026-12-10)                                          | https://stellar.expert/explorer/public/contract/CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU    |
+| Mainnet install transaction (`add_context_rule` `pw:transfer`)              | https://stellar.expert/explorer/public/tx/a75c1be70b7e3d35ce910bfae41a1a641ef09a88a7ef014e7cdafd63fed65cdd  |
+| Mainnet: delegate pays in scope (SUCCESS)                                   | https://stellar.expert/explorer/public/tx/d5619a7607ab306b158f679526025a32eb94b50e0b13ff3264bc0a4f1f2ab41c  |
+| Mainnet: delegate over the cap (FAILED, #3221 from `CDB2CVES…`)             | https://stellar.expert/explorer/public/tx/ed163450d58e7c3816bb81d8c7c14dd5383685d270a447e1ad78816ef1184094  |
+| Mainnet captures, re-checked by `test/mainnet-run.test.ts`                  | https://github.com/NectarLabsio/policywright/tree/main/examples/live/2026-12-10/mainnet                     |
 
 Disclosures that go with the result: the contracts are OpenZeppelin's code,
 deployed by the Stellar Smart Account Kit, not by OpenZeppelin, and outside
 OpenZeppelin's audit scope (the kit's README); the rule is compose-only;
 signing is the CLI's local signer, not a wallet UI.
 
-**Status:** decided, built and rehearsed on testnet; mainnet run outstanding.
+**Status:** delivered on mainnet on 2026-12-10, under the proposed reading.
 
 ### D3.5 — Test suite and audit readiness
 
@@ -169,7 +164,7 @@ not audited.
 | `soroban-sdk`               | **=26.1.0**                                                |
 | stellar-cli                 | **27.1.0**                                                 |
 | Rust toolchain (contracts)  | **1.97.1**                                                 |
-| Tests                       | **223** TypeScript (18 files) and **34** Rust, all passing |
+| Tests                       | **234** TypeScript (19 files) and **34** Rust, all passing |
 
 ---
 
@@ -219,19 +214,22 @@ MCP + Agent skill"):
    agent skill, semantic versioning and a changelog.
    npm: [BLOCKER: https://www.npmjs.com/package/policywright after publish]
    Release: [BLOCKER: v1.0.0 release URL]
-   Stellar Docs PR: [BLOCKER: PR URL]
+   Stellar Docs PR: https://github.com/stellar/stellar-docs/pull/3291
 
 4. Mainnet demonstration: a Policywright-composed rule installed on a mainnet
    OpenZeppelin smart account, with the stock spending_limit policy enforcing
    it. No Policywright-authored contract is deployed to mainnet.
-   Smart account: [BLOCKER: contract ID]
-   Install: [BLOCKER: transaction link]
-   Enforcement: [BLOCKER: transaction links]
+   Run on 2026-12-10: the owner's payment was recorded from mainnet,
+   synthesized into the rule and dry-run, then installed for a second key.
+   Smart account: https://stellar.expert/explorer/public/contract/CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU
+   Install: https://stellar.expert/explorer/public/tx/a75c1be70b7e3d35ce910bfae41a1a641ef09a88a7ef014e7cdafd63fed65cdd
+   Enforcement, in scope: https://stellar.expert/explorer/public/tx/d5619a7607ab306b158f679526025a32eb94b50e0b13ff3264bc0a4f1f2ab41c
+   Enforcement, over the cap (refused on-chain): https://stellar.expert/explorer/public/tx/ed163450d58e7c3816bb81d8c7c14dd5383685d270a447e1ad78816ef1184094
    The account and policy code are OpenZeppelin's, deployed by the Stellar
    Smart Account Kit, rebuilt here byte for byte:
    https://github.com/NectarLabsio/policywright/blob/main/docs/mainnet-demo.md
 
-5. Test suite and threat model: 223 TypeScript and 34 Rust tests in CI, a
+5. Test suite and threat model: 234 TypeScript and 34 Rust tests in CI, a
    coverage report mapped to the threat model, and a published threat model
    with 16 entries (two open, shown on-chain).
    https://github.com/NectarLabsio/policywright/blob/main/docs/THREAT-MODEL.md
@@ -260,7 +258,8 @@ Evidence: https://github.com/NectarLabsio/policywright/blob/main/evidence/EVIDEN
 - Enforcement proof (testnet): https://github.com/NectarLabsio/policywright/blob/main/examples/live/2026-12-08/prove/README.md
 - Smart account (testnet): https://stellar.expert/explorer/testnet/contract/CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D
 - OZ review package: https://github.com/NectarLabsio/policywright/blob/main/docs/oz-review/README.md
-- Mainnet runbook: https://github.com/NectarLabsio/policywright/blob/main/docs/mainnet-demo.md
+- Mainnet runbook and run: https://github.com/NectarLabsio/policywright/blob/main/docs/mainnet-demo.md
+- Mainnet smart account: https://stellar.expert/explorer/public/contract/CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU
 - Mainnet spending_limit policy: https://stellar.expert/explorer/public/contract/CDB2CVES2QMAL73US4EEAM43B4V3MBEP4K6I2UM7XZ25O4GGQE5CY3UG
 - Threat model: https://github.com/NectarLabsio/policywright/blob/main/docs/THREAT-MODEL.md
 - Coverage report: https://github.com/NectarLabsio/policywright/blob/main/docs/COVERAGE-REPORT.md
@@ -284,9 +283,11 @@ API keys, no custodied secrets.
    `npm test` and `npm run demo` (offline).
 2. Dry-run a walkthrough from its committed recording:
    `npm run cli -- simulate --input examples/live/2026-12-08/subscription/recorded.json --frequency-max 1 --frequency-window 600`
-3. Read-only check of an installed rule on testnet (no keys):
-   `npm run cli -- verify --context-rule examples/live/2026-12-08/mainnet-rehearsal/context-rule.json --smart-account CBFAS2ZROJOXOAYD3UCJWNS5FSVU7PDC2NCPVZDRMKTZFM4PZH75E6Y7 --spending-limit-policy CC3CEYQAP6NPNFIYSWL5MVZRCPJZGWX4XO7WDEJOUVGO2FZX5OONYPA5`
+3. Read-only check of the rule installed on mainnet (no keys):
+   `npm run cli -- verify --network mainnet --context-rule examples/live/2026-12-10/mainnet/context-rule.json --smart-account CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU --spending-limit-policy CDB2CVES2QMAL73US4EEAM43B4V3MBEP4K6I2UM7XZ25O4GGQE5CY3UG`
    prints `verify ok — 1 context rule(s) match on-chain snapshot` (checked 2026-12-10).
+   If the default mainnet RPC is slow, prefix it with
+   `POLICYWRIGHT_MAINNET_RPC_URL=https://soroban-rpc.mainnet.stellar.gateway.fm`.
 4. MCP: register the server per the README's "Agent quickstart".
 
 Credentials: none. Installing a rule needs a tester-owned testnet key in a

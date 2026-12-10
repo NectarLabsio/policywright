@@ -2,7 +2,7 @@
 
 The teleprompter for the T3 submission video. Five beats on one story: the
 released package records a real payment, synthesizes a rule, the chain
-enforces it, the same flow is set up for mainnet, and the evidence is public.
+enforces it, the same flow runs on mainnet, and the evidence is public.
 
 Every **EXPECT** block below was captured on 2026-12-10 from the packed
 v1.0.0 tarball (`npm pack` of commit `54c5106`), except
@@ -17,8 +17,8 @@ this file; do not read old text over new output.
 | 1. v1.0.0 via npx                 | CLI + MCP server from the package   | Runs from the packed tarball. [BLOCKER: `npm publish` (2FA) before filming `npx policywright` without `--package`.] |
 | 2. Record, synthesize, deny table | SEP-41 subscription walkthrough     | Ready. Re-recorded live on 2026-12-10; output equals the committed recording.                                       |
 | 3. Permit and deny on-chain       | Enforcement proof, testnet          | Ready from committed transactions.                                                                                  |
-| 4. Mainnet                        | D3.4                                | [BLOCKER: the maintainer's mainnet run, `docs/mainnet-demo.md` steps 1–7.] Until then, film the stop (4B).          |
-| 5. Proof wall                     | tests, coverage, threat model, docs | Ready except the docs URL. [BLOCKER: `https://nectarlabs.io/policywright/` returns 404 on 2026-12-10.]              |
+| 4. Mainnet                        | D3.4                                | Ready. Run on mainnet 2026-12-10; EXPECT blocks are that run's captures.                                            |
+| 5. Proof wall                     | tests, coverage, threat model, docs | Ready. The docs site is live at `https://nectarlabs.io/policywright/`.                                              |
 
 ## Recording notes
 
@@ -186,51 +186,56 @@ open two explorer links:
 
 ## Beat 4: mainnet (3:10–4:10)
 
-Film **4A** once `examples/live/<date>/mainnet/` exists. Until then, film
-**4B**. Never film 4A with testnet output.
-
-### 4A: the mainnet run
+The mainnet run took place on 2026-12-10 (FACTS §7.14). Every block below is
+from `examples/live/2026-12-10/mainnet/`. Film the captures and the explorer.
+Do not re-run mainnet commands on camera.
 
 **SAY**
 
 > On mainnet, Policywright deploys nothing of its own. The account and the
-> spending limit policy are OpenZeppelin source, already deployed, and I
-> rebuilt both byte for byte.
+> spending limit policy are OpenZeppelin source, already deployed by the
+> Stellar Smart Account Kit, and I rebuilt both byte for byte.
 
-**SHOW** the captures from the maintainer's run: the account's contract ID,
-the install transaction, and the over-cap rejection naming
-`CDB2CVES2QMAL73US4EEAM43B4V3MBEP4K6I2UM7XZ25O4GGQE5CY3UG`.
-[BLOCKER: EXPECT blocks come from that run's captures.]
-
-### 4B: the stop, as it stands on 2026-12-10
-
-**DO**
-
-```sh
-npm run cli -- account:create --network mainnet \
-  --wasm-hash 203e2970d9fed24fb5fca2e0aeebb3c1e4648b76dd6601567178e6474c9fec6f
-```
+**SHOW** `examples/live/2026-12-10/mainnet/install.txt`, the confirmation:
 
 **EXPECT**
 
 ```text
-[BAD_INPUT] POLICYWRIGHT_MAINNET_SECRET_KEY missing from .env (mainnet uses its own key)
+MAINNET submit: add_context_rule "pw:transfer"
+  estimated fee: 0.2687038 XLM (2687038 stroops; resource 2686938)
+Type "mainnet" to sign and submit, anything else to skip:
 ```
 
 **SAY**
 
-> Mainnet needs its own key, an explicit flag, a fee shown up front, and the
-> word "mainnet" typed at a terminal. That run is the one step left for D3.4.
-> The same contracts' testnet twins ran the whole flow.
+> Every mainnet send needs an explicit flag and its own key. It shows its fee
+> and waits for the word "mainnet". The rule I recorded from a real mainnet
+> payment is installed for a delegate key, capped at 0.11 XLM per day.
 
-**SHOW** `examples/live/2026-12-08/mainnet-rehearsal/05-delegate-over-cap.txt`:
+**SHOW** the account and the install transaction:
+
+- <https://stellar.expert/explorer/public/contract/CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU>
+- <https://stellar.expert/explorer/public/tx/a75c1be70b7e3d35ce910bfae41a1a641ef09a88a7ef014e7cdafd63fed65cdd>
+
+**SHOW** `verify.txt`, then `05-delegate-over-cap.txt`:
+
+**EXPECT**
+
+```text
+verify ok — 1 context rule(s) match on-chain snapshot (live CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU).
+```
 
 ```text
 status: FAILED
 expected: reject → as expected
-tx: https://stellar.expert/explorer/testnet/tx/a287f5daab31ae8c276bab1352ddaf39e290daff36d9345886648c69783cecc1
-rejected on-chain by: CC3CEYQAP6NPNFIYSWL5MVZRCPJZGWX4XO7WDEJOUVGO2FZX5OONYPA5 contract error #3221
+tx: https://stellar.expert/explorer/public/tx/ed163450d58e7c3816bb81d8c7c14dd5383685d270a447e1ad78816ef1184094
+rejected on-chain by: CDB2CVES2QMAL73US4EEAM43B4V3MBEP4K6I2UM7XZ25O4GGQE5CY3UG contract error #3221
 ```
+
+**SAY**
+
+> The delegate paid 0.1 XLM in scope. The next 0.05 went over the cap, and
+> OpenZeppelin's spending limit refused it on mainnet with error 3221.
 
 ---
 
@@ -244,8 +249,7 @@ rejected on-chain by: CC3CEYQAP6NPNFIYSWL5MVZRCPJZGWX4XO7WDEJOUVGO2FZX5OONYPA5 c
 3. `docs/THREAT-MODEL.md`: TM-1 to TM-16, with TM-2 and TM-3 open (no stock
    policy checks recipients or function names).
 4. `docs/oz-review/README.md`: the posted OpenZeppelin comment and issue.
-5. The docs site. [BLOCKER: `https://nectarlabs.io/policywright/` must serve
-   the Overview page logged out before it is filmed.]
+5. The docs site: <https://nectarlabs.io/policywright/>.
 
 **SAY**
 

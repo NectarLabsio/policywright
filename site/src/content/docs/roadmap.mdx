@@ -23,7 +23,7 @@ are marked **[BLOCKER]** until they are done.
 | ------- | ------ | ----- | ------ |
 | **T1 — MVP (testnet)** | 31 Aug 2026 _(delivered early)_ | Working engine | **Delivered + approved** — see below |
 | **T2 — Testnet expansion** | 15 Oct 2026 | Agent-usable tooling | **Delivered + approved** |
-| **T3 — Mainnet launch** | 30 Nov 2026 _(target)_ | Production | **In progress** — walkthroughs, OpenZeppelin review package and proposals, threat model and coverage report delivered; release packaged (tag, npm publish, Stellar Docs PR pending); mainnet rehearsed on testnet (mainnet run pending). [Security](/policywright/security/) |
+| **T3 — Mainnet launch** | 30 Nov 2026 _(target)_ | Production | **In progress** — walkthroughs, OpenZeppelin review package and proposals, threat model and coverage report delivered; mainnet demonstration run on 2026-12-10; release packaged and Stellar Docs PR opened (tag, npm publish pending). [Security](/policywright/security/) |
 
 ## T1 — delivered early + approved
 
@@ -60,12 +60,18 @@ Deliverables:
   and [#1016](https://github.com/OpenZeppelin/stellar-contracts/issues/1016).
   **[BLOCKER]** maintainer review notes
 - Production release: `policywright@1.0.0` packaged (CLI, MCP server, skill;
-  `npm publish --dry-run` clean). **[BLOCKER]** npm publish, `v1.0.0` tag,
-  Stellar Docs PR
-- Mainnet demonstration: path decided, tooling built, full rehearsal on
-  testnet with the same contracts
-  ([`docs/mainnet-demo.md`](https://github.com/NectarLabsio/policywright/blob/main/docs/mainnet-demo.md)). No Policywright-authored
-  contract goes to mainnet. **[BLOCKER]** the maintainer's mainnet run
+  `npm publish --dry-run` clean); Stellar Docs PR opened
+  ([stellar/stellar-docs#3291](https://github.com/stellar/stellar-docs/pull/3291)).
+  **[BLOCKER]** npm publish, `v1.0.0` tag
+- Mainnet demonstration: **run on mainnet** on 2026-12-10. A rule recorded
+  from a mainnet payment is installed on smart account
+  [`CBWOI25D…`](https://stellar.expert/explorer/public/contract/CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU)
+  against OpenZeppelin's stock `spending_limit`
+  ([install](https://stellar.expert/explorer/public/tx/a75c1be70b7e3d35ce910bfae41a1a641ef09a88a7ef014e7cdafd63fed65cdd));
+  an over-cap payment was
+  [refused on-chain](https://stellar.expert/explorer/public/tx/ed163450d58e7c3816bb81d8c7c14dd5383685d270a447e1ad78816ef1184094).
+  No Policywright-authored contract is on mainnet
+  ([`docs/mainnet-demo.md`](https://github.com/NectarLabsio/policywright/blob/main/docs/mainnet-demo.md))
 - Test suite + audit readiness: a published threat model and coverage report ([Security](/policywright/security/)), delivered
 
 Generated contracts are illustrative and unaudited — not for production

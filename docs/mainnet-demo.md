@@ -1,9 +1,13 @@
 # D3.4 mainnet demonstration
 
-Status (2026-12-08 UTC): **path decided** (`docs/FACTS.md` §7.13, "D3.4 PATH
-DECISION"), **rehearsed end to end on testnet**. The mainnet run is the
-maintainer's step: fund the mainnet key, then run the commands below at an
-interactive terminal, confirming each transaction.
+Status (2026-12-10 UTC): **run on mainnet**. Path decided 2026-12-08
+(`docs/FACTS.md` §7.13, "D3.4 PATH DECISION"), rehearsed on testnet the same
+day, run on mainnet 2026-12-10 (FACTS §7.14). Mainnet smart account
+[`CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU`](https://stellar.expert/explorer/public/contract/CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU),
+installed rule `pw:transfer` with stock policy
+[`CDB2CVES…`](https://stellar.expert/explorer/public/contract/CDB2CVES2QMAL73US4EEAM43B4V3MBEP4K6I2UM7XZ25O4GGQE5CY3UG),
+install transaction
+[`a75c1be7…5cdd`](https://stellar.expert/explorer/public/tx/a75c1be70b7e3d35ce910bfae41a1a641ef09a88a7ef014e7cdafd63fed65cdd).
 
 Built in response to the SCF 'OZ accounts policy builder' RFP (Q2 2026), funded
 in round SCF #44 as the awarded submission 'Record-to-Policy MCP + Agent skill.'
@@ -78,6 +82,31 @@ re-decoded by `test/mainnet-rehearsal.test.ts`.
 | Verify                                                                                  | 1 rule matches on-chain   | `verify.txt`                                                                                                                   |
 | Delegate pays 0.1 XLM                                                                   | SUCCESS                   | [`78ac3fc1…b512`](https://stellar.expert/explorer/testnet/tx/78ac3fc13e899bd0698033a3c3bc11aa6f9cff189e9e4bd39bb25b63d677b512) |
 | Delegate pays 0.05 XLM (over the cap)                                                   | FAILED, `CC3CEYQA…` #3221 | [`a287f5da…ecc1`](https://stellar.expert/explorer/testnet/tx/a287f5daab31ae8c276bab1352ddaf39e290daff36d9345886648c69783cecc1) |
+
+## Mainnet run (2026-12-10 UTC)
+
+Steps 1–7 of the runbook below, ledgers 65,921,033–65,921,302. Captures:
+[`examples/live/2026-12-10/mainnet/`](../examples/live/2026-12-10/mainnet/)
+(its README lists estimated and charged fees), re-checked by
+`test/mainnet-run.test.ts`.
+
+| Step                                                                                    | Outcome                   | Transaction                                                                                                                   |
+| --------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Create account `CBWOI25D…FIXU` from wasm `203e2970…`                                    | SUCCESS                   | [`26eab980…63fd`](https://stellar.expert/explorer/public/tx/26eab980ef147615183b3cb9cee01f583709f18f1680e1ab23a04d4797ea63fd) |
+| Fund 1 XLM                                                                              | SUCCESS                   | [`e050f63e…f76b`](https://stellar.expert/explorer/public/tx/e050f63ed4b909fe7c444bbca6b4da9fd4bc728c2a27dd8a0fb5712d39ebf76b) |
+| Owner pays 0.1 XLM through rule 0 (recorded)                                            | SUCCESS                   | [`5809617a…7747`](https://stellar.expert/explorer/public/tx/5809617a38d7fe9cf667f39419e633e5c410f7343a6a30285a07aee469627747) |
+| Synthesize `--compose-only`: one rule, stock `spending_limit` 0.11 XLM / 17,280 ledgers | —                         | `synth.txt`, `simulate.txt`                                                                                                   |
+| Install the rule for the delegate against `CDB2CVES…`                                   | SUCCESS                   | [`a75c1be7…5cdd`](https://stellar.expert/explorer/public/tx/a75c1be70b7e3d35ce910bfae41a1a641ef09a88a7ef014e7cdafd63fed65cdd) |
+| Verify                                                                                  | 1 rule matches on-chain   | `verify.txt`                                                                                                                  |
+| Delegate pays 0.1 XLM                                                                   | SUCCESS                   | [`d5619a76…b41c`](https://stellar.expert/explorer/public/tx/d5619a7607ab306b158f679526025a32eb94b50e0b13ff3264bc0a4f1f2ab41c) |
+| Delegate pays 0.05 XLM (over the cap)                                                   | FAILED, `CDB2CVES…` #3221 | [`ed163450…4094`](https://stellar.expert/explorer/public/tx/ed163450d58e7c3816bb81d8c7c14dd5383685d270a447e1ad78816ef1184094) |
+
+Fees charged on mainnet: 4,356,822 stroops (0.436 XLM) for the six
+transactions, well under the estimate below. The run used
+`POLICYWRIGHT_MAINNET_RPC_URL=https://soroban-rpc.mainnet.stellar.gateway.fm`
+because the default RPC timed out. The maintainer delegated typing `mainnet`
+at each prompt on the condition that the fee was under 1 XLM; the captures
+log each confirmation.
 
 ## Cost
 
@@ -180,8 +209,8 @@ Evidence to collect: the account C-address, the policy contract
 
 ## Blockers
 
-1. [BLOCKER: the maintainer creates and funds the mainnet key(s), then runs
-   steps 1–6 (and 7) above, confirming each transaction.]
+1. Done 2026-12-10: keys created and funded, steps 1–7 run (FACTS §7.14).
 2. [BLOCKER: SCF's answer to the 7 Dec amendment (FACTS §7.7 #1). The run
-   proceeds under the stated reading and is disclosed as such.]
-3. [BLOCKER: screen recording of the mainnet run (human).]
+   went ahead under the stated reading and is disclosed as such.]
+3. The demo video replays the captured terminal output of this run; there is
+   no live screen recording of the run itself.

@@ -47,8 +47,9 @@ events
   `verify` reads chain state without any key.
 - **Installing is a human step.** Every command that signs defaults to
   testnet. Mainnet needs an explicit `--network mainnet`, a separate key, and
-  a typed confirmation after the fee is shown. Nothing has been installed on
-  mainnet yet.
+  a typed confirmation after the fee is shown. The one mainnet install is the
+  D3.4 run of 2026-12-10: a compose-only rule using OpenZeppelin's stock
+  `spending_limit`, signed by a dedicated key holding minimal XLM.
 - **No Policywright-authored contract goes to mainnet.** The generated
   FrequencyLimitPolicy carries the banner above and runs on testnet only. A
   mainnet `account:create` uploads nothing and accepts only allow-listed

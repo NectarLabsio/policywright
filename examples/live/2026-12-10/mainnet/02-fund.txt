@@ -1,0 +1,11 @@
+MAINNET submit: transfer 1 XLM (10000000 stroops)
+  from GCTJ4C7GJQQOZAOW4BOLC3XYF66NWLMFTFKX6Y2LBX2VYZO6RWGACOTZ
+  to   CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU
+  estimated fee: 0.0441974 XLM (441974 stroops; resource 441874)
+Type "mainnet" to sign and submit, anything else to skip: 
+[driver] fee 441974 stroops <= 10000000: confirming
+mainnet
+
+status: SUCCESS
+amount: 1 XLM → CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU
+tx: https://stellar.expert/explorer/public/tx/e050f63ed4b909fe7c444bbca6b4da9fd4bc728c2a27dd8a0fb5712d39ebf76b

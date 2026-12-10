@@ -262,11 +262,11 @@ actually verifiable in this repository today — see
 [the roadmap](https://nectarlabs.io/policywright/roadmap/) for the full plan
 and [evidence/EVIDENCE.md](evidence/EVIDENCE.md) for reviewer steps.
 
-| Tranche                | Target      | Deliverables                                                                                                                                        | Status (2026-12-10)                                                                                                                                                                                              |
-| ---------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T1 — MVP (testnet)     | 31 Aug 2026 | Recording layer (live + simulated); least-privilege synthesizer; generated-policy compile + testnet deploy; open-source CLI + CI                    | Delivered and approved (D1.1–D1.4)                                                                                                                                                                               |
-| T2 — Testnet expansion | 15 Oct 2026 | MCP server; Claude skill; dry-run harness + argument-level scope; net-new policy codegen with storage segregation; wallet integration               | Delivered and approved (D2.1–D2.5)                                                                                                                                                                               |
-| T3 — Mainnet launch    | 30 Nov 2026 | Three end-to-end walkthroughs; OpenZeppelin validation; production release; mainnet demonstration; audit readiness (threat model + coverage report) | D3.1, D3.2 and D3.5 delivered; D3.3 packaged (tag, npm publish and Stellar Docs PR pending); D3.4 rehearsed on testnet (mainnet run pending). Human steps: [EVIDENCE.md](evidence/EVIDENCE.md#tranche-3--d31d35) |
+| Tranche                | Target      | Deliverables                                                                                                                                        | Status (2026-12-10)                                                                                                                                                                                                                                      |
+| ---------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1 — MVP (testnet)     | 31 Aug 2026 | Recording layer (live + simulated); least-privilege synthesizer; generated-policy compile + testnet deploy; open-source CLI + CI                    | Delivered and approved (D1.1–D1.4)                                                                                                                                                                                                                       |
+| T2 — Testnet expansion | 15 Oct 2026 | MCP server; Claude skill; dry-run harness + argument-level scope; net-new policy codegen with storage segregation; wallet integration               | Delivered and approved (D2.1–D2.5)                                                                                                                                                                                                                       |
+| T3 — Mainnet launch    | 30 Nov 2026 | Three end-to-end walkthroughs; OpenZeppelin validation; production release; mainnet demonstration; audit readiness (threat model + coverage report) | D3.1, D3.2 and D3.5 delivered; D3.4 delivered on mainnet ([run](examples/live/2026-12-10/mainnet/README.md)); D3.3 packaged and Stellar Docs PR opened (tag and npm publish pending). Human steps: [EVIDENCE.md](evidence/EVIDENCE.md#tranche-3--d31d35) |
 
 **Verifiable today.** The recording layer (fixture, live RPC, simulation), the
 synthesizer and emitter, the dry-run harness, the four-tool MCP server, the
@@ -274,7 +274,9 @@ skill, the CLI (`account:create`, `account:fund`, `install`, `verify`,
 `prove`), and Vitest + Rust tests in CI. On testnet: the enforcement proof
 ([examples/live/2026-12-08/prove/](examples/live/2026-12-08/prove/README.md)),
 the three [walkthroughs](docs/walkthroughs/README.md) and the
-[mainnet rehearsal](examples/live/2026-12-08/mainnet-rehearsal/). The rules
+[mainnet rehearsal](examples/live/2026-12-08/mainnet-rehearsal/). On mainnet:
+the [D3.4 run](examples/live/2026-12-10/mainnet/README.md), smart account
+[`CBWOI25D…`](https://stellar.expert/explorer/public/contract/CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU). The rules
 installed on the Tranche 2 account `CAXBVHXP…` have since expired; that
 evidence stands as history. Paste-ready forms:
 [TRANCHE2-FORM.md](evidence/TRANCHE2-FORM.md),

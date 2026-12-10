@@ -1,0 +1,14 @@
+MAINNET submit: call transfer on CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA
+  through smart account CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU, rule ids 1
+  args: --from CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU --to GCTJ4C7GJQQOZAOW4BOLC3XYF66NWLMFTFKX6Y2LBX2VYZO6RWGACOTZ --amount 500000
+  estimated fee: 0.0593358 XLM (593358 stroops; resource 593258)
+Type "mainnet" to sign and submit, anything else to skip: 
+[driver] fee 593358 stroops <= 10000000: confirming
+mainnet
+
+status: FAILED
+expected: reject → as expected
+tx: https://stellar.expert/explorer/public/tx/ed163450d58e7c3816bb81d8c7c14dd5383685d270a447e1ad78816ef1184094
+rejected on-chain by: CDB2CVES2QMAL73US4EEAM43B4V3MBEP4K6I2UM7XZ25O4GGQE5CY3UG contract error #3221
+simulation: HostError: Error(Auth, InvalidAction)
+wrote: examples/live/2026-12-10/mainnet/05-delegate-over-cap.json

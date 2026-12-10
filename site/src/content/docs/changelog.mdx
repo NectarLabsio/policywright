@@ -7,15 +7,28 @@ import StatusBadge from '../../components/StatusBadge.astro';
 
 <StatusBadge
   status="shipped"
-  proofHref="https://github.com/kunal-drall/policywright/commits"
+  proofHref="https://github.com/NectarLabsio/policywright/commits/main"
   proofLabel="git history"
 />
 
-Seeded from the repository
-[commit history](https://github.com/kunal-drall/policywright/commits). Pre-release
-`0.1.0` in
-[package.json](https://github.com/kunal-drall/policywright/blob/main/package.json);
-no tagged releases yet.
+The full release notes are in
+[CHANGELOG.md](https://github.com/NectarLabsio/policywright/blob/main/CHANGELOG.md).
+The Tranche 1 and 2 entries below link to the
+[original repository](https://github.com/kunal-drall/policywright/commits),
+kept in the canonical repository as the branch `old-main`.
+
+## 2026-12-10 — 1.0.0 (Tranche 3)
+
+- First versioned release: the CLI (`policywright`), the MCP server
+  (`policywright-mcp`) and the agent skill in one package.
+- Mainnet demonstration: a rule recorded from a mainnet payment, installed on
+  an OpenZeppelin smart account with OpenZeppelin's stock `spending_limit`,
+  verified, and enforcing on-chain
+  ([captures](https://github.com/NectarLabsio/policywright/tree/main/examples/live/2026-12-10/mainnet)).
+- Three walkthroughs executed on testnet, the OpenZeppelin review package and
+  proposals, the threat model and the coverage report.
+- Security: the generated FrequencyLimitPolicy now refuses calls with no
+  authenticated signer (THREAT-MODEL TM-10).
 
 ## 2026-09-16 — Tranche 2 (MCP, skill, install)
 

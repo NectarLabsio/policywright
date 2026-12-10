@@ -1,0 +1,12 @@
+MAINNET submit: call transfer on CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA
+  through smart account CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU, rule ids 0
+  args: --from CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU --to GCTJ4C7GJQQOZAOW4BOLC3XYF66NWLMFTFKX6Y2LBX2VYZO6RWGACOTZ --amount 1000000
+  estimated fee: 0.0020467 XLM (20467 stroops; resource 20367)
+Type "mainnet" to sign and submit, anything else to skip: 
+[driver] fee 20467 stroops <= 10000000: confirming
+mainnet
+
+status: SUCCESS
+expected: success → as expected
+tx: https://stellar.expert/explorer/public/tx/5809617a38d7fe9cf667f39419e633e5c410f7343a6a30285a07aee469627747
+wrote: examples/live/2026-12-10/mainnet/03-owner-payment.json

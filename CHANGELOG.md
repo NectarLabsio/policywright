@@ -5,7 +5,7 @@ All notable changes to this project. Versions follow
 accounts policy builder' RFP (Q2 2026), funded in round SCF #44 as the awarded
 submission 'Record-to-Policy MCP + Agent skill.'
 
-## [1.0.0] — unreleased
+## [1.0.0] — 2026-12-10
 
 First versioned release: the CLI (`policywright`), the MCP server
 (`policywright-mcp`), the library entry point and the agent skill, all at
@@ -37,8 +37,17 @@ First versioned release: the CLI (`policywright`), the MCP server
 - `install --network mainnet`, gated: an explicit flag (`STELLAR_NETWORK` in
   `.env` is refused), separate `POLICYWRIGHT_MAINNET_*` keys, and each rule's
   simulated fee shown before a typed `mainnet` confirmation on an interactive
-  terminal. `--frequency-policy` is refused on mainnet. Nothing has been
-  installed on mainnet (`docs/mainnet-demo.md`).
+  terminal. `--frequency-policy` is refused on mainnet.
+- D3.4 run on mainnet on 2026-12-10 (FACTS §7.14,
+  `examples/live/2026-12-10/mainnet/`, re-checked by
+  `test/mainnet-run.test.ts`). An owner payment was recorded from mainnet and
+  synthesized compose-only. The rule was installed for a delegate on account
+  `CBWOI25D…` against the stock v0.8.0 `spending_limit` `CDB2CVES…`
+  (`a75c1be7…`) and verified. The delegate's in-scope payment succeeded, and
+  the over-cap payment was refused on-chain with #3221. No Policywright-authored
+  contract is on mainnet.
+- `POLICYWRIGHT_MAINNET_RPC_URL` (https only) replaces the default mainnet RPC
+  for every read and for the stellar-cli calls.
 - `account:create --wasm-hash` deploys an instance of an already-uploaded
   account wasm and uploads nothing. On mainnet it accepts only allow-listed
   OpenZeppelin builds (today the v0.7.3 `multisig-account-example`,
@@ -94,6 +103,11 @@ First versioned release: the CLI (`policywright`), the MCP server
 
 ### Fixed
 
+- `verify --network mainnet` passed stellar-cli a `--network mainnet` alias
+  that does not exist, so every read failed. Mainnet reads now name the RPC
+  and passphrase.
+- `install --network mainnet` printed `STELLAR_SECRET_KEY` as its signing key;
+  it signs with `POLICYWRIGHT_MAINNET_SECRET_KEY` and now says so.
 - `context-rule.json` named stellar-accounts v0.7.2 as its install target
   after the upgrade. It now names v0.7.3 (commit `252b35fe`).
 - THREAT-MODEL TM-3 said a swap recipient could be redirected with the

@@ -677,8 +677,8 @@ this section claims one of them is done.
 **SCF's answer had not been received as of 2026-12-10.** D3.4 and D3.5 below
 are delivered under the proposed readings and say so.
 
-**Current state of the gate.** 223 TypeScript tests in 18 files and 34 Rust
-tests pass. CI is green on every push to `main`; the latest pushed commit
+**Current state of the gate.** 234 TypeScript tests in 19 files and 34 Rust
+tests pass (2026-12-10, after the mainnet run). CI is green on every push to `main`; the latest pushed commit
 `8a7c331` passed all three jobs in run
 [48063535419](https://github.com/NectarLabsio/policywright/actions/runs/48063535419),
 including the Linux rebuild of the policy wasm against its recorded hash.
@@ -812,10 +812,13 @@ npx --package ./policywright-1.0.0.tgz policywright --help
   `npx policywright --help` on a clean machine is the evidence.]
 - [BLOCKER: tag `v1.0.0` and the GitHub Release. The maintainer decided on
   2026-12-10 to tag after the mainnet run, so the release can cite it.]
-- [BLOCKER: the Stellar Docs PR is opened from the maintainer's account with
-  the commands in docs/stellar-docs-pr.md.]
+- Stellar Docs PR opened 2026-12-10:
+  [stellar/stellar-docs#3291](https://github.com/stellar/stellar-docs/pull/3291),
+  adding a guide page under contract accounts
+  ([docs/stellar-docs-pr.md](../docs/stellar-docs-pr.md)). Review pending.
 
-**Status:** packaged and dry-run clean; tag, publish and docs PR outstanding.
+**Status:** packaged and dry-run clean, docs PR opened; tag and publish
+outstanding.
 
 ---
 
@@ -854,6 +857,38 @@ Policywright-authored contract on mainnet.
     ([`78ac3fc1…`](https://stellar.expert/explorer/testnet/tx/78ac3fc13e899bd0698033a3c3bc11aa6f9cff189e9e4bd39bb25b63d677b512));
   - the over-cap payment failed on-chain with #3221 from `CC3CEYQA…`
     ([`a287f5da…`](https://stellar.expert/explorer/testnet/tx/a287f5daab31ae8c276bab1352ddaf39e290daff36d9345886648c69783cecc1)).
+- **Mainnet run, 2026-12-10** (ledgers 65,921,033–65,921,302;
+  [FACTS.md §7.14](../docs/FACTS.md);
+  captures in [examples/live/2026-12-10/mainnet/](../examples/live/2026-12-10/mainnet/),
+  re-checked offline by `test/mainnet-run.test.ts`):
+  - **Mainnet smart account:**
+    [`CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU`](https://stellar.expert/explorer/public/contract/CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU),
+    an instance of OZ account wasm `203e2970…`
+    ([`26eab980…`](https://stellar.expert/explorer/public/tx/26eab980ef147615183b3cb9cee01f583709f18f1680e1ab23a04d4797ea63fd)),
+    funded with 1 XLM
+    ([`e050f63e…`](https://stellar.expert/explorer/public/tx/e050f63ed4b909fe7c444bbca6b4da9fd4bc728c2a27dd8a0fb5712d39ebf76b)).
+  - **Generate:** the owner's 0.1 XLM payment
+    ([`5809617a…`](https://stellar.expert/explorer/public/tx/5809617a38d7fe9cf667f39419e633e5c410f7343a6a30285a07aee469627747))
+    was recorded from mainnet and synthesized `--compose-only` into one rule,
+    `pw:transfer`: `CallContract` on the native XLM SAC, stock
+    `spending_limit` 0.11 XLM per 17,280 ledgers.
+  - **Simulate:** the dry run permits the replay and denies over-cap, an
+    unseen function and a call after expiry (`simulate.txt`).
+  - **Install:** `add_context_rule` for the delegate
+    `Delegated(GDVMI7OG…KWP3)` with policy
+    [`CDB2CVES…`](https://stellar.expert/explorer/public/contract/CDB2CVES2QMAL73US4EEAM43B4V3MBEP4K6I2UM7XZ25O4GGQE5CY3UG),
+    SUCCESS:
+    [`a75c1be7…5cdd`](https://stellar.expert/explorer/public/tx/a75c1be70b7e3d35ce910bfae41a1a641ef09a88a7ef014e7cdafd63fed65cdd).
+  - **Verify:** `verify ok — 1 context rule(s) match on-chain snapshot`.
+  - **Enforcement:** the delegate's 0.1 XLM payment succeeded
+    ([`d5619a76…`](https://stellar.expert/explorer/public/tx/d5619a7607ab306b158f679526025a32eb94b50e0b13ff3264bc0a4f1f2ab41c)).
+    A further 0.05 XLM, over the cap, failed on-chain with contract error
+    #3221 from `CDB2CVES…`
+    ([`ed163450…`](https://stellar.expert/explorer/public/tx/ed163450d58e7c3816bb81d8c7c14dd5383685d270a447e1ad78816ef1184094)).
+  - Fees charged: 4,356,822 stroops (0.436 XLM) for six transactions. Each
+    send printed its simulated fee first. The maintainer delegated typing
+    `mainnet` on the condition that the fee was under 1 XLM, and the captures
+    log each confirmation.
 - **Runbook and cost:** [docs/mainnet-demo.md](../docs/mainnet-demo.md).
 
 **Disclosures that go with the mainnet result.**
@@ -864,24 +899,26 @@ Policywright-authored contract on mainnet.
 - The rule is compose-only: the generated FrequencyLimitPolicy stays on
   testnet.
 - Signing is the CLI's local signer, not a wallet UI.
+- The run used `POLICYWRIGHT_MAINNET_RPC_URL` (Gateway.fm) because the default
+  RPC timed out. Two defects surfaced and were fixed before the install
+  (`a609a15`, `d79677d`).
 
-**Verify (after the run).**
+**Verify.**
 
 ```sh
-npm run cli -- verify --network mainnet --smart-account <C… from the run> \
-  --context-rule examples/live/<date>/mainnet/context-rule.json \
+npm run cli -- verify --network mainnet \
+  --smart-account CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU \
+  --context-rule examples/live/2026-12-10/mainnet/context-rule.json \
   --spending-limit-policy CDB2CVES2QMAL73US4EEAM43B4V3MBEP4K6I2UM7XZ25O4GGQE5CY3UG
+npx vitest run test/mainnet-run.test.ts
 ```
 
-- [BLOCKER: the maintainer funds `POLICYWRIGHT_MAINNET_PUBLIC_KEY` (about
-  8 XLM, plus 3 XLM for an optional delegate key) and runs
-  docs/mainnet-demo.md steps 1–7 at an interactive terminal. No mainnet
-  transaction has been sent as of 2026-12-10. This section gains the contract
-  ID and transaction links from `examples/live/<date>/mainnet/` only after
-  that run.]
+The rule is valid until ledger 66,439,676 (about 30 days after the install).
+After that, verify reports it expired.
+
 - [BLOCKER: SCF's answer to the 2026-12-07 amendment.]
 
-**Status:** decided, built and rehearsed; the mainnet run is outstanding.
+**Status:** delivered on mainnet under the proposed reading.
 
 ---
 
@@ -929,17 +966,14 @@ not audited, and no document here says otherwise.
 Script: [docs/demo-script-t3.md](../docs/demo-script-t3.md), five beats,
 5:00 maximum. Its EXPECT blocks were captured on 2026-12-10.
 
-- [BLOCKER: the T3 video, recorded after the npm publish and the mainnet
-  run, or with the stop beat (4B) if the run has not happened.]
+- [BLOCKER: the T3 video.]
 
 ### Docs site
 
-The site source targets <https://nectarlabs.io/policywright/>.
-
-- [BLOCKER: on 2026-12-10 that URL returns 404, and
-  `policywright-docs.vercel.app` still serves an earlier build at its root.
-  The maintainer deploys the current build (`cd site && vercel --prod`) and
-  adds the `nectar-labs-web` rewrite (FACTS §7.7 #4).]
+Live at <https://nectarlabs.io/policywright/> since 2026-12-10. The docs
+project serves the build under `/policywright/` (`site/vercel.json`), and a
+routing rule on the Vercel project that owns `nectarlabs.io` forwards the path
+to it (FACTS §7.7 #4).
 
 ---
 
@@ -962,8 +996,8 @@ Stated plainly so no reviewer has to infer it.
 | End-to-end demo video                                      | T2      | **Delivered** — narrated cuts in [evidence/demo/](./demo/)            |
 | Three walkthroughs (D3.1)                                  | T3      | **Delivered** on testnet; recordings **[BLOCKER]**                    |
 | OZ review package and upstream proposals (D3.2)            | T3      | **Delivered** and posted; maintainer notes **[BLOCKER]**              |
-| Release 1.0.0 (D3.3)                                       | T3      | Packaged; tag, npm publish, Stellar Docs PR **[BLOCKER]**             |
-| Mainnet demonstration (D3.4)                               | T3      | Decided and rehearsed on testnet; mainnet run **[BLOCKER]**           |
+| Release 1.0.0 (D3.3)                                       | T3      | Packaged, docs PR opened; tag, npm publish **[BLOCKER]**              |
+| Mainnet demonstration (D3.4)                               | T3      | **Delivered** on mainnet 2026-12-10 (SCF answer pending)              |
 | Threat model and coverage report (D3.5)                    | T3      | **Delivered** under the 2026-12-07 amendment (SCF answer pending)     |
 | Audit of Policywright's code                               | T3      | Not planned (2026-12-07 amendment); never described as audited        |
 
@@ -989,6 +1023,7 @@ with no credentials at all.
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-10 | D3.4 delivered on mainnet: account `CBWOI25D…`, install `a75c1be7…`, verify matched, over-cap refused with #3221 (captures in `examples/live/2026-12-10/mainnet/`). D3.3: Stellar Docs PR #3291 opened. Docs site live at nectarlabs.io/policywright/.                                                                                                                                                                                                                     |
 | 2026-12-10 | Tranche 3 section added: D3.1–D3.5 with each criterion verbatim, the 2026-12-07 amendment (SCF answer pending), verification steps, and the human blockers (recordings, OZ notes, npm publish, tag after the mainnet run, Stellar Docs PR, mainnet run, docs-site deploy). Header and verify block point at NectarLabsio/policywright.                                                                                                                                     |
 | 2026-08-03 | File created. Recorded D1–D8 with reproduction steps and artefact hashes. Added the "Not yet delivered" table after correcting the README's Tranche 2 completion claim.                                                                                                                                                                                                                                                                                                    |
 | 2026-08-03 | D1.1 delivered: multi-hash recording of the real claim→swap sequence (committed output + reconciliation table above), simulated-path ingestion with a committed real `simulateTransaction` exchange, typed error taxonomy, capture-driven decoder tests (58 total). Superseded D1's "live path untested / simulated path not built" limits.                                                                                                                                |

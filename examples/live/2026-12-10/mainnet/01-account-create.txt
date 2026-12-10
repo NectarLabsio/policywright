@@ -1,0 +1,14 @@
+MAINNET submit: deploy smart account CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU
+  wasm 203e2970d9fed24fb5fca2e0aeebb3c1e4648b76dd6601567178e6474c9fec6f (OpenZeppelin/stellar-contracts v0.7.3 (252b35fe) examples/multisig-smart-account/account)
+  Default rule signer: Delegated(GCTJ4C7GJQQOZAOW4BOLC3XYF66NWLMFTFKX6Y2LBX2VYZO6RWGACOTZ)
+  estimated fee: 0.1676872 XLM (1676872 stroops; resource 1676772)
+Type "mainnet" to sign and submit, anything else to skip: 
+[driver] fee 1676872 stroops <= 10000000: confirming
+mainnet
+
+status: SUCCESS
+smartAccount: CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU
+signer: Delegated(GCTJ4C7GJQQOZAOW4BOLC3XYF66NWLMFTFKX6Y2LBX2VYZO6RWGACOTZ)
+wasm: 203e2970d9fed24fb5fca2e0aeebb3c1e4648b76dd6601567178e6474c9fec6f (OpenZeppelin/stellar-contracts v0.7.3 (252b35fe) examples/multisig-smart-account/account)
+deployTx: https://stellar.expert/explorer/public/tx/26eab980ef147615183b3cb9cee01f583709f18f1680e1ab23a04d4797ea63fd
+explorer: https://stellar.expert/explorer/public/contract/CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU

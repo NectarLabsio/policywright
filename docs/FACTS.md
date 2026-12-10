@@ -1037,7 +1037,7 @@ Each PENDING item is a standing blocker until resolved here with a date.
 | 3   | npm publish auth (2FA) for `policywright`                                                                                                                                 | **PENDING** — human step                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | 4   | Docs site served at `nectarlabs.io/policywright/`                                                                                                                         | **RESOLVED 2026-12-10**: the domain belongs to Vercel project `nectar-app` (not `nectar-labs-web`). A project routing rule there rewrites `^/policywright(/.*)?$` on host `nectarlabs.io` to `policywright-docs.vercel.app/policywright$1`; the docs project serves the build under `/policywright/` (`site/vercel.json`). All 20 pages return 200.                                                                                      |
 | 5   | GitHub Actions on `NectarLabsio/policywright`                                                                                                                             | **RESOLVED 2026-12-07** — run [47909385335](https://github.com/NectarLabsio/policywright/actions/runs/47909385335) on `4f77fbf`. Push-triggered runs fire (the repository is not a fork): run [48006367134](https://github.com/NectarLabsio/policywright/actions/runs/48006367134) on `e4780d7` (2026-12-08), build, site, contracts all `success`; the contracts job rebuilt the FrequencyLimitPolicy on Linux and matched `6d5e844e…`. |
-| 6   | Mainnet D3.4 path                                                                                                                                                         | **DECIDED 2026-12-08** (§7.13): compose against already-deployed contracts built from OpenZeppelin source; run now and disclose, with #1 pending. Rehearsed end to end on testnet. **PENDING:** the maintainer funds the mainnet key and confirms each mainnet transaction (`docs/mainnet-demo.md`).                                                                                                                                     |
+| 6   | Mainnet D3.4 path                                                                                                                                                         | **DECIDED 2026-12-08** (§7.13): compose against already-deployed contracts built from OpenZeppelin source; run now and disclose, with #1 pending. Rehearsed end to end on testnet. **RUN 2026-12-10** (§7.14): account `CBWOI25D…`, install `a75c1be7…`, verify matched, over-cap refused on-chain (#3221).                                                                                                                              |
 
 **Re-checked 2026-12-10.**
 
@@ -1055,9 +1055,10 @@ Each PENDING item is a standing blocker until resolved here with a date.
   serves an earlier build at its root, and that build still describes an Audit
   Bank audit as planned. The maintainer deploys with `cd site && vercel --prod`,
   then adds the `nectar-labs-web` rewrite.
-- #6: no mainnet transaction sent. `.env` has no `POLICYWRIGHT_MAINNET_*` entry,
-  and `account:create --network mainnet` stops with
-  `[BAD_INPUT] POLICYWRIGHT_MAINNET_SECRET_KEY missing from .env`.
+- #6 (morning): no mainnet transaction sent. `.env` had no
+  `POLICYWRIGHT_MAINNET_*` entry, and `account:create --network mainnet`
+  stopped with `[BAD_INPUT] POLICYWRIGHT_MAINNET_SECRET_KEY missing from .env`.
+  Keys were created and funded the same day, and the run followed (§7.14).
 
 ### 7.8 Mainnet cost of the planned D3.4 flow
 
@@ -1334,9 +1335,45 @@ each one still prints its fee and waits for the operator to type `mainnet`.
   OpenZeppelin, and outside OpenZeppelin's audit scope (the kit's README). The
   demo account holds minimal XLM and only `Delegated(G…)` signers. Signing is
   the CLI's local signer, not a wallet UI (§5.3).
-- [BLOCKER: the maintainer funds `POLICYWRIGHT_MAINNET_PUBLIC_KEY` and runs
-  the mainnet commands in `docs/mainnet-demo.md` at an interactive terminal,
-  confirming each one.]
+- Run on mainnet 2026-12-10: §7.14.
+
+### 7.14 D3.4 mainnet run (2026-12-10)
+
+Steps 1–7 of `docs/mainnet-demo.md`, on Stellar mainnet, ledgers
+65,921,033–65,921,302 (09:53–10:16 UTC). Captures in
+`examples/live/2026-12-10/mainnet/` (with a README), re-checked offline by
+`test/mainnet-run.test.ts`. No Policywright-authored contract was deployed
+(rule 3b holds).
+
+| Step                                                                                                | Outcome                   | Tx              | Fee charged (stroops) |
+| --------------------------------------------------------------------------------------------------- | ------------------------- | --------------- | --------------------: |
+| `account:create --wasm-hash 203e2970…` → `CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU` | SUCCESS                   | `26eab980…63fd` |             1,455,121 |
+| `account:fund` 1 XLM                                                                                | SUCCESS                   | `e050f63e…f76b` |               380,910 |
+| Owner pays 0.1 XLM through rule 0 (the recorded flow)                                               | SUCCESS                   | `5809617a…7747` |                15,058 |
+| `install` the compose-only `pw:transfer` rule for the delegate, `--spending-limit-policy CDB2CVES…` | SUCCESS                   | `a75c1be7…5cdd` |             2,335,058 |
+| `verify --spending-limit-policy CDB2CVES…`                                                          | 1 rule matches on-chain   | —               |                     — |
+| Delegate pays 0.1 XLM through rule 1                                                                | SUCCESS                   | `d5619a76…b41c` |               152,902 |
+| Delegate pays 0.05 XLM through rule 1 (cap 0.11 per 17,280 ledgers, 0.1 spent)                      | FAILED, `CDB2CVES…` #3221 | `ed163450…4094` |                17,773 |
+
+- Total fees charged: 4,356,822 stroops (0.4356822 XLM). Every simulated fee
+  was under the 1 XLM confirmation limit; the largest was the install at
+  2,687,038.
+- Keys: owner `GCTJ4C7GJQQOZAOW4BOLC3XYF66NWLMFTFKX6Y2LBX2VYZO6RWGACOTZ`
+  (funded 8 XLM), delegate
+  `GDVMI7OGGTXP7JC4FYJAJ6XXDF66T7RKR6MQGF6CAXR7TQ2KWZIPKWP3` (funded 3 XLM),
+  both created for this run and held only in the gitignored `.env`.
+- Confirmation: the maintainer delegated typing `mainnet` at each prompt on
+  the condition that the simulated fee was under 1 XLM. An `expect` script did
+  it and logged each decision in the `.txt` captures.
+- RPC: `soroban-rpc.mainnet.stellar.gateway.fm` through
+  `POLICYWRIGHT_MAINNET_RPC_URL` (§7.4). The first install attempt on the
+  default RPC timed out in simulation and sent nothing.
+- Two defects found on the way, both fixed before the install was re-run:
+  `verify --network mainnet` passed a `--network mainnet` alias that
+  stellar-cli does not define (`d79677d`), and install printed the testnet key
+  name as its signer on mainnet (`a609a15`).
+- The disclosures in §7.13 apply unchanged. SCF's answer to the 7 Dec
+  amendment (§7.7 #1) is still pending.
 
 ---
 
@@ -1344,6 +1381,7 @@ each one still prints its fee and waits for the operator to type `mainnet`.
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-10 | §7.14: **D3.4 run on mainnet.** Account `CBWOI25D…` from OZ wasm `203e2970…`, rule `pw:transfer` installed against stock `spending_limit` `CDB2CVES…` (`a75c1be7…`), verify matched, delegate in scope SUCCESS, over cap FAILED with #3221. §7.4: `POLICYWRIGHT_MAINNET_RPC_URL`; the default mainnet RPC timed out. §7.7 #6 run.                                                                                                                                                                                                                                                                                                                                                                                    |
 | 2026-12-10 | §7.7 #4 resolved: docs live at `nectarlabs.io/policywright/` through a routing rule on Vercel project `nectar-app`. Private vulnerability reporting enabled on the repository. Stellar Docs PR opened (stellar/stellar-docs#3291).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | 2026-12-10 | §7.7: re-checked the external clocks. Still open: SCF answer; OZ replies; npm unpublished (dry run clean, tarball checked under `npx`); docs site not deployed at `nectarlabs.io/policywright/` (404), with the old build still at `policywright-docs.vercel.app`; mainnet run not started.                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | 2026-12-08 | §7.13: **D3.4 PATH DECISION** recorded: compose against the Stellar Smart Account Kit's deployments of OpenZeppelin source (account wasm `203e2970…` @ v0.7.3, stock `spending_limit` `CDB2CVES…` @ v0.8.0), both rebuilt byte for byte; testnet rehearsal of the full flow (install SUCCESS, over-cap #3221). §7.6: `unverified/sak-*` source identified. §7.7: OZ posts made (#858 comment, #1016); CI run 48006367134 on `e4780d7`. §7.8: mainnet deploy fee measured by simulation.                                                                                                                                                                                                                              |
