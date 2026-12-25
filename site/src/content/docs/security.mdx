@@ -40,6 +40,11 @@ events
 | Unsigned call (no rule signer) on a rule whose only policy is the fixed FrequencyLimitPolicy | **FAILED** — FrequencyLimitPolicy #3234 ([capture](https://github.com/NectarLabsio/policywright/tree/main/examples/live/2026-12-08/empty-signer-set)) |
 | Citing the owner's rule | rejected in simulation — #3002 |
 
+The FrequencyLimitPolicy codes above come from instances deployed before
+Policywright 1.1.0. From 1.1.0 its errors are 3930–3934, in the block
+OpenZeppelin reserves for third-party policies, so the same refusals are #3931
+and #3934.
+
 ## Boundaries the code keeps
 
 - **Agents cannot install.** The MCP server has exactly four tools
@@ -74,7 +79,8 @@ These open risks apply to a rule installed as emitted:
 | The installed `context-rule.json` is not bound to the reviewed simulation | Medium | Run `verify` after install against the file you reviewed |
 | `install` does not check that the delegate key is absent from broader rules, such as the account's `Default` rule | Medium | Never add a delegate key to the `Default` rule |
 | The generated FrequencyLimitPolicy is not independently reviewed | Medium | Testnet only; part of the OpenZeppelin review package |
-| Fixed 2026-12-07: the generated FrequencyLimitPolicy admitted calls that no rule signer authorized, on rules where it was the only policy | Critical (fixed) | Use the fixed instance `CASHG63R…VWLX`, the default since then. Remove rules that point at the earlier `CAHJ2VL7…` |
+| The FrequencyLimitPolicy event can be emitted without the guarded call running: any rule that admits a direct call to the policy contract, such as the owner's `Default` rule, can call `enforce` | Low | Do not count these events as proof of a payment or call |
+| Fixed 2026-12-07: the generated FrequencyLimitPolicy admitted calls that no rule signer authorized, on rules where it was the only policy | Critical (fixed) | Use an instance with the signer check: `CAY2EY4J…DU2Q`, the default from 1.1.0, or `CASHG63R…VWLX`. Remove rules that point at the earlier `CAHJ2VL7…` or `CDSVPSTS…` |
 
 The full list (TM-1 to TM-16) is in the threat model.
 

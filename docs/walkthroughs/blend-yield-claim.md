@@ -156,8 +156,11 @@ the delegate.
 ## Run it yourself
 
 1. `npm run cli -- account:create` (testnet), then fund the account. Install
-   needs the deployed FrequencyLimitPolicy above, or your own deployment
-   (`scripts/deploy-testnet.sh`).
+   uses the default FrequencyLimitPolicy, `CAY2EY4J…DU2Q` (Policywright
+   1.1.0), or your own deployment (`scripts/deploy-testnet.sh`). Do not use
+   `CAHJ2VL7…`, the instance in the setup above: it admits unsigned calls
+   (THREAT-MODEL TM-10). With 1.1.0 the frequency refusals are #3931 and
+   #3934, not the #3231 and #3234 recorded above.
 2. Set `STELLAR_SECRET_KEY` (owner) and `POLICYWRIGHT_DELEGATE_SECRET_KEY` in
    `.env`. `prove` reads the delegate key by variable name and never prints it.
 3. Run the setup, then steps 1–4, with your own account address. Rejected

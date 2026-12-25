@@ -61,7 +61,9 @@ Error codes:
 
 - stellar-accounts 0.7.3: `smart_account/mod.rs:541-551` and
   `policies/spending_limit.rs:126-134`.
-- FrequencyLimitPolicy: `contracts/frequency-limit-policy/src/lib.rs:117-119`.
+- FrequencyLimitPolicy: `contracts/frequency-limit-policy/src/lib.rs:117-119`
+  at commit `f192509`, the source of the instance used here (`CAHJ2VL7…`).
+  From Policywright 1.1.0 the same errors are 3930–3934.
 
 Case (e) shows that the function scoping in `context-rule.json` (`observed
 fns: transfer`) is enforced on-chain by the stock policy, not by the rule.

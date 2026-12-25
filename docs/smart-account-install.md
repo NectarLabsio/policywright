@@ -61,7 +61,7 @@ not invent different caps or windows.
 npm run cli -- install \
   --smart-account <C…> \
   --context-rule examples/live/context-rule.json \
-  --frequency-policy CDSVPSTSKMJ2EEP4FOJ3NNIJZY5DKVA3VV5BM453AOYIWCLD4NMG2ZPP \
+  --frequency-policy CAY2EY4J6ZHWNFL5EBNROKBT4M2AQG2BMVYZBYWCOSYHOE47A2KMDU2Q \
   --spending-limit-policy <C… spending-limit wrapper> \
   --signer <G…> \
   --network testnet
@@ -73,7 +73,7 @@ Flags:
 | --------------------------- | ----------------------------------------- |
 | `--dry-run`                 | Simulate only (`--send=no`); never submit |
 | `--only pw:swap,pw:harvest` | Install a subset of rules                 |
-| `--frequency-policy`        | Default `CDSVPSTS…`                       |
+| `--frequency-policy`        | Default `CAY2EY4J…DU2Q` (1.1.0)           |
 | `--spending-limit-policy`   | Required for `stock:spending_limit` rules |
 
 Behavior:
@@ -96,7 +96,7 @@ account C…`). The CLI builds `AuthPayload` + nested G `__check_auth(auth_diges
 npm run cli -- verify \
   --context-rule out/installed-context-rule.json \
   --smart-account <C…> \
-  --frequency-policy CDSVPSTSKMJ2EEP4FOJ3NNIJZY5DKVA3VV5BM453AOYIWCLD4NMG2ZPP \
+  --frequency-policy CAY2EY4J6ZHWNFL5EBNROKBT4M2AQG2BMVYZBYWCOSYHOE47A2KMDU2Q \
   --network testnet
 ```
 
@@ -121,8 +121,8 @@ library used by the CLI.
 
 ## Contracts
 
-| Crate                              | Role                                                               |
-| ---------------------------------- | ------------------------------------------------------------------ |
-| `contracts/oz-smart-account`       | Deployable OZ SmartAccount (no Upgradeable)                        |
-| `contracts/spending-limit-policy`  | Thin wrapper over stock `spending_limit`                           |
-| `contracts/frequency-limit-policy` | Generated FrequencyLimitPolicy (already on testnet as `CDSVPSTS…`) |
+| Crate                              | Role                                                              |
+| ---------------------------------- | ----------------------------------------------------------------- |
+| `contracts/oz-smart-account`       | Deployable OZ SmartAccount (no Upgradeable)                       |
+| `contracts/spending-limit-policy`  | Thin wrapper over stock `spending_limit`                          |
+| `contracts/frequency-limit-policy` | Generated FrequencyLimitPolicy (on testnet as `CAY2EY4J…`, 1.1.0) |

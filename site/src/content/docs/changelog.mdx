@@ -17,6 +17,19 @@ The Tranche 1 and 2 entries below link to the
 [original repository](https://github.com/kunal-drall/policywright/commits),
 kept in the canonical repository as the branch `old-main`.
 
+## 2026-12-21 — 1.1.0
+
+- The generated FrequencyLimitPolicy's error codes move from 3230–3234 to
+  3930–3934, the block OpenZeppelin reserves for third-party policies.
+  Nothing else in the contract changed. The new testnet instance
+  `CAY2EY4J…DU2Q` is the default; earlier instances keep the old numbers.
+- To live-verify a rule installed against the 1.0.0 default, pass
+  `--frequency-policy CASHG63R…VWLX`.
+- OpenZeppelin maintainer notes mapped, with what was done about each
+  ([maintainer-notes.md](https://github.com/NectarLabsio/policywright/blob/main/docs/oz-review/maintainer-notes.md)).
+- The Stellar Docs PR was closed unmerged on 2026-12-15: stellar-docs does
+  not take guide pages about a single third-party project.
+
 ## 2026-12-10 — 1.0.0 (Tranche 3)
 
 - First versioned release: the CLI (`policywright`), the MCP server

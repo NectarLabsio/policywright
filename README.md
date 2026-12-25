@@ -260,11 +260,11 @@ actually verifiable in this repository today — see
 [the roadmap](https://nectarlabs.io/policywright/roadmap/) for the full plan
 and [evidence/EVIDENCE.md](evidence/EVIDENCE.md) for reviewer steps.
 
-| Tranche                | Target      | Deliverables                                                                                                                                        | Status (2026-12-10)                                                                                                                                                                                                                                               |
-| ---------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T1 — MVP (testnet)     | 31 Aug 2026 | Recording layer (live + simulated); least-privilege synthesizer; generated-policy compile + testnet deploy; open-source CLI + CI                    | Delivered and approved (D1.1–D1.4)                                                                                                                                                                                                                                |
-| T2 — Testnet expansion | 15 Oct 2026 | MCP server; Claude skill; dry-run harness + argument-level scope; net-new policy codegen with storage segregation; wallet integration               | Delivered and approved (D2.1–D2.5)                                                                                                                                                                                                                                |
-| T3 — Mainnet launch    | 30 Nov 2026 | Three end-to-end walkthroughs; OpenZeppelin validation; production release; mainnet demonstration; audit readiness (threat model + coverage report) | D3.1, D3.2 and D3.5 delivered; D3.4 delivered on mainnet ([run](examples/live/2026-12-10/mainnet/README.md)); D3.3 delivered (npm `policywright@1.0.0`, tag `v1.0.0`, Stellar Docs PR opened). Human steps: [EVIDENCE.md](evidence/EVIDENCE.md#tranche-3--d31d35) |
+| Tranche                | Target      | Deliverables                                                                                                                                        | Status (2026-12-21)                                                                                                                                                                                                                                                                           |
+| ---------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1 — MVP (testnet)     | 31 Aug 2026 | Recording layer (live + simulated); least-privilege synthesizer; generated-policy compile + testnet deploy; open-source CLI + CI                    | Delivered and approved (D1.1–D1.4)                                                                                                                                                                                                                                                            |
+| T2 — Testnet expansion | 15 Oct 2026 | MCP server; Claude skill; dry-run harness + argument-level scope; net-new policy codegen with storage segregation; wallet integration               | Delivered and approved (D2.1–D2.5)                                                                                                                                                                                                                                                            |
+| T3 — Mainnet launch    | 30 Nov 2026 | Three end-to-end walkthroughs; OpenZeppelin validation; production release; mainnet demonstration; audit readiness (threat model + coverage report) | D3.1, D3.2 and D3.5 delivered; D3.4 delivered on mainnet ([run](examples/live/2026-12-10/mainnet/README.md)); D3.3 delivered (npm `policywright@1.0.0`, tag `v1.0.0`, Stellar Docs PR opened, closed unmerged 2026-12-15). Human steps: [EVIDENCE.md](evidence/EVIDENCE.md#tranche-3--d31d35) |
 
 **Verifiable today.** The recording layer (fixture, live RPC, simulation), the
 synthesizer and emitter, the dry-run harness, the four-tool MCP server, the
@@ -296,6 +296,10 @@ Stated plainly:
   adds the missing step of _deriving the least-privilege authorization from a transaction
   the user already performed_, plus an offline dry-run to verify it before installing.
 - **Replaces** — nothing in pollywallet. This is a complementary authoring/verification
-  tool, not a wallet; it does not sign, deploy, or relay user transactions — the only
-  on-chain action in the repo is the opt-in, testnet-only deployment of the generated
-  policy contract itself ([scripts/deploy-testnet.sh](scripts/deploy-testnet.sh)).
+  tool, not a wallet. It relays nothing and holds no key of its own. Every on-chain action
+  is a CLI step signed with the user's own key: deploying the generated policy contract
+  ([scripts/deploy-testnet.sh](scripts/deploy-testnet.sh), testnet only), and
+  `account:create`, `account:fund`, `install` and `prove`. These run on testnet by
+  default; mainnet needs `--network mainnet`, a separate key and a typed confirmation, and
+  no Policywright-authored contract goes to mainnet. The MCP server signs and submits
+  nothing.
