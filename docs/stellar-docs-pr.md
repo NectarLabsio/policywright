@@ -1,5 +1,14 @@
 # stellar-docs PR: Policywright guide
 
+**Closed unmerged 2026-12-15** by a stellar-docs maintainer
+([comment](https://github.com/stellar/stellar-docs/pull/3291#issuecomment-7737171070)): a guide page
+centred on one third-party project does not fit the repository's
+CONTRIBUTING rule on promotional and third-party content. They suggested
+proposing Policywright for an ecosystem list page through an issue. The text
+below is the page as submitted. It names `CASHG63R…` as the CLI's default,
+which was true through Policywright 1.0.0; from 1.1.0 the default is
+`CAY2EY4J…DU2Q`.
+
 **Opened 2026-12-10:** <https://github.com/stellar/stellar-docs/pull/3291>,
 from `kunal-drall:add-policywright` on stellar-docs `main` at `0699790b`.
 Two commits: `7d958fa` (the page, as opened) and `7d7b0dd` (install from npm,

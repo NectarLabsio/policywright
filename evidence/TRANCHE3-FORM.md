@@ -1,8 +1,9 @@
 # Tranche 3 — SCF form (paste-ready)
 
 Prepared 2026-12-10, updated the same day after the mainnet run and the
-release. Every URL below was fetched on 2026-12-10 (see "URL check" at the
-end). Fields that depend on a human step say so with a
+release, and on 2026-12-21 for the SCF feedback (D3.2 maintainer notes,
+Policywright 1.1.0, the Stellar Docs PR closure). The URLs were fetched on
+2026-12-10, except those added on 2026-12-21 (see "URL check" at the end). Fields that depend on a human step say so with a
 **[BLOCKER: …]**; replace each with its result before pasting, and paste
 nothing that still contains one.
 
@@ -15,14 +16,17 @@ These change what the fields below may say. Do them in this order:
    directory.
 3. ~~Tag `v1.0.0` and GitHub Release~~: done 2026-12-10, after the mainnet
    run.
-4. ~~Stellar Docs PR~~: opened 2026-12-10, #3291.
+4. ~~Stellar Docs PR~~: opened 2026-12-10, #3291; closed unmerged
+   2026-12-15 on scope (third-party guide pages are not accepted).
 5. ~~Docs site~~: live at <https://nectarlabs.io/policywright/> since
    2026-12-10.
 6. **Recordings**: upload the T3 video (2:51, from
    `docs/demo-script-t3.md`) with the maintainer's narration to YouTube,
    Google Drive, Vimeo or Loom with public sharing, and paste its URL. The
-   three D3.1 walkthrough recordings are not published yet. Deadline: 11
-   December 2026, 11:59 pm EST (12 December, 4:59 GMT).
+   three D3.1 walkthrough recordings are not published yet. The original
+   deadline (11 December 2026, 11:59 pm EST) has passed. SCF's 15 December
+   feedback asks for the Blend and Soroswap recordings without a
+   resubmission; the reviewers follow up on Telegram.
 
 ---
 
@@ -84,32 +88,38 @@ Proposed to SCF on 2026-12-07; no answer as of 2026-12-10.
 **Criterion:** "OZ review notes incorporated; summary of validated templates
 and upstream proposals."
 
-| Proof                                                      | Link                                                                                 |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Review package and validated-templates summary             | https://github.com/NectarLabsio/policywright/blob/main/docs/oz-review/README.md      |
-| Proposal A, data for `frequency_limit` (posted 2026-12-08) | https://github.com/OpenZeppelin/stellar-contracts/issues/858#issuecomment-7508915286 |
-| Proposal B, call guard policy (posted 2026-12-08)          | https://github.com/OpenZeppelin/stellar-contracts/issues/1016                        |
-| Review notes                                               | [BLOCKER: maintainer responses; none as of 2026-12-10]                               |
+| Proof                                                      | Link                                                                                      |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Review package and validated-templates summary             | https://github.com/NectarLabsio/policywright/blob/main/docs/oz-review/README.md           |
+| Proposal A, data for `frequency_limit` (posted 2026-12-08) | https://github.com/OpenZeppelin/stellar-contracts/issues/858#issuecomment-7508915286      |
+| Proposal B, call guard policy (posted 2026-12-08)          | https://github.com/OpenZeppelin/stellar-contracts/issues/1016                             |
+| Maintainer notes and how they were addressed (2026-12-21)  | https://github.com/NectarLabsio/policywright/blob/main/docs/oz-review/maintainer-notes.md |
+| Maintainer replies to our posts                            | None as of 2026-12-25 (one third-party comment on #1016, 2026-12-23)                      |
 
-**Status:** package, summary and proposals delivered; review notes wait on
-the OpenZeppelin maintainers.
+**Status:** package, summary and proposals delivered. No maintainer has
+replied to our posts. The notes maintainers wrote on their own policies are
+mapped, with what we did about each: one change in 1.1.0 (error codes moved
+to the block reserved for third-party policies) and three open issues
+documented in the threat model.
 
 ### D3.3 — Production release
 
 **Criterion:** "tagged release, published packages, docs PR opened."
 
-| Proof                                                   | Link / command                                                                      |
-| ------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Package `policywright@1.0.0` (CLI + MCP server + skill) | https://github.com/NectarLabsio/policywright/blob/main/package.json                 |
-| Changelog                                               | https://github.com/NectarLabsio/policywright/blob/main/CHANGELOG.md                 |
-| Skill package                                           | https://github.com/NectarLabsio/policywright/blob/main/skills/policywright/SKILL.md |
-| Dry run                                                 | `npm pack && npm publish --dry-run` (clean on 2026-12-10)                           |
-| npm (published 2026-12-10)                              | https://www.npmjs.com/package/policywright                                          |
-| Tag and release                                         | https://github.com/NectarLabsio/policywright/releases/tag/v1.0.0                    |
-| Stellar Docs PR (opened 2026-12-10)                     | https://github.com/stellar/stellar-docs/pull/3291                                   |
+| Proof                                                           | Link / command                                                                      |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Package `policywright@1.0.0` (CLI + MCP server + skill)         | https://github.com/NectarLabsio/policywright/blob/v1.0.0/package.json               |
+| Changelog                                                       | https://github.com/NectarLabsio/policywright/blob/main/CHANGELOG.md                 |
+| Skill package                                                   | https://github.com/NectarLabsio/policywright/blob/main/skills/policywright/SKILL.md |
+| Dry run                                                         | `npm pack && npm publish --dry-run` (clean on 2026-12-10)                           |
+| npm (published 2026-12-10)                                      | https://www.npmjs.com/package/policywright                                          |
+| Tag and release                                                 | https://github.com/NectarLabsio/policywright/releases/tag/v1.0.0                    |
+| Stellar Docs PR (opened 2026-12-10, closed unmerged 2026-12-15) | https://github.com/stellar/stellar-docs/pull/3291                                   |
 
-**Status:** delivered: tagged release, published package, docs PR opened
-(review pending).
+**Status:** delivered: tagged release, published package, docs PR opened.
+The stellar-docs maintainers closed it unmerged on 2026-12-15: they do not
+take a guide page centred on one third-party project, and suggested an
+ecosystem list page instead.
 
 ### D3.4 — Mainnet demonstration
 
@@ -211,7 +221,9 @@ MCP + Agent skill"):
    https://github.com/NectarLabsio/policywright/blob/main/docs/oz-review/README.md
    https://github.com/OpenZeppelin/stellar-contracts/issues/858#issuecomment-7508915286
    https://github.com/OpenZeppelin/stellar-contracts/issues/1016
-   Maintainer review notes: pending on their side.
+   Maintainer notes and how we addressed them:
+   https://github.com/NectarLabsio/policywright/blob/main/docs/oz-review/maintainer-notes.md
+   No maintainer has replied to our two posts yet.
 
 3. Production release 1.0.0: one npm package with the CLI (`policywright`),
    the MCP server (`policywright-mcp`, four tools, no install tool) and the
@@ -219,6 +231,8 @@ MCP + Agent skill"):
    npm: https://www.npmjs.com/package/policywright
    Release: https://github.com/NectarLabsio/policywright/releases/tag/v1.0.0
    Stellar Docs PR: https://github.com/stellar/stellar-docs/pull/3291
+   (closed unmerged on 2026-12-15: stellar-docs does not take guide pages
+   about a single third-party project)
 
 4. Mainnet demonstration: a Policywright-composed rule installed on a mainnet
    OpenZeppelin smart account, with the stock spending_limit policy enforcing
@@ -233,7 +247,7 @@ MCP + Agent skill"):
    Smart Account Kit, rebuilt here byte for byte:
    https://github.com/NectarLabsio/policywright/blob/main/docs/mainnet-demo.md
 
-5. Test suite and threat model: 234 TypeScript and 34 Rust tests in CI, a
+5. Test suite and threat model: 235 TypeScript and 34 Rust tests in CI, a
    coverage report mapped to the threat model, and a published threat model
    with 16 entries (two open, shown on-chain).
    https://github.com/NectarLabsio/policywright/blob/main/docs/THREAT-MODEL.md
@@ -339,58 +353,61 @@ the user's machine; it has no dashboard and no dApp listing.
 
 Run on 2026-12-10, after the mainnet run, the npm publish and the release,
 with `curl -sL -o /dev/null -w '%{http_code}'`, over every URL cited above and
-in the Tranche 3 section of EVIDENCE.md.
+in the Tranche 3 section of EVIDENCE.md. URLs added or re-pointed on
+2026-12-21 were checked that day and say so in the Note column.
 
-| URL                                                                                                         | Status | Note                                                                                                       |
-| ----------------------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------- |
-| https://communityfund.stellar.org/project/policywright-j8x                                                  | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright                                                                | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/actions/runs/48524676774                                       | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/actions/workflows/ci.yml                                       | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/CHANGELOG.md                                         | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/docs/COVERAGE-REPORT.md                              | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/docs/FACTS.md                                        | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/docs/THREAT-MODEL.md                                 | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/docs/demo-script-t3.md                               | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/docs/mainnet-demo.md                                 | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/docs/oz-review/README.md                             | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/docs/t3-state-audit.md                               | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/README.md                          | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/blend-yield-claim.md               | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/sep41-subscription.md              | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/soroswap-bounded-delegation.md     | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/evidence/EVIDENCE.md                                 | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/t3-demo.mp4                            | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/examples/live/2026-12-08/prove/README.md             | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/package.json                                         | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/blob/main/skills/policywright/SKILL.md                         | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/releases/tag/v1.0.0                                            | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/tree/main/examples/live/2026-12-08/mainnet-rehearsal           | 200    |                                                                                                            |
-| https://github.com/NectarLabsio/policywright/tree/main/examples/live/2026-12-10/mainnet                     | 200    |                                                                                                            |
-| https://github.com/OpenZeppelin/stellar-contracts/issues/1016                                               | 200    |                                                                                                            |
-| https://github.com/OpenZeppelin/stellar-contracts/issues/858#issuecomment-7508915286                        | 200    |                                                                                                            |
-| https://github.com/kunal-drall/policywright                                                                 | 200    |                                                                                                            |
-| https://github.com/stellar/stellar-docs/pull/3291                                                           | 200    |                                                                                                            |
-| https://nectarlabs.io/policywright/                                                                         | 200    |                                                                                                            |
-| https://soroban-rpc.mainnet.stellar.gateway.fm                                                              | 405    | JSON-RPC endpoint: accepts POST only, so a GET returns 405; it answered `getLatestLedger` the same day     |
-| https://stellar.expert/explorer/public/contract/CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU    | 200    |                                                                                                            |
-| https://stellar.expert/explorer/public/contract/CDB2CVES2QMAL73US4EEAM43B4V3MBEP4K6I2UM7XZ25O4GGQE5CY3UG    | 200    |                                                                                                            |
-| https://stellar.expert/explorer/public/tx/26eab980ef147615183b3cb9cee01f583709f18f1680e1ab23a04d4797ea63fd  | 200    |                                                                                                            |
-| https://stellar.expert/explorer/public/tx/5809617a38d7fe9cf667f39419e633e5c410f7343a6a30285a07aee469627747  | 200    |                                                                                                            |
-| https://stellar.expert/explorer/public/tx/a75c1be70b7e3d35ce910bfae41a1a641ef09a88a7ef014e7cdafd63fed65cdd  | 200    |                                                                                                            |
-| https://stellar.expert/explorer/public/tx/d5619a7607ab306b158f679526025a32eb94b50e0b13ff3264bc0a4f1f2ab41c  | 200    |                                                                                                            |
-| https://stellar.expert/explorer/public/tx/e050f63ed4b909fe7c444bbca6b4da9fd4bc728c2a27dd8a0fb5712d39ebf76b  | 200    |                                                                                                            |
-| https://stellar.expert/explorer/public/tx/ed163450d58e7c3816bb81d8c7c14dd5383685d270a447e1ad78816ef1184094  | 200    |                                                                                                            |
-| https://stellar.expert/explorer/testnet/contract/CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D   | 200    |                                                                                                            |
-| https://stellar.expert/explorer/testnet/tx/009280c8aea02577e77aab2fdbe35041c69882a3f415e27605232df6ce5c9789 | 200    |                                                                                                            |
-| https://stellar.expert/explorer/testnet/tx/23d0f26bcab722e1717d8a7d3487fab489a875e15f74a527e9679541391110ef | 200    |                                                                                                            |
-| https://stellar.expert/explorer/testnet/tx/3d4ce336235a89c4dc0e3932581e80524a1049237ef8b6487024747c5924d2a0 | 200    |                                                                                                            |
-| https://stellar.expert/explorer/testnet/tx/49974aabebadc0e8d2b249fa39ab2f9b7f023308061b5b8bb4f25889ddb6a33c | 200    |                                                                                                            |
-| https://stellar.expert/explorer/testnet/tx/78ac3fc13e899bd0698033a3c3bc11aa6f9cff189e9e4bd39bb25b63d677b512 | 200    |                                                                                                            |
-| https://stellar.expert/explorer/testnet/tx/946f5c6751612db8080c2357c8bdc88954aee4e995aa5c5d2db90808b41f2fee | 200    |                                                                                                            |
-| https://stellar.expert/explorer/testnet/tx/9d0fe195a9e8542244eab54029ffdb1e65c2735a9b7299e9c2153e4fe8f86214 | 200    |                                                                                                            |
-| https://stellar.expert/explorer/testnet/tx/a287f5daab31ae8c276bab1352ddaf39e290daff36d9345886648c69783cecc1 | 200    |                                                                                                            |
-| https://stellar.expert/explorer/testnet/tx/a32eeb7ba896ff945d1956f7d7842e0c266dc97fb67f13391ac4706846ab55b0 | 200    |                                                                                                            |
-| https://stellar.expert/explorer/testnet/tx/c44665d8c29cc965011d679879019a8f5ed60478cb2574008a06115dad68537a | 200    |                                                                                                            |
-| https://stellar.expert/explorer/testnet/tx/d330a0ac67c96e9ca1cad0f932b71e8d8f0e5298d9c2b8c46d11666fadb2774f | 200    |                                                                                                            |
-| https://www.npmjs.com/package/policywright                                                                  | 403    | npmjs.com refuses scripted requests (403); `npm view policywright@1.0.0` returns 1.0.0, shasum `a4df86f6…` |
+| URL                                                                                                         | Status    | Note                                                                                                       |
+| ----------------------------------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------- |
+| https://communityfund.stellar.org/project/policywright-j8x                                                  | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright                                                                | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/actions/runs/48524676774                                       | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/actions/workflows/ci.yml                                       | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/blob/main/CHANGELOG.md                                         | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/blob/main/docs/COVERAGE-REPORT.md                              | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/blob/main/docs/FACTS.md                                        | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/blob/main/docs/THREAT-MODEL.md                                 | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/blob/main/docs/demo-script-t3.md                               | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/blob/main/docs/mainnet-demo.md                                 | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/blob/main/docs/oz-review/README.md                             | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/blob/main/docs/t3-state-audit.md                               | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/README.md                          | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/blend-yield-claim.md               | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/sep41-subscription.md              | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/blob/main/docs/walkthroughs/soroswap-bounded-delegation.md     | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/blob/main/evidence/EVIDENCE.md                                 | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/blob/main/evidence/demo/t3-demo.mp4                            | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/blob/main/examples/live/2026-12-08/prove/README.md             | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/blob/v1.0.0/package.json                                       | 200       | Re-pointed at the tag on 2026-12-21, since `main` moves to 1.1.0                                           |
+| https://github.com/NectarLabsio/policywright/blob/main/skills/policywright/SKILL.md                         | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/releases/tag/v1.0.0                                            | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/tree/main/examples/live/2026-12-08/mainnet-rehearsal           | 200       |                                                                                                            |
+| https://github.com/NectarLabsio/policywright/tree/main/examples/live/2026-12-10/mainnet                     | 200       |                                                                                                            |
+| https://github.com/OpenZeppelin/stellar-contracts/issues/1016                                               | 200       |                                                                                                            |
+| https://github.com/OpenZeppelin/stellar-contracts/issues/858#issuecomment-7508915286                        | 200       |                                                                                                            |
+| https://github.com/kunal-drall/policywright                                                                 | 200       |                                                                                                            |
+| https://github.com/stellar/stellar-docs/pull/3291                                                           | 200       |                                                                                                            |
+| https://nectarlabs.io/policywright/                                                                         | 200       |                                                                                                            |
+| https://soroban-rpc.mainnet.stellar.gateway.fm                                                              | 405       | JSON-RPC endpoint: accepts POST only, so a GET returns 405; it answered `getLatestLedger` the same day     |
+| https://stellar.expert/explorer/public/contract/CBWOI25DAC7NBM6VAEXTRW5HBXKFKGN6JAV6YYYKPU53XW64FEVWFIXU    | 200       |                                                                                                            |
+| https://stellar.expert/explorer/public/contract/CDB2CVES2QMAL73US4EEAM43B4V3MBEP4K6I2UM7XZ25O4GGQE5CY3UG    | 200       |                                                                                                            |
+| https://stellar.expert/explorer/public/tx/26eab980ef147615183b3cb9cee01f583709f18f1680e1ab23a04d4797ea63fd  | 200       |                                                                                                            |
+| https://stellar.expert/explorer/public/tx/5809617a38d7fe9cf667f39419e633e5c410f7343a6a30285a07aee469627747  | 200       |                                                                                                            |
+| https://stellar.expert/explorer/public/tx/a75c1be70b7e3d35ce910bfae41a1a641ef09a88a7ef014e7cdafd63fed65cdd  | 200       |                                                                                                            |
+| https://stellar.expert/explorer/public/tx/d5619a7607ab306b158f679526025a32eb94b50e0b13ff3264bc0a4f1f2ab41c  | 200       |                                                                                                            |
+| https://stellar.expert/explorer/public/tx/e050f63ed4b909fe7c444bbca6b4da9fd4bc728c2a27dd8a0fb5712d39ebf76b  | 200       |                                                                                                            |
+| https://stellar.expert/explorer/public/tx/ed163450d58e7c3816bb81d8c7c14dd5383685d270a447e1ad78816ef1184094  | 200       |                                                                                                            |
+| https://stellar.expert/explorer/testnet/contract/CA5PHZEKNM4MUZMXPSY3IDJJS2LGMBAHIPOIVYTFPDYGTA3HIELCWZ4D   | 200       |                                                                                                            |
+| https://stellar.expert/explorer/testnet/tx/009280c8aea02577e77aab2fdbe35041c69882a3f415e27605232df6ce5c9789 | 200       |                                                                                                            |
+| https://stellar.expert/explorer/testnet/tx/23d0f26bcab722e1717d8a7d3487fab489a875e15f74a527e9679541391110ef | 200       |                                                                                                            |
+| https://stellar.expert/explorer/testnet/tx/3d4ce336235a89c4dc0e3932581e80524a1049237ef8b6487024747c5924d2a0 | 200       |                                                                                                            |
+| https://stellar.expert/explorer/testnet/tx/49974aabebadc0e8d2b249fa39ab2f9b7f023308061b5b8bb4f25889ddb6a33c | 200       |                                                                                                            |
+| https://stellar.expert/explorer/testnet/tx/78ac3fc13e899bd0698033a3c3bc11aa6f9cff189e9e4bd39bb25b63d677b512 | 200       |                                                                                                            |
+| https://stellar.expert/explorer/testnet/tx/946f5c6751612db8080c2357c8bdc88954aee4e995aa5c5d2db90808b41f2fee | 200       |                                                                                                            |
+| https://stellar.expert/explorer/testnet/tx/9d0fe195a9e8542244eab54029ffdb1e65c2735a9b7299e9c2153e4fe8f86214 | 200       |                                                                                                            |
+| https://stellar.expert/explorer/testnet/tx/a287f5daab31ae8c276bab1352ddaf39e290daff36d9345886648c69783cecc1 | 200       |                                                                                                            |
+| https://stellar.expert/explorer/testnet/tx/a32eeb7ba896ff945d1956f7d7842e0c266dc97fb67f13391ac4706846ab55b0 | 200       |                                                                                                            |
+| https://stellar.expert/explorer/testnet/tx/c44665d8c29cc965011d679879019a8f5ed60478cb2574008a06115dad68537a | 200       |                                                                                                            |
+| https://stellar.expert/explorer/testnet/tx/d330a0ac67c96e9ca1cad0f932b71e8d8f0e5298d9c2b8c46d11666fadb2774f | 200       |                                                                                                            |
+| https://www.npmjs.com/package/policywright                                                                  | 403       | npmjs.com refuses scripted requests (403); `npm view policywright@1.0.0` returns 1.0.0, shasum `a4df86f6…` |
+| https://github.com/stellar/stellar-docs/pull/3291#issuecomment-7737171070                                   | 200       | Added 2026-12-21: the maintainer's closing comment (2026-12-15)                                            |
+| https://github.com/NectarLabsio/policywright/blob/main/docs/oz-review/maintainer-notes.md                   | [PENDING] | Added 2026-12-21; returns 404 until the 1.1.0 commit is pushed. Re-check after the push                    |

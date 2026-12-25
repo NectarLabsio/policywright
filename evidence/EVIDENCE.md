@@ -33,7 +33,7 @@ deliverable list in the [README](../README.md#deliverables) and
 [roadmap](https://policywright.lemmalabs.space/roadmap/)) — it is not a quote
 of hidden portal text.
 
-Last updated 2026-12-10.
+Last updated 2026-12-25.
 
 ---
 
@@ -375,6 +375,16 @@ be2853607fe692cf87c30780f7de857bf8a44f0146ef2a1ed0b409e91c76416f  examples/summa
 
 Reproduce with `npm run demo && shasum -a 256 out/*` — `out/` should match
 `examples/` byte for byte.
+
+`examples/FrequencyLimitPolicy.rs` was regenerated on 2026-12-21 for
+Policywright 1.1.0. It had not been refreshed after the signer check
+(2026-12-07). It now carries the signer check and errors 3930–3934, equals
+`contracts/frequency-limit-policy/src/lib.rs`, and has sha256
+`5a456b0e1345aefe4981e56b8d23c67b344ca8e089428e64805df2e0d6a168e8`.
+`test/rust-policy.test.ts` now checks the sample against the emitter. The
+hashes above are the 2026-08-03 values. The other four files have changed
+since then, and on 2026-12-21 `npm run demo` reproduced all five committed
+files byte for byte.
 
 ### D4 — Generated Rust conforms to the real OZ `Policy` trait
 
@@ -766,17 +776,33 @@ summary of validated templates and upstream proposals."
   - B. A call guard policy:
     [#1016](https://github.com/OpenZeppelin/stellar-contracts/issues/1016)
     (text: [issue-call-guard.md](../docs/oz-review/issue-call-guard.md)).
-- Maintainer guidance already applied, from the public review of #1003: one
-  purpose per policy, an enforced event, a bounded vector.
+- Maintainer notes and how they were addressed (2026-12-21):
+  [docs/oz-review/maintainer-notes.md](../docs/oz-review/maintainer-notes.md).
+  No maintainer has replied to our posts, so these are notes OpenZeppelin
+  maintainers wrote on their own policies that bear on Policywright. One led
+  to a change: Policywright 1.1.0 moves the generated policy's error codes to
+  3930–3934, the block `Architecture.md` reserves for third-party policies
+  (#928; FACTS §7.15). Three describe open issues, now in THREAT-MODEL TM-10.
+- Correction: this section used to list the #1003 design guidance as
+  "maintainer guidance already applied, from the public review of #1003". It
+  was guidance on another contributor's policy, and our code matched it
+  before it was written (maintainer-notes.md).
 
-**Verify.** Open the two links above. On 2026-12-10, #1016 had no comments
-and #858 had no reply after ours (`gh api repos/OpenZeppelin/stellar-contracts/issues/1016/comments`).
+**Verify.** Open the two links above. On 2026-12-25 neither post had a
+maintainer reply or a reaction. #858 had no reply after ours. #1016's only
+comment was from a third party, neweraXX (2026-12-23), who posted an
+implementation of the proposed guard
+([maintainer-notes.md](../docs/oz-review/maintainer-notes.md#a-third-party-implementation-of-the-guard))
+(`gh api repos/OpenZeppelin/stellar-contracts/issues/1016`,
+`gh api repos/OpenZeppelin/stellar-contracts/issues/858/comments`).
 
-- [BLOCKER: OpenZeppelin review notes. They are incorporated into
-  docs/oz-review/README.md, with dates and links, when maintainers respond.]
+- [PENDING: replies from the OpenZeppelin maintainers to #858 and #1016.
+  They are added to maintainer-notes.md, with dates and links, when they
+  come.]
 
-**Status:** package, summary and proposals delivered; "review notes
-incorporated" waits on the maintainers.
+**Status:** package, summary and proposals delivered; maintainer notes
+mapped and addressed (one code change, three documented open issues);
+replies to our two posts still pending on the maintainers' side.
 
 ---
 
@@ -831,10 +857,15 @@ gh release view v1.0.0 --repo NectarLabsio/policywright
 - Stellar Docs PR opened 2026-12-10:
   [stellar/stellar-docs#3291](https://github.com/stellar/stellar-docs/pull/3291),
   adding a guide page under contract accounts
-  ([docs/stellar-docs-pr.md](../docs/stellar-docs-pr.md)). Review pending.
+  ([docs/stellar-docs-pr.md](../docs/stellar-docs-pr.md)). Closed unmerged
+  on 2026-12-15 by a stellar-docs maintainer
+  ([comment](https://github.com/stellar/stellar-docs/pull/3291#issuecomment-7737171070)): stellar-docs
+  does not take a guide page centred on one third-party project
+  (CONTRIBUTING, "Promotional and third-party content"), and suggested
+  proposing Policywright for an ecosystem list page through an issue.
 
 **Status:** delivered: tagged release, published package, docs PR opened
-(review pending).
+(closed unmerged 2026-12-15, on scope).
 
 ---
 
@@ -1014,7 +1045,7 @@ Stated plainly so no reviewer has to infer it.
 | Wallet / testnet smart-account install (local-signer path) | T2      | **Delivered** — D2.5 fallback; Freighter preferred **BLOCKED-honest** |
 | End-to-end demo video                                      | T2      | **Delivered** — narrated cuts in [evidence/demo/](./demo/)            |
 | Three walkthroughs (D3.1)                                  | T3      | **Delivered** on testnet; recordings **[BLOCKER]**                    |
-| OZ review package and upstream proposals (D3.2)            | T3      | **Delivered** and posted; maintainer notes **[BLOCKER]**              |
+| OZ review package and upstream proposals (D3.2)            | T3      | **Delivered** and posted; maintainer notes mapped; replies pending    |
 | Release 1.0.0 (D3.3)                                       | T3      | **Delivered** 2026-12-10: npm, tag, release, docs PR                  |
 | Mainnet demonstration (D3.4)                               | T3      | **Delivered** on mainnet 2026-12-10 (SCF answer pending)              |
 | Threat model and coverage report (D3.5)                    | T3      | **Delivered** under the 2026-12-07 amendment (SCF answer pending)     |
@@ -1042,6 +1073,8 @@ with no credentials at all.
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-25 | D3.2: re-checked the posts. No maintainer reply; a third party (neweraXX) commented on #1016 on 2026-12-23 with an implementation of the proposed guard, noted in `docs/oz-review/maintainer-notes.md`.                                                                                                                                                                                                                                                                    |
+| 2026-12-21 | Policywright 1.1.0: FrequencyLimitPolicy error codes 3230–3234 → 3930–3934, wasm `e09619c6…` deployed to testnet as `CAY2EY4J…DU2Q` (new default; deployment log). D3.2: OpenZeppelin maintainer notes mapped in `docs/oz-review/maintainer-notes.md`; no replies to our posts. D3.3: Stellar Docs PR #3291 closed unmerged 2026-12-15 (scope). `examples/FrequencyLimitPolicy.rs` regenerated and checked by `test/rust-policy.test.ts`.                                  |
 | 2026-12-10 | D3.3 delivered: `policywright@1.0.0` on npm (shasum equals the tagged dry run), tag `v1.0.0` on `6196b7f`, GitHub Release, Stellar Docs PR #3291 updated for npm.                                                                                                                                                                                                                                                                                                          |
 | 2026-12-10 | D3.4 delivered on mainnet: account `CBWOI25D…`, install `a75c1be7…`, verify matched, over-cap refused with #3221 (captures in `examples/live/2026-12-10/mainnet/`). D3.3: Stellar Docs PR #3291 opened. Docs site live at nectarlabs.io/policywright/.                                                                                                                                                                                                                     |
 | 2026-12-10 | Tranche 3 section added: D3.1–D3.5 with each criterion verbatim, the 2026-12-07 amendment (SCF answer pending), verification steps, and the human blockers (recordings, OZ notes, npm publish, tag after the mainnet run, Stellar Docs PR, mainnet run, docs-site deploy). Header and verify block point at NectarLabsio/policywright.                                                                                                                                     |
@@ -1136,4 +1169,14 @@ Facts: [FACTS.md §7.10](../docs/FACTS.md).
 | Wasm hash (= local sha256, = on-chain sha256) | `6d5e844e6612d76b0f9fec613d6ac692d6e47cdb8af2345b82ab2ae08927cfcf`                                                                                                                |
 | Upload tx                                     | [`a8954c455b98f7b0f7afa522b8297b15061f9830f197cb231536d369ad21ad2a`](https://stellar.expert/explorer/testnet/tx/a8954c455b98f7b0f7afa522b8297b15061f9830f197cb231536d369ad21ad2a) |
 | Deploy tx                                     | [`a6c1ad0b5c52a31d96a7860e8252f5696ebf6dc5b29e3a6051c7098d7cc5119b`](https://stellar.expert/explorer/testnet/tx/a6c1ad0b5c52a31d96a7860e8252f5696ebf6dc5b29e3a6051c7098d7cc5119b) |
+| Deployer                                      | `GATUKCIMLZTQHNW3IFRNJWJZ5YDT5S2VFSTYMW3EXCKNPYVAYQCKKS3W`                                                                                                                        |
+
+### 2026-12-21T03:18:01Z — frequency-limit-policy
+
+| Item                                          | Value                                                                                                                                                                             |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contract ID                                   | [`CAY2EY4J6ZHWNFL5EBNROKBT4M2AQG2BMVYZBYWCOSYHOE47A2KMDU2Q`](https://stellar.expert/explorer/testnet/contract/CAY2EY4J6ZHWNFL5EBNROKBT4M2AQG2BMVYZBYWCOSYHOE47A2KMDU2Q)           |
+| Wasm hash (= local sha256, = on-chain sha256) | `e09619c63ed8c2357b639b3bd942b2ffc1b2a0f588e8da7553b5ae5376788e8a`                                                                                                                |
+| Upload tx                                     | [`833c028ab377a9e34a123a8ae66b68a3cb35b4244ec6709180e53e50f31051c9`](https://stellar.expert/explorer/testnet/tx/833c028ab377a9e34a123a8ae66b68a3cb35b4244ec6709180e53e50f31051c9) |
+| Deploy tx                                     | [`27ab3cd4a6894dddccd4437ac201244626a5ab232dbe0c1c22ec519d46f54c97`](https://stellar.expert/explorer/testnet/tx/27ab3cd4a6894dddccd4437ac201244626a5ab232dbe0c1c22ec519d46f54c97) |
 | Deployer                                      | `GATUKCIMLZTQHNW3IFRNJWJZ5YDT5S2VFSTYMW3EXCKNPYVAYQCKKS3W`                                                                                                                        |

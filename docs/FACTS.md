@@ -326,7 +326,10 @@ persistent storage, with TTL constants (`DAY_IN_LEDGERS = 17280`,
   `transfer` belongs to (the metered token is the contract in the rule's
   `CallContract` scope).
 - History is capped: `MAX_HISTORY_ENTRIES = 1000`, exceeding panics
-  `HistoryCapacityExceeded`.
+  `HistoryCapacityExceeded`. This is the 0.7.3 value. At `v0.8.0` (the
+  mainnet `spending_limit`, §7.13) the cap is 815 (`spending_limit.rs:169`),
+  and from `v0.9.0-rc.1` the history is a ring of at most 25 buckets with no
+  such cap (OZ #974, #1006).
 
 There is **no** stock policy for call frequency, function-name scoping, or
 argument-value scoping.
@@ -1060,6 +1063,46 @@ Each PENDING item is a standing blocker until resolved here with a date.
   stopped with `[BAD_INPUT] POLICYWRIGHT_MAINNET_SECRET_KEY missing from .env`.
   Keys were created and funded the same day, and the run followed (§7.14).
 
+**Re-checked 2026-12-21 (#2, and the Stellar Docs PR).**
+
+- #2: still no maintainer reply. #1016 is open with 0 comments and 0
+  reactions, `updated_at` unchanged since it was opened
+  (2026-12-08T06:57:56Z). #858 is open with one comment, ours, which has 0
+  reactions. The only activity is a cross-reference to #1016 from
+  [#1028](https://github.com/OpenZeppelin/stellar-contracts/issues/1028),
+  opened 2026-12-16 by a third party (karagozemin). Maintainer material
+  that bears on Policywright without replying to us is collected in
+  [`docs/oz-review/maintainer-notes.md`](oz-review/maintainer-notes.md);
+  the one change it led to so far is §7.15.
+- Stellar Docs PR [#3291](https://github.com/stellar/stellar-docs/pull/3291)
+  (D3.3) was closed unmerged on 2026-12-15T13:49:48Z by kaankacar, a
+  stellar-docs maintainer
+  ([comment](https://github.com/stellar/stellar-docs/pull/3291#issuecomment-7737171070)):
+  a guide page centred on one third-party project does not fit their
+  CONTRIBUTING rule on promotional and third-party content. They suggested
+  an issue proposing Policywright for an ecosystem list page.
+
+**Re-checked 2026-12-25 (#2).**
+
+- Still no maintainer reply. #858 is unchanged: one comment, ours, 0
+  reactions. #1016 has 0 reactions and one comment, from a third party:
+  neweraXX (`author_association` NONE), 2026-12-23T13:37:08Z
+  ([comment](https://github.com/OpenZeppelin/stellar-contracts/issues/1016#issuecomment-7994653083)).
+  It reports an implementation of the proposed `call_guard`
+  ([source](https://github.com/neweraXX/policyci/tree/main/contracts/call_guard))
+  and ten testnet transactions on a Blend pool rule. `getTransaction` on
+  `soroban-testnet.stellar.org`, 2026-12-25: the seven reported as
+  successes are `SUCCESS` (`9997d685`, `0f1f6b02`, `085c000c`, `e7df46bf`,
+  `2c178eeb`, `9d10af2d`, `92fb3e29`) and the three reported as refused are
+  `FAILED` (`f6412c06`, `49a3cda7`, `f0f796b5`), ledgers 6398112–6398152.
+  We have not reviewed the contract code or read the failure reasons. The
+  comment asks whether an implementation limited to function names,
+  argument counts and pinned addresses would be useful; that is the scope
+  #1016 proposes. Our answer is not posted yet.
+- No other OpenZeppelin issue or pull request updated from 2026-12-20 to
+  2026-12-25 is about smart-account policies. #1014 (an ML-DSA signature
+  verifier) had comments, none from a maintainer and none about policies.
+
 ### 7.8 Mainnet cost of the planned D3.4 flow
 
 **PENDING measurement**, to be completed in Phase 8 prep. What is
@@ -1216,7 +1259,8 @@ re-decoded by `test/walkthroughs.test.ts`. Write-ups: `docs/walkthroughs/`.
   frequency limit.
 - **Shown in a test.** `contracts/oz-smart-account/tests/policy_only_rule.rs`
   runs the account's real `__check_auth`. With the check removed, the
-  unsigned call is admitted (the assertion at line 87 fails). With it, the
+  unsigned call is admitted (the assertion at line 93, in
+  `unsigned_call_on_frequency_only_rule_is_refused_by_the_policy`, fails). With it, the
   call is refused with #3234.
 - **Fix.** `enforce` panics with `NoSignerAuthenticated` (#3234) when
   `authenticated_signers` is empty. This is the same rule as stock
@@ -1261,8 +1305,9 @@ re-decoded by `test/walkthroughs.test.ts`. Write-ups: `docs/walkthroughs/`.
   0.7.3 has neither.
 - **Related upstream items.**
   - [#858](https://github.com/OpenZeppelin/stellar-contracts/issues/858)
-    (open, 2026-08-28, a third party, no comments) proposes a
-    `frequency_limit` policy measured in ledgers.
+    (open, 2026-08-28, a third party) proposes a `frequency_limit` policy
+    measured in ledgers. It had no comments when this was written; its only
+    comment since is ours (2026-12-08, §7.7 #2).
   - [#1003](https://github.com/OpenZeppelin/stellar-contracts/issues/1003) →
     PR #1008 (merged 2026-12-04) added `recipient_guard`, which admits only
     `transfer(from = account, to ∈ allowlist)` on the rule's token
@@ -1307,6 +1352,8 @@ each one still prints its fee and waits for the operator to type `mainnet`.
   kit names the v0.8.0 policies for new wallets and states they work with
   `203e2970…` wallets. The `spending_limit` public types are identical between
   v0.7.3 and v0.8.0 (diff of `packages/accounts/src/policies/spending_limit.rs`).
+  One constant differs: `MAX_HISTORY_ENTRIES` is 1000 at v0.7.3 and 815 at
+  v0.8.0 (§2.4).
 - **Tooling added for the run.** `account:create --wasm-hash` (deploys an
   instance; on mainnet only hashes in `MAINNET_ACCOUNT_WASMS`, today
   `203e2970…` alone), `account:fund` (native XLM into the account; mainnet
@@ -1375,12 +1422,80 @@ Steps 1–7 of `docs/mainnet-demo.md`, on Stellar mainnet, ledgers
 - The disclosures in §7.13 apply unchanged. SCF's answer to the 7 Dec
   amendment (§7.7 #1) is still pending.
 
+### 7.15 FrequencyLimitPolicy error codes moved to 3930–3934 (Policywright 1.1.0, 2026-12-21)
+
+- **Why.** OpenZeppelin PR
+  [#928](https://github.com/OpenZeppelin/stellar-contracts/pull/928)
+  (brozorec, merged 2026-10-07T08:48:43Z) added an error-code table to
+  `Architecture.md`. It reserves 3900–3999 for third-party smart-account
+  policies: "The library never allocates codes in 3900–3999; that block is
+  reserved for smart-account policies built outside this repository"
+  (`Architecture.md:261, :266` at `v0.8.0`; `:262, :268` at `v0.9.0-rc.1`).
+  The `v0.7.3` tag (2026-10-20, cut from the `release-v0.7.3` branch) does
+  not contain it. At `v0.9.0-rc.1` the block 3230–3239 is
+  stock `SocialRecoveryError` (`Architecture.md:298`;
+  `social_recovery.rs`, `NotInstalled = 3230` to `NotGuardian = 3234`), so
+  our 3230–3234 had the same numbers as five of its errors. Re-checked
+  through `gh api` on 2026-12-21.
+- **Mapping.** Same names, same order, new numbers:
+
+  | Error                      | 1.0.0 and earlier | 1.1.0 |
+  | -------------------------- | ----------------: | ----: |
+  | `SmartAccountNotInstalled` |              3230 |  3930 |
+  | `CallLimitExceeded`        |              3231 |  3931 |
+  | `InvalidWindowOrLimit`     |              3232 |  3932 |
+  | `AlreadyInstalled`         |              3233 |  3933 |
+  | `NoSignerAuthenticated`    |              3234 |  3934 |
+
+  Nothing else in the contract changed. The crate
+  (`contracts/frequency-limit-policy/src/lib.rs`) and the emitter template
+  (`src/rust-policy.ts`) changed together; `test/rust-policy.test.ts` still
+  finds them byte-identical. The 13 `should_panic` expectations in
+  `frequency_limit.rs` and the account-level assertion in
+  `policy_only_rule.rs` now expect 393x.
+
+- **Build.** stellar-cli 27.1.0, rustc 1.97.1 (`contracts/rust-toolchain.toml`).
+  Before the change, HEAD `01d5b64` rebuilt to the old `6d5e844e…cfcf`, so the
+  toolchain matches the one that built `CASHG63R…`. The new source, built
+  twice from clean directories, gives
+  `e09619c63ed8c2357b639b3bd942b2ffc1b2a0f588e8da7553b5ae5376788e8a` both
+  times. `stellar contract info interface` lists codes 3930–3934. The CI
+  contracts job now asserts this hash. The other two crates' sources are
+  unchanged.
+- **Deployment (testnet, 2026-12-21T03:18:01Z, `scripts/deploy-testnet.sh`).**
+  **`CAY2EY4J6ZHWNFL5EBNROKBT4M2AQG2BMVYZBYWCOSYHOE47A2KMDU2Q`**: upload
+  `833c028ab377a9e34a123a8ae66b68a3cb35b4244ec6709180e53e50f31051c9`, deploy
+  `27ab3cd4a6894dddccd4437ac201244626a5ab232dbe0c1c22ec519d46f54c97`,
+  on-chain sha256 = local (`evidence/EVIDENCE.md`). It is the new
+  `DEFAULT_FREQUENCY_POLICY` (`src/cli-env.ts`).
+- **What keeps the old codes.** Instances deployed before 1.1.0 keep the old
+  numbers. `CASHG63R…VWLX` (wasm `6d5e844e…`) returns 3230–3234.
+  `CAHJ2VL7…6FTH` (wasm `45c946eb…`, §7.12) and the Tranche 1
+  `CDSVPSTS…2ZPP` (wasm `42227f2b…`) return 3230–3233: they lack the signer
+  check and so have no `NoSignerAuthenticated` (read with `stellar contract
+info interface`, 2026-12-21). On `CA5PHZEK…WZ4D`, rules 1 and 2 use
+  `CAHJ2VL7…` and rule 6 uses `CASHG63R…`; rules 0 and 4 carry no
+  FrequencyLimitPolicy. None was changed. Every capture, walkthrough result, test over a capture
+  (`test/prove.test.ts`, `test/walkthroughs.test.ts`) and recording made
+  before 2026-12-21 shows the old numbers, and they stay as recorded. No
+  on-chain refusal with a 393x code has been produced yet.
+- **Mainnet.** Unaffected. The D3.4 rule (§7.14) composes only stock
+  `spending_limit`; no Policywright-authored contract is on mainnet.
+- **Wording in the contract.** The doc comment on the error enum, which is
+  compiled into the contract spec, says "OpenZeppelin `stellar-accounts`
+  reserves 3900-3999". The reservation is in the `stellar-contracts`
+  repository's `Architecture.md`, which assigns `stellar-accounts` 3000–3299
+  and the 3900 block to policies built outside the repository. Left as is
+  to keep the deployed hash; to be corrected with the next source change.
+
 ---
 
 ## Changelog
 
 | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-25 | §7.7: re-checked #2. Still no maintainer reply; #1016's one comment is from a third party (neweraXX, 2026-12-23) reporting an implementation of the proposed guard, whose ten linked testnet transactions resolve with the reported outcomes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 2026-12-21 | §7.15: FrequencyLimitPolicy error codes moved from 3230–3234 to 3930–3934, the block OpenZeppelin reserves for third-party policies (#928; 3230–3239 is `SocialRecoveryError` at v0.9.0-rc.1). Wasm `e09619c6…`, deployed to testnet as `CAY2EY4J…DU2Q`, the new default (Policywright 1.1.0). §7.7 #2 re-checked: no maintainer reply; #1028 cross-references #1016. §7.12: #858 comment count corrected. Stellar Docs PR #3291 closed unmerged on 2026-12-15 (scope: third-party content).                                                                                                                                                                                                                         |
 | 2026-12-10 | §7.7 #3 resolved: `policywright@1.0.0` published to npm by the maintainer from tag `v1.0.0` (`6196b7f`, CI 48524676774 green); registry shasum equals the tagged dry run. GitHub Release v1.0.0 published. Stellar Docs PR #3291 gained an npm install commit (`7d7b0dd`).                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | 2026-12-10 | §7.14: **D3.4 run on mainnet.** Account `CBWOI25D…` from OZ wasm `203e2970…`, rule `pw:transfer` installed against stock `spending_limit` `CDB2CVES…` (`a75c1be7…`), verify matched, delegate in scope SUCCESS, over cap FAILED with #3221. §7.4: `POLICYWRIGHT_MAINNET_RPC_URL`; the default mainnet RPC timed out. §7.7 #6 run.                                                                                                                                                                                                                                                                                                                                                                                    |
 | 2026-12-10 | §7.7 #4 resolved: docs live at `nectarlabs.io/policywright/` through a routing rule on Vercel project `nectar-app`. Private vulnerability reporting enabled on the repository. Stellar Docs PR opened (stellar/stellar-docs#3291).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
