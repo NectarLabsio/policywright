@@ -1460,7 +1460,10 @@ Steps 1–7 of `docs/mainnet-demo.md`, on Stellar mainnet, ledgers
   twice from clean directories, gives
   `e09619c63ed8c2357b639b3bd942b2ffc1b2a0f588e8da7553b5ae5376788e8a` both
   times. `stellar contract info interface` lists codes 3930–3934. The CI
-  contracts job now asserts this hash. The other two crates' sources are
+  contracts job now asserts this hash: run
+  [51788882040](https://github.com/NectarLabsio/policywright/actions/runs/51788882040)
+  on `04a16bf` (2026-12-25) built `e09619c6…` with stellar-cli 27.1.0 and
+  passed 28 + 1 + 2 + 3 Rust tests. The other two crates' sources are
   unchanged.
 - **Deployment (testnet, 2026-12-21T03:18:01Z, `scripts/deploy-testnet.sh`).**
   **`CAY2EY4J6ZHWNFL5EBNROKBT4M2AQG2BMVYZBYWCOSYHOE47A2KMDU2Q`**: upload
