@@ -5,6 +5,50 @@ All notable changes to this project. Versions follow
 accounts policy builder' RFP (Q2 2026), funded in round SCF #44 as the awarded
 submission 'Record-to-Policy MCP + Agent skill.'
 
+## [1.1.0] — 2026-12-21
+
+### Changed
+
+- The generated FrequencyLimitPolicy's error codes move from 3230–3234 to
+  3930–3934 (`SmartAccountNotInstalled` 3930, `CallLimitExceeded` 3931,
+  `InvalidWindowOrLimit` 3932, `AlreadyInstalled` 3933,
+  `NoSignerAuthenticated` 3934). OpenZeppelin reserves 3900–3999 for
+  third-party smart-account policies (`Architecture.md`, from v0.8.0), and
+  from v0.9.0-rc.1 3230–3239 is its `SocialRecoveryError`. Nothing else in
+  the contract changed. New wasm `e09619c6…8e8a`, deployed on testnet as
+  `CAY2EY4J…DU2Q`, which is now the default (`DEFAULT_FREQUENCY_POLICY`).
+  Instances deployed earlier, including `CASHG63R…VWLX`, keep returning
+  3230–3234. FACTS §7.15.
+- Live `verify` recognises the frequency policy by its address, which
+  defaults to the new instance. To verify a rule installed against the
+  1.0.0 default, pass `--frequency-policy CASHG63R…VWLX` (MCP:
+  `frequencyPolicyAddress`); otherwise its parameters are reported as
+  unverifiable.
+
+### Fixed
+
+- `examples/FrequencyLimitPolicy.rs` had not been regenerated since the
+  signer check (1.0.0): it still ignored `authenticated_signers`. It now
+  equals the emitter output and the crate, and `test/rust-policy.test.ts`
+  checks it.
+- The install guide's example commands used the Tranche 1 instance
+  `CDSVPSTS…`, which has no signer check, and named it as the default. They
+  now use the 1.1.0 default.
+
+### Documentation
+
+- `docs/oz-review/maintainer-notes.md` maps the OpenZeppelin maintainer notes
+  that bear on Policywright to what was done about each. None of them is a
+  reply to our posts. The review package and THREAT-MODEL TM-10 now list
+  three known issues those notes raise: the policy event is not proof that
+  the call ran, it embeds the full call context, and the whole history is
+  rewritten on every call.
+- Corrected statements in the review package: the design guidance on
+  OpenZeppelin #1003 was not a review of Policywright, and proposal B (#1016)
+  does not cover a swap route or a minimum output.
+- The Stellar Docs PR (stellar/stellar-docs#3291) is recorded as closed
+  unmerged on 2026-12-15.
+
 ## [1.0.0] — 2026-12-10
 
 First versioned release: the CLI (`policywright`), the MCP server

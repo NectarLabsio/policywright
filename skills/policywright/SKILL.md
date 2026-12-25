@@ -8,7 +8,7 @@ description: >
   permissions, or review a synthesized rule before a human-signed install.
 license: MIT
 metadata:
-  version: '1.0.0'
+  version: '1.1.0'
 ---
 
 # policywright skill

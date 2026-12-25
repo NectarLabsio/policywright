@@ -108,24 +108,27 @@ pub struct FrequencyLimitData {
 
 /// Error codes for frequency limit policy operations.
 ///
-/// The stock policies claim 3200 (simple threshold), 3210 (weighted
-/// threshold), and 3220 (spending limit); this policy claims 3230.
+/// OpenZeppelin `stellar-accounts` reserves 3900-3999 for smart-account
+/// policies built outside the library (Architecture.md, from v0.8.0); its own
+/// policies use 32xx blocks, and 3230-3239 is `social_recovery` from
+/// v0.9.0-rc.1. This policy claims 3930-3934. Instances deployed before
+/// Policywright 1.1.0 return 3230-3234 for the same errors.
 #[contracterror]
 #[derive(Copy, Clone, Debug, PartialEq)]
 #[repr(u32)]
 pub enum FrequencyLimitError {
     /// The policy is not installed for this (smart account, context rule).
-    SmartAccountNotInstalled = 3230,
+    SmartAccountNotInstalled = 3930,
     /// The call would exceed `max_calls` within the rolling window.
-    CallLimitExceeded = 3231,
+    CallLimitExceeded = 3931,
     /// `window_secs` and `max_calls` must both be positive, and `max_calls`
     /// must not exceed `MAX_HISTORY_ENTRIES`.
-    InvalidWindowOrLimit = 3232,
+    InvalidWindowOrLimit = 3932,
     /// The policy is already installed for this (smart account, context
     /// rule).
-    AlreadyInstalled = 3233,
+    AlreadyInstalled = 3933,
     /// No signer of the context rule authenticated the call.
-    NoSignerAuthenticated = 3234,
+    NoSignerAuthenticated = 3934,
 }
 
 /// Storage key for the frequency limit policy, segregated per

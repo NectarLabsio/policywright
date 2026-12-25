@@ -21,6 +21,17 @@ describe('renderFrequencyLimitPolicy', () => {
     expect(rendered).toBe(crate);
   });
 
+  it('matches the committed sample in examples/ at the demo defaults', () => {
+    const sample = readFileSync(
+      new URL('../examples/FrequencyLimitPolicy.rs', import.meta.url),
+      'utf8',
+    );
+    const rendered = renderFrequencyLimitPolicy(
+      freq(DEFAULT_SYNTH_CONFIG.frequencyWindowSecs, DEFAULT_SYNTH_CONFIG.frequencyMaxCalls),
+    );
+    expect(sample).toBe(rendered);
+  });
+
   it('parameterises the synthesized defaults', () => {
     const rendered = renderFrequencyLimitPolicy(freq(600, 3));
     expect(rendered).toContain('pub const DEFAULT_WINDOW_SECS: u64 = 600;');

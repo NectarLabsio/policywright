@@ -90,7 +90,7 @@ fn install_persists_params_and_empty_history() {
 }
 
 #[test]
-#[should_panic(expected = "Error(Contract, #3233)")]
+#[should_panic(expected = "Error(Contract, #3933)")]
 fn install_twice_panics_already_installed() {
     let (e, contract_id) = setup();
     let client = FrequencyLimitPolicyClient::new(&e, &contract_id);
@@ -102,7 +102,7 @@ fn install_twice_panics_already_installed() {
 }
 
 #[test]
-#[should_panic(expected = "Error(Contract, #3232)")]
+#[should_panic(expected = "Error(Contract, #3932)")]
 fn install_zero_window_panics_invalid() {
     let (e, contract_id) = setup();
     let client = FrequencyLimitPolicyClient::new(&e, &contract_id);
@@ -113,7 +113,7 @@ fn install_zero_window_panics_invalid() {
 }
 
 #[test]
-#[should_panic(expected = "Error(Contract, #3232)")]
+#[should_panic(expected = "Error(Contract, #3932)")]
 fn install_zero_max_calls_panics_invalid() {
     let (e, contract_id) = setup();
     let client = FrequencyLimitPolicyClient::new(&e, &contract_id);
@@ -124,7 +124,7 @@ fn install_zero_max_calls_panics_invalid() {
 }
 
 #[test]
-#[should_panic(expected = "Error(Contract, #3232)")]
+#[should_panic(expected = "Error(Contract, #3932)")]
 fn install_max_calls_above_history_cap_panics_invalid() {
     let (e, contract_id) = setup();
     let client = FrequencyLimitPolicyClient::new(&e, &contract_id);
@@ -153,7 +153,7 @@ fn enforce_permits_up_to_max_calls() {
 }
 
 #[test]
-#[should_panic(expected = "Error(Contract, #3231)")]
+#[should_panic(expected = "Error(Contract, #3931)")]
 fn enforce_over_max_calls_panics() {
     let (e, contract_id) = setup();
     let client = FrequencyLimitPolicyClient::new(&e, &contract_id);
@@ -167,7 +167,7 @@ fn enforce_over_max_calls_panics() {
 }
 
 #[test]
-#[should_panic(expected = "Error(Contract, #3230)")]
+#[should_panic(expected = "Error(Contract, #3930)")]
 fn enforce_without_install_panics_not_installed() {
     let (e, contract_id) = setup();
     let client = FrequencyLimitPolicyClient::new(&e, &contract_id);
@@ -180,7 +180,7 @@ fn enforce_without_install_panics_not_installed() {
 /// The smart account matches a rule that has policies even when none of its
 /// signers authenticated, so the policy itself must refuse that call.
 #[test]
-#[should_panic(expected = "Error(Contract, #3234)")]
+#[should_panic(expected = "Error(Contract, #3934)")]
 fn enforce_with_no_authenticated_signer_panics() {
     let (e, contract_id) = setup();
     let client = FrequencyLimitPolicyClient::new(&e, &contract_id);
@@ -230,7 +230,7 @@ fn enforce_permits_again_once_window_rolls_over() {
 }
 
 #[test]
-#[should_panic(expected = "Error(Contract, #3231)")]
+#[should_panic(expected = "Error(Contract, #3931)")]
 fn enforce_inside_window_still_panics() {
     let (e, contract_id) = setup();
     let client = FrequencyLimitPolicyClient::new(&e, &contract_id);
@@ -299,7 +299,7 @@ fn state_is_isolated_per_smart_account() {
 }
 
 #[test]
-#[should_panic(expected = "Error(Contract, #3231)")]
+#[should_panic(expected = "Error(Contract, #3931)")]
 fn exhausted_account_still_denied_while_other_account_passes() {
     let (e, contract_id) = setup();
     let client = FrequencyLimitPolicyClient::new(&e, &contract_id);
@@ -347,7 +347,7 @@ fn state_is_isolated_per_context_rule() {
 }
 
 #[test]
-#[should_panic(expected = "Error(Contract, #3231)")]
+#[should_panic(expected = "Error(Contract, #3931)")]
 fn exhausted_rule_still_denied_while_other_rule_passes() {
     let (e, contract_id) = setup();
     let client = FrequencyLimitPolicyClient::new(&e, &contract_id);
@@ -384,7 +384,7 @@ fn uninstall_removes_state() {
 }
 
 #[test]
-#[should_panic(expected = "Error(Contract, #3230)")]
+#[should_panic(expected = "Error(Contract, #3930)")]
 fn uninstall_without_install_panics_not_installed() {
     let (e, contract_id) = setup();
     let client = FrequencyLimitPolicyClient::new(&e, &contract_id);
@@ -501,7 +501,7 @@ fn install_and_enforce_publish_events() {
 // ################## HISTORY CAPACITY ##################
 
 #[test]
-#[should_panic(expected = "Error(Contract, #3232)")]
+#[should_panic(expected = "Error(Contract, #3932)")]
 fn install_max_calls_over_history_capacity_panics_invalid() {
     let (e, contract_id) = setup();
     let client = FrequencyLimitPolicyClient::new(&e, &contract_id);
@@ -536,7 +536,7 @@ fn window_reaching_before_genesis_keeps_all_entries() {
 }
 
 #[test]
-#[should_panic(expected = "Error(Contract, #3231)")]
+#[should_panic(expected = "Error(Contract, #3931)")]
 fn window_reaching_before_genesis_still_counts_entries() {
     let (e, contract_id) = setup();
     let client = FrequencyLimitPolicyClient::new(&e, &contract_id);

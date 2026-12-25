@@ -81,15 +81,16 @@ attribute lines, which is macro-generated code. Its 28 tests
 - isolation per smart account and per context rule;
 - the smart-account authorization requirement on all three entry points;
 - events;
-- each error code: #3230 not installed, #3231 over limit, #3232 invalid
+- each error code: #3930 not installed, #3931 over limit, #3932 invalid
   window or limit (zero values, and `max_calls` above `MAX_HISTORY_ENTRIES`),
-  #3233 already installed and #3234 no authenticated signer;
+  #3933 already installed and #3934 no authenticated signer (3230–3234 before
+  Policywright 1.1.0, FACTS §7.15);
 - a refused unsigned call records nothing.
 
 The two tests in `oz-smart-account/tests/policy_only_rule.rs` run the
 account's real `__check_auth` on a rule whose only policy is the
 FrequencyLimitPolicy. A signed call is admitted, and an unsigned call is
-refused with #3234. With the signer check removed, the unsigned test fails:
+refused with #3934. With the signer check removed, the unsigned test fails:
 that is how the TM-10 defect was confirmed.
 
 ## Gaps that matter, by threat

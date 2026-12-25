@@ -88,9 +88,9 @@ fn check_auth(
 fn unsigned_call_on_frequency_only_rule_is_refused_by_the_policy() {
     let f = fixture();
     let result = check_auth(&f, Map::new(&f.e));
-    // 3234 is FrequencyLimitError::NoSignerAuthenticated; it is not a
+    // 3934 is FrequencyLimitError::NoSignerAuthenticated; it is not a
     // SmartAccountError, so it surfaces as the raw contract error.
-    assert_eq!(result, Err(Err(InvokeError::Contract(3234))));
+    assert_eq!(result, Err(Err(InvokeError::Contract(3934))));
 }
 
 #[test]

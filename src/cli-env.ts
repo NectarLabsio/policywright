@@ -10,10 +10,12 @@ import { Keypair } from '@stellar/stellar-sdk';
 import { NETWORK_PASSPHRASES, defaultRpcUrl } from './network.js';
 import { badInput, networkError } from './sources/errors.js';
 
-// FrequencyLimitPolicy with the authenticated-signer check (wasm 6d5e844e…),
-// deployed to testnet 2026-12-07 (FACTS.md §7.12). The earlier instance
-// CAHJ2VL7… admits unsigned calls on rules where it is the only policy.
-export const DEFAULT_FREQUENCY_POLICY = 'CASHG63RQLMP436SKVSXSAKMRU2OQQN4ZBVYGSMFCKESOQKXMJBOVWLX';
+// FrequencyLimitPolicy 1.1.0: the authenticated-signer check, with error codes
+// 3930-3934 in the block OpenZeppelin reserves for third-party policies (wasm
+// e09619c6…), deployed to testnet 2026-12-21 (FACTS.md §7.15). The 1.0.0
+// instance CASHG63R… returns 3230-3234; the earlier CAHJ2VL7… also admits
+// unsigned calls on rules where it is the only policy (FACTS.md §7.12).
+export const DEFAULT_FREQUENCY_POLICY = 'CAY2EY4J6ZHWNFL5EBNROKBT4M2AQG2BMVYZBYWCOSYHOE47A2KMDU2Q';
 
 export const TESTNET_EXPLORER_TX = 'https://stellar.expert/explorer/testnet/tx/';
 export const TESTNET_EXPLORER_CONTRACT = 'https://stellar.expert/explorer/testnet/contract/';

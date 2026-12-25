@@ -98,13 +98,14 @@ jobs:
 
       # Cross-platform reproducibility was first verified for the 0.7.2 build in
       # run 30839117017 (FACTS.md §1.5). The hash below (0.7.3, with the
-      # authenticated-signer check) was reproduced on macOS arm64 and equals the
-      # deployed CASHG63R…VWLX (FACTS.md §7.12); this step is its Linux check.
+      # authenticated-signer check and error codes 3930-3934) was reproduced on
+      # macOS arm64 and equals the deployed CAY2EY4J…DU2Q (FACTS.md §7.15);
+      # this step is its Linux check.
       - name: Assert built wasm hash equals the recorded reproducible build
         run: |
           built=$(sha256sum target/wasm32v1-none/release/frequency_limit_policy.wasm | cut -d' ' -f1)
-          expected=6d5e844e6612d76b0f9fec613d6ac692d6e47cdb8af2345b82ab2ae08927cfcf
+          expected=e09619c63ed8c2357b639b3bd942b2ffc1b2a0f588e8da7553b5ae5376788e8a
           echo "built:    $built"
-          echo "expected: $expected (FACTS.md §7.12; equals the on-chain wasm of CASHG63R…VWLX)"
+          echo "expected: $expected (FACTS.md §7.15; equals the on-chain wasm of CAY2EY4J…DU2Q)"
           [ "$built" = "$expected" ] || { echo "::error::built wasm sha256 differs from the recorded reproducible hash"; exit 1; }
           echo "hash matches the recorded reproducible build and the deployed on-chain wasm"
